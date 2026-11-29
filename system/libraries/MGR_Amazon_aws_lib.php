@@ -206,6 +206,48 @@ class MGR_Amazon_aws_lib
 		}
 	}
 
+	/**
+	 * Deletes the object at the key `$s3_path`; true when it is gone, a key that never existed included.
+	 */
+	public function delete_file(string $s3_path): bool
+	{
+		try {
+			$s3 = $this->build_s3_client();
+
+			$s3->deleteObject([
+				'Bucket' => $this->aws_bucket,
+				'Key' => $s3_path
+			]);
+
+			return true;
+		} catch (S3Exception $e) {
+			log_message('error', "MGR_Amazon_aws_lib: could not delete '{$s3_path}': {$e->getMessage()}");
+			return false;
+		}
+	}
+
+	/**
+	 * Copies the object at `$source_path` over `$target_path` in the bucket; the target keeps the source's content type.
+	 * False when the source does not exist.
+	 */
+	public function copy_file(string $source_path, string $target_path): bool
+	{
+		try {
+			$s3 = $this->build_s3_client();
+
+			$s3->copyObject([
+				'Bucket' => $this->aws_bucket,
+				'Key' => $target_path,
+				'CopySource' => rawurlencode($this->aws_bucket) . '/' . str_replace('%2F', '/', rawurlencode($source_path))
+			]);
+
+			return true;
+		} catch (S3Exception $e) {
+			log_message('error', "MGR_Amazon_aws_lib: could not copy '{$source_path}' to '{$target_path}': {$e->getMessage()}");
+			return false;
+		}
+	}
+
 	public function get_file(string $file_path, &$file_mime = ''): ?string
 	{
 		try {

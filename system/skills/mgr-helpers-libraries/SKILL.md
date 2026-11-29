@@ -81,10 +81,10 @@ signatures). Load in the method that uses the library, not the constructor
 | Library | Purpose |
 |---|---|
 | `async_exec_lib` | Fire-and-forget background execution of controller URIs or module library calls (see mgr-cli-modules). Use instead of `exec()` |
-| `upload_lib` | File/image uploads: validation, unique naming, resizing/thumbnails (`upload_image` with `$resolution`), `put_file` for generated content, `display_image` (serves jpeg/png/gif/webp/avif inline by detected type; any other file is sent as a download). Controllers already proxy it: `$this->upload_file()`, `$this->upload_image()`, `$this->put_file()`, `$this->get_file_base64()` on any `MY_Controller` descendant (REST included) |
+| `upload_lib` | File/image uploads: validation, unique naming, resizing/thumbnails (`upload_image` with `$resolution`), `put_file` for generated content, `delete_file($relative_path)` (a stored file by storage URI, local or `s3/…`; `true` once it is gone, a failure is logged) and `promote_file($staged_path, $final_path)` (moves a staged file onto its final name on the same backend: `rename()`, or an S3 copy then delete; the final name follows the fixed name rules and `mgr_is_allowed_file_name()`, and a PHP-family extension is refused), `check_desired_file_name($relative_path, $desired_name, $is_upload, $detected_type, $upload_config, &$error)` (the checks a direct upload runs on a desired name, before anything is stored; `true` when it passes, else the reason is in `$error`; without `$upload_config` the extension check uses the library's default types), `display_image` (serves jpeg/png/gif/webp/avif inline by detected type; any other file is sent as a download). Controllers already proxy it: `$this->upload_file()`, `$this->upload_image()`, `$this->put_file()`, `$this->get_file_base64()` on any `MY_Controller` descendant (REST included) |
 | `image_process_lib` | GD image processing behind `upload_lib`, stateless and usable on its own, e.g. re-encoding stored images: `convert_image($source_path, $detected_type, $target_path, $convert_to)` (`jpg` or `webp`; see "Conversion target"), `create_thumbnail($source_path, $detected_type, $target_path, $resolution)` (a copy fitted inside the `[width, height]` box, in the same type; `false` when it cannot be built), `has_image_decoder()`, `has_image_encoder()`, `fits_pixel_ceiling()`, and the readers `is_raster_type()`, `is_convert_target()`, `convert_target_type()`, `is_thumbnail_type()` |
-| `attachment_lib` | Uploads tied to DB records: stores files AND rows in the `attachment` table keyed by `(model_name, model_hash)` — use when a file belongs to an entity. Accepted types follow its public `$upload_config` property (see "Upload defaults"). The `title` and `file_name` limits (100 characters each) are the protected `$title_max_length` / `$file_name_max_length`, which a project with its own wider table sets in a subclass; `title` is stored cut to its limit (extension kept, invalid UTF-8 bytes dropped). `upload_file()` / `put_file()` end in `?string &$error`: a failure returns `null` with the reason there, and a row that cannot be saved removes the file the call stored (an `s3/…` object stays, logged); only a missing `field_name`/`data`/`module`/`hash` throws `InvalidArgumentException` |
-| `amazon_aws_lib` | S3: `upload_file`, `upload_data`, `get_file`, `save_file` (`$file_name` is a server-chosen key that becomes a local path under `$path`; never request input), `get_presigned_url`, `list_files`; multiple configs via `set_config_key()` |
+| `attachment_lib` | Uploads tied to DB records: stores files AND rows in the `attachment` table, one row per `(model_name, model_hash, file_name)` — use when a file belongs to an entity. A second call with the same desired name updates that row and replaces its file; concurrent calls on one name are last-write-wins. Accepted types follow its public `$upload_config` property (see "Upload defaults"). The `title` and `file_name` limits (100 characters each) are the protected `$title_max_length` / `$file_name_max_length`, which a project with its own wider table sets in a subclass; `title` is stored cut to its limit (extension kept, invalid UTF-8 bytes dropped). `upload_file()` / `put_file()` end in `?string &$error`: a failure returns `null` with the reason there. With a desired name the file is stored under a generated name and moved onto the desired one last, so a failed call removes only what it created (the staged file, a row it inserted) and leaves an earlier file and row as they were; only a missing `field_name`/`data`/`module`/`hash`, or an `$extra_data` key naming `id`, `model_name`, `model_hash`, `file_name` or `full_path`, throws `InvalidArgumentException` |
+| `amazon_aws_lib` | S3: `upload_file`, `upload_data`, `get_file`, `save_file` (`$file_name` is a server-chosen key that becomes a local path under `$path`; never request input), `get_presigned_url`, `list_files`, `delete_file($s3_path)` (`true` for a key that does not exist), `copy_file($source_path, $target_path)` (`false` when the source is missing; both take bucket keys, not `s3/…` URIs, and need `s3:DeleteObject` and `s3:GetObject` beside `s3:PutObject`); multiple configs via `set_config_key()` |
 | `jwt_lib` | `generate_token($user_id, $aud, $scopes, $extra)` / `decode_token($token, $aud)`; config-keyed secrets via `set_config_key()` |
 | `mailing_lib` | Themed email: `send_email($email, $data, $subject, $view)` renders a mailing view; transport is the active profile's `protocol` (`smtp`/`sendmail`/`sendgrid`). `send_template($email, $template_key, $data)` is `sendgrid`-only, `$template_key` declared in the subclass's `$templates`; `set_theme()`, `set_config_key()` |
 | `sendgrid_lib` | SendGrid v3 Mail Send client: `send()`, `send_template()`, `get_template_id($key)`, `set_config_key()` — directly, or via `mailing_lib`'s `sendgrid` protocol |
@@ -154,7 +154,13 @@ frame of an animated GIF; an animated WebP cannot be decoded by GD and comes
 back as the generic failure. `preserve_type` stores an animated GIF with its
 frames (no thumbnail). Any failure inside an upload, including an error
 thrown by GD or the S3 client, is logged and comes back as `null` with the
-reason in `$error`; the call's files are removed, never a 500.
+reason in `$error`, never a 500. The files the call stored under a generated
+name are removed (a failed delete is logged and the error kept). With a
+desired name, `upload_image()` stages every variant under a temporary
+`<hash>_tmp` name and replaces the files only once all are stored, so a failed
+re-upload leaves the previous image as it was; a `*_tmp*` name left behind is a
+failed cleanup, and it is logged. `upload_file()` and `put_file()` write a
+desired name in place and never delete it.
 
 `upload_image()` returns `fullsize_*` for the stored main image. `thumb_*`
 name the thumbnail when one was built and stored, otherwise the main image
@@ -187,10 +193,11 @@ also list; `<id>.png` is refused, `report.v2`, `a.b.jpg` and `X.` too). On
 both backends, a desired one included (`report.PDF` is stored `report.pdf`);
 the stem keeps its case. `put_file()` stores its name whole, except that a PHP-family extension is refused in every root. A name that fails
 is refused with `$error`, never rewritten.
-`attachment_lib` does the same for a desired name over 89 characters (its
-`file_name` column of 100, less the 11 characters of the `?v=` suffix), and
-when the stored `file_name` still would not fit (an extension the library
-appends counts). Two
+`attachment_lib` does the same for a desired name over 100 characters (its
+`file_name` column; the `?v=` suffix is only in `full_path`), and when the
+stored `file_name` still would not fit (an extension the library appends
+counts). It stores a desired name lowercase, so `Report.PDF` and `report.pdf`
+are one attachment; `upload_lib` keeps the stem's case. Two
 layers decide: fixed rules in `upload_lib` (valid UTF-8,
 no `/`, `\`, `?` or NUL, no leading dot) and the overridable
 `mgr_is_allowed_file_name()` — ASCII letters, digits, `.`, `_`, `-`, starting

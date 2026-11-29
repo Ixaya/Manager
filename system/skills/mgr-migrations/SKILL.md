@@ -236,9 +236,10 @@ uniqueness is not enforced between the two steps.
 On a populated table, call `assert_no_duplicates(table:, column:, case_insensitive:)`
 first — before `add_index(unique: true)`, a `modify_column()` with `unique: true`
 (on MySQL/MariaDB the column change has already run when the unique fails), or
-one that makes the column case-insensitive. It throws with the duplicate groups'
-ids (never their values; NULLs ignored), grouping under the CI collation when
-`case_insensitive: true`.
+one that makes the column case-insensitive. `column` is one name, or the list of
+a composite key's columns. It throws with the duplicate groups' ids (never their
+values; a row with NULL in any listed column is ignored), grouping under the
+column's collation, or the CI collation when `case_insensitive: true`.
 
 `add_index()`/`drop_index()` and `add_foreign_key()`/`drop_foreign_key()`
 take an optional `name` for an index/FK this builder didn't create. All four

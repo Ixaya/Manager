@@ -129,7 +129,9 @@ class MGR_Upload_lib
 			$this->upload->initialize($config);
 
 			if ($this->upload->do_upload($field_name) && !$this->refuse_public_page_type($file_path)) {
-				$written_paths[] = $this->upload->data('full_path');
+				if ($desired_file_name === null || $desired_file_name === '') {
+					$written_paths[] = $this->upload->data('full_path');
+				}
 
 				if ($this->show_flashdata == true) {
 					$this->session->set_flashdata('message', 'Archivo agregado correctamente');
@@ -289,14 +291,17 @@ class MGR_Upload_lib
 				$v = "?v=$v";
 			}
 
-			if ($file_name === '') {
+			$generated_name = $file_name === '';
+			if ($generated_name) {
 				$file_name = $this->generate_file_name(mgr_detect_mime_from_data($data));
 			}
 
 			if (file_put_contents($file_path . $file_name, $data) === false) {
 				return $this->refuse_upload($relative_path, 'Error al subir archivo', $error);
 			}
-			$written_paths[] = $file_path . $file_name;
+			if ($generated_name) {
+				$written_paths[] = $file_path . $file_name;
+			}
 
 			mgr_clean_file_path($relative_path);
 
@@ -385,6 +390,8 @@ class MGR_Upload_lib
 	 * Uploads an image, re-encoded to the conversion target, with an optional thumbnail.
 	 *
 	 * Refused: page types and PHP-family types, content GD cannot decode, images over the pixel ceiling.
+	 * A desired name's files are replaced only once every variant is stored, so a failed call leaves the files an
+	 * earlier call stored under it as they were.
 	 *
 	 * @param string $relative_path Storage URI (`media/…`, `private/…`, `s3/…`) built by the server, never request input; a `..` segment is refused.
 	 * @param ?string $desired_file_name Built by the server, never request input; null generates one. One dot at most: the text after it is the extension, which must be the conversion target (listed in `allowed_types`), or fit the content under `$preserve_type`; stored lowercase.
@@ -469,6 +476,9 @@ class MGR_Upload_lib
 
 			$stem = $name_parts['stem'] === '' ? mgr_generate_hash(32) : $name_parts['stem'];
 
+			$is_staged = $desired_file_name !== null && $desired_file_name !== '';
+			$write_stem = $is_staged ? mgr_generate_hash(32) . '_tmp' : $stem;
+
 			$file_path = mgr_file_path($relative_path);
 
 			if (!file_exists($file_path)) {
@@ -492,10 +502,10 @@ class MGR_Upload_lib
 			// Under conversion the upload is stored aside as `<stem>_original.<client ext>`, so the main never
 			// overwrites its own source and CI never sees the desired extension.
 			if (!$preserve_type) {
-				$config['file_name'] = "{$stem}_original";
+				$config['file_name'] = "{$write_stem}_original";
 				$config['overwrite'] = true;
-			} elseif ($desired_file_name !== null && $desired_file_name !== '') {
-				$config['file_name'] = $desired_file_name;
+			} elseif ($is_staged) {
+				$config['file_name'] = $write_stem . ($name_parts['extension'] === null ? '' : ".{$name_parts['extension']}");
 				$config['overwrite'] = true;
 			} else {
 				$config['encrypt_name'] = true;
@@ -523,7 +533,7 @@ class MGR_Upload_lib
 					$file_type = $CI->image_process_lib->convert_target_type($convert_to);
 				}
 
-				$main_stem = $preserve_type ? $upload_data['raw_name'] : $stem;
+				$main_stem = $preserve_type ? $upload_data['raw_name'] : $write_stem;
 				$new_file_name = $main_stem . $file_ext;
 				// CI's own resolved directory, so path comparisons with its full_path hold through a symlinked root.
 				$new_file_path = $upload_data['file_path'] . $new_file_name;
@@ -559,6 +569,26 @@ class MGR_Upload_lib
 				}
 
 				$original_kept = $original_file_path !== $new_file_path && file_exists($original_file_path);
+
+				if ($is_staged) {
+					$staged_names = [$new_file_name, $new_file_thumb];
+					if ($original_kept) {
+						$staged_names[] = basename($original_file_path);
+					}
+
+					$final_names = $this->promote_staged_files(relative_path: $relative_path, staged_names: $staged_names, staged_stem: $write_stem, final_stem: $stem);
+					if ($final_names === null) {
+						$this->delete_written_files($written_paths);
+
+						return $this->refuse_upload($relative_path, 'Error al subir imagen', $error);
+					}
+
+					if ($original_kept) {
+						$original_file_path = $upload_data['file_path'] . $final_names[basename($original_file_path)];
+					}
+					$new_file_name = $final_names[$new_file_name];
+					$new_file_thumb = $final_names[$new_file_thumb];
+				}
 
 				//return thumbnail name and image_name
 				$v = '';
@@ -602,6 +632,7 @@ class MGR_Upload_lib
 		$CI->load->library('image_process_lib');
 
 		$convert_to ??= $this->convert_to;
+		$created_uris = [];
 
 		try {
 			if (!mgr_is_allowed_file_path($relative_path)) {
@@ -623,6 +654,9 @@ class MGR_Upload_lib
 			}
 
 			$stem = $name_parts['stem'] === '' ? mgr_generate_hash(32) : $name_parts['stem'];
+
+			$is_staged = $desired_file_name !== null && $desired_file_name !== '';
+			$write_stem = $is_staged ? mgr_generate_hash(32) . '_tmp' : $stem;
 
 			$file_ext = '';
 
@@ -664,13 +698,14 @@ class MGR_Upload_lib
 			}
 
 			// Put order: main, original, thumbnail. A failed main stores nothing; a later failure falls back.
-			$s3_file_name = "{$stem}.{$file_ext}";
+			$s3_file_name = "{$write_stem}.{$file_ext}";
 			$s3_file_path = "{$s3_relative_path}{$s3_file_name}";
 
 			$image_url = $this->amazon_aws_lib->upload_file($base_file_path, $s3_file_path);
 			if (empty($image_url)) {
 				return $this->refuse_upload($relative_path, 'Error al subir imagen', $error);
 			}
+			$created_uris[] = "{$relative_path}{$s3_file_name}";
 
 			if ($this->show_flashdata == true) {
 				$this->session->set_flashdata('message', 'Imagen agregada correctamente');
@@ -678,12 +713,14 @@ class MGR_Upload_lib
 			}
 
 			if ($keep_original) {
-				$s3_orig_file_name = "{$stem}_original.{$original_ext}";
+				$s3_orig_file_name = "{$write_stem}_original.{$original_ext}";
 
 				$orig_image_url = $this->amazon_aws_lib->upload_file($original_file_path, "{$s3_relative_path}{$s3_orig_file_name}");
 				if (empty($orig_image_url)) {
 					log_message('error', "Error uploading($relative_path): original not stored");
 					$s3_orig_file_name = '';
+				} else {
+					$created_uris[] = "{$relative_path}{$s3_orig_file_name}";
 				}
 			}
 
@@ -698,13 +735,14 @@ class MGR_Upload_lib
 					$thumb_file_path = "{$base_file_path}_thumb";
 
 					if ($CI->image_process_lib->create_thumbnail(source_path: $base_file_path, detected_type: $file_type, target_path: $thumb_file_path, resolution: $resolution)) {
-						$thumb_file_name = "{$stem}_thumb.{$file_ext}";
+						$thumb_file_name = "{$write_stem}_thumb.{$file_ext}";
 
 						$thumb_image_url = $this->amazon_aws_lib->upload_file($thumb_file_path, "{$s3_relative_path}{$thumb_file_name}");
 						if (empty($thumb_image_url)) {
 							log_message('error', "Error uploading($relative_path): thumbnail not stored");
 						} else {
 							$s3_thumb_file_name = $thumb_file_name;
+							$created_uris[] = "{$relative_path}{$thumb_file_name}";
 						}
 					} else {
 						log_message('error', "Error uploading($relative_path): thumbnail not created");
@@ -721,6 +759,26 @@ class MGR_Upload_lib
 
 			if ($s3_thumb_file_name === '') {
 				$s3_thumb_file_name = $s3_file_name;
+			}
+
+			if ($is_staged) {
+				$staged_names = [$s3_file_name, $s3_thumb_file_name];
+				if ($s3_orig_file_name !== '') {
+					$staged_names[] = $s3_orig_file_name;
+				}
+
+				$final_names = $this->promote_staged_files(relative_path: $relative_path, staged_names: $staged_names, staged_stem: $write_stem, final_stem: $stem);
+				if ($final_names === null) {
+					$this->delete_stored_files($created_uris);
+
+					return $this->refuse_upload($relative_path, 'Error al subir imagen', $error);
+				}
+
+				$s3_file_name = $final_names[$s3_file_name];
+				$s3_thumb_file_name = $final_names[$s3_thumb_file_name];
+				if ($s3_orig_file_name !== '') {
+					$s3_orig_file_name = $final_names[$s3_orig_file_name];
+				}
 			}
 
 			//Clean up optimized image
@@ -754,6 +812,8 @@ class MGR_Upload_lib
 
 			return $return_data;
 		} catch (Throwable $e) {
+			$this->delete_stored_files($created_uris);
+
 			return $this->fail_upload($e, $relative_path, 'Error al subir imagen', $error);
 		} finally { //Cleanup tmp files
 			if (!empty($thumb_file_path) && file_exists($thumb_file_path)) {
@@ -892,6 +952,193 @@ class MGR_Upload_lib
 
 		$base64 = base64_encode($file_data);
 		return 'data:' . $file_mime . ';base64,' . $base64;
+	}
+
+	/**
+	 * True when `$desired_name` passes the checks a direct upload under that name would run, before anything is stored.
+	 *
+	 * Any name: the fixed rules, `mgr_is_allowed_file_name()` and the PHP-family refusal. With `$is_upload` (a client's
+	 * file, not generated content) also one dot at most, no page type under the web root or on `s3/…`, and, when
+	 * `$detected_type` is given, an extension that fits it. A refusal is logged and its reason set in `$error`.
+	 *
+	 * @param string $relative_path Storage URI the file would be stored under, built by the server.
+	 * @param ?string $detected_type Detected content type of the upload; null skips the content check.
+	 */
+	public function check_desired_file_name(string $relative_path, string $desired_name, bool $is_upload, ?string $detected_type = null, ?array $upload_config = null, ?string &$error = null): bool
+	{
+		if (!$this->is_desired_name_allowed($desired_name)) {
+			$this->refuse_desired_name($relative_path, $error);
+
+			return false;
+		}
+
+		if ($this->is_php_family_type($desired_name)) {
+			$this->refuse_filetype($relative_path, $error);
+
+			return false;
+		}
+
+		if (!$is_upload) {
+			return true;
+		}
+
+		$name_parts = $this->split_desired_name($desired_name);
+		$on_s3 = mgr_is_s3_path($relative_path);
+		$is_page_in_public = $this->is_page_type($desired_name) && ($on_s3 || str_starts_with(mgr_file_path($relative_path), FCPATH));
+
+		if ($name_parts === null || $is_page_in_public) {
+			$this->refuse_filetype($relative_path, $error);
+
+			return false;
+		}
+
+		if ($detected_type === null || $name_parts['extension'] === null) {
+			return true;
+		}
+
+		$is_extension_allowed = $on_s3
+			? $this->is_s3_file_allowed(s3_file_name: $desired_name, detected_type: $detected_type, upload_config: $upload_config, default_types: static::DEFAULT_FILE_TYPES)
+			: $this->is_desired_extension_allowed(extension: $name_parts['extension'], detected_type: $detected_type, convert_target: null, upload_config: $upload_config, default_types: static::DEFAULT_FILE_TYPES);
+
+		if (!$is_extension_allowed) {
+			$this->refuse_filetype($relative_path, $error);
+		}
+
+		return $is_extension_allowed;
+	}
+
+	/**
+	 * Deletes a stored file by storage URI. True when the file is gone, a missing one included; a failure is logged, never thrown.
+	 *
+	 * Deletes exactly the path given: pass only a file this call created, never a desired-name final path.
+	 */
+	public function delete_file(string $relative_path): bool
+	{
+		try {
+			if (!mgr_is_allowed_file_path($relative_path)) {
+				log_message('error', __METHOD__ . ': refused path ' . json_encode($relative_path, JSON_INVALID_UTF8_SUBSTITUTE));
+
+				return false;
+			}
+
+			if (mgr_is_s3_path($relative_path)) {
+				return $this->delete_file_s3($relative_path);
+			}
+
+			return $this->delete_file_local($relative_path);
+		} catch (Throwable $e) {
+			mgr_process_exception($e, "Error deleting($relative_path)");
+
+			return false;
+		}
+	}
+
+	protected function delete_file_local(string $relative_path): bool
+	{
+		$file_path = mgr_file_path($relative_path);
+
+		if (is_file($file_path) && !unlink($file_path)) {
+			log_message('error', "Error deleting($relative_path): the file could not be removed");
+
+			return false;
+		}
+
+		return true;
+	}
+
+	protected function delete_file_s3(string $relative_path): bool
+	{
+		$s3_key = $relative_path;
+		mgr_clean_file_s3_path($s3_key);
+
+		$this->load->library('amazon_aws_lib');
+
+		return $this->amazon_aws_lib->delete_file($s3_key);
+	}
+
+	/**
+	 * Moves a staged file onto its final storage URI, on the same backend and in the same directory or prefix.
+	 *
+	 * Local: `rename()`. S3: copy over the final key, then delete the staged key. True once the final path holds
+	 * the bytes; on S3 a staged key that could not be deleted is logged and still true. False leaves the staged file
+	 * for the caller to remove with delete_file(). The final name follows the fixed name rules and
+	 * `mgr_is_allowed_file_name()`, and a PHP-family extension is refused, whatever the config.
+	 */
+	public function promote_file(string $staged_path, string $final_path): bool
+	{
+		try {
+			if (!mgr_is_allowed_file_path($staged_path) || !mgr_is_allowed_file_path($final_path)) {
+				log_message('error', __METHOD__ . ': refused path ' . json_encode([$staged_path, $final_path], JSON_INVALID_UTF8_SUBSTITUTE));
+
+				return false;
+			}
+
+			$on_s3 = mgr_is_s3_path($final_path);
+			if (mgr_is_s3_path($staged_path) !== $on_s3) {
+				log_message('error', "Error promoting($staged_path): the final path is on another backend.");
+
+				return false;
+			}
+
+			if (!$this->is_promote_target_allowed($final_path)) {
+				log_message('error', "Error promoting($staged_path): the final file name is not allowed.");
+
+				return false;
+			}
+
+			if ($on_s3) {
+				return $this->promote_file_s3($staged_path, $final_path);
+			}
+
+			return $this->promote_file_local($staged_path, $final_path);
+		} catch (Throwable $e) {
+			mgr_process_exception($e, "Error promoting($staged_path)");
+
+			return false;
+		}
+	}
+
+	protected function promote_file_local(string $staged_path, string $final_path): bool
+	{
+		if (!rename(mgr_file_path($staged_path), mgr_file_path($final_path))) {
+			log_message('error', "Error promoting($staged_path): the file could not be moved");
+
+			return false;
+		}
+
+		return true;
+	}
+
+	protected function promote_file_s3(string $staged_path, string $final_path): bool
+	{
+		$staged_key = $staged_path;
+		mgr_clean_file_s3_path($staged_key);
+
+		$final_key = $final_path;
+		mgr_clean_file_s3_path($final_key);
+
+		$this->load->library('amazon_aws_lib');
+
+		if (!$this->amazon_aws_lib->copy_file(source_path: $staged_key, target_path: $final_key)) {
+			return false;
+		}
+
+		if (!$this->amazon_aws_lib->delete_file($staged_key)) {
+			log_message('error', "Error promoting($staged_path): the staged key was left in the bucket");
+		}
+
+		return true;
+	}
+
+	/** The final name of a promote: the upload rules for a name, never a directory-style path, never PHP-family. */
+	protected function is_promote_target_allowed(string $final_path): bool
+	{
+		$clean_path = $final_path;
+		mgr_clean_file_path($clean_path);
+
+		$file_name = basename($clean_path);
+
+		return !str_ends_with($clean_path, '/') && $this->is_desired_name_allowed($file_name) && !$this->is_php_family_type($file_name);
 	}
 
 	protected function is_page_type(string $file_name): bool
@@ -1092,21 +1339,57 @@ class MGR_Upload_lib
 	}
 
 	/**
-	 * Callers register a path only after its write returns, so a failed re-upload never deletes the previous file.
+	 * Callers register a path only after its write returns, and only a path the call alone owns (a generated name or a
+	 * temporary stem), so a failed re-upload never deletes the previous file.
 	 *
 	 * @param list<string> $paths
 	 */
 	protected function delete_written_files(array $paths): void
 	{
-		try {
-			foreach (array_unique($paths) as $path) {
+		foreach (array_unique($paths) as $path) {
+			try {
 				if (is_file($path)) {
 					unlink($path);
 				}
+			} catch (Throwable $e) {
+				mgr_process_exception($e, 'Error removing files after a failed upload');
 			}
-		} catch (Throwable $e) {
-			mgr_process_exception($e, 'Error removing files after a failed upload');
 		}
+	}
+
+	/**
+	 * Deletes each stored file by storage URI through delete_file(), which logs a failed delete.
+	 *
+	 * @param list<string> $uris
+	 */
+	protected function delete_stored_files(array $uris): void
+	{
+		foreach (array_unique($uris) as $uri) {
+			$this->delete_file($uri);
+		}
+	}
+
+	/**
+	 * Promotes staged files in order, each onto its name with the staged stem replaced by the final stem.
+	 *
+	 * @param list<string> $staged_names File names under `$relative_path`, each starting with `$staged_stem`.
+	 * @return array<string, string>|null Staged name to final name; null when a promote failed, the ones already promoted stay.
+	 */
+	protected function promote_staged_files(string $relative_path, array $staged_names, string $staged_stem, string $final_stem): ?array
+	{
+		$final_names = [];
+
+		foreach (array_unique($staged_names) as $staged_name) {
+			$final_name = $final_stem . substr($staged_name, strlen($staged_stem));
+
+			if (!$this->promote_file("{$relative_path}{$staged_name}", "{$relative_path}{$final_name}")) {
+				return null;
+			}
+
+			$final_names[$staged_name] = $final_name;
+		}
+
+		return $final_names;
 	}
 
 	protected function validate_files_field(string $field_name): ?string

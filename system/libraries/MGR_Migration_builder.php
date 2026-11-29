@@ -1377,25 +1377,35 @@ class MGR_Migration_builder
 	}
 
 	/**
-	 * Throws if $table.$column holds values a unique key on it would reject — under the column's
-	 * CI collation when $case_insensitive is true. Run before modify_column()/add_index(unique: true)
-	 * on a populated table. NULLs are ignored (a unique key accepts several).
+	 * Throws if $table holds values a unique key on $column (or on the combination of several) would reject, under the
+	 * column's collation, or its CI collation when $case_insensitive is true (applied to every listed column). Run before
+	 * modify_column()/add_index(unique: true) on a populated table. A row with NULL in any listed column is ignored (a
+	 * unique key accepts several).
 	 *
-	 * @throws RuntimeException naming table.column, the group count and up to 20 groups of ids
+	 * @param  string|string[] $column One column, or the columns of a composite key
+	 * @throws RuntimeException naming table.column(s), the group count and up to 20 groups of ids
 	 */
-	protected function assert_no_duplicates(string $table, string $column, bool $case_insensitive, string $id_column = 'id'): void
+	protected function assert_no_duplicates(string $table, string|array $column, bool $case_insensitive, string $id_column = 'id'): void
 	{
 		$report_limit = 20;
+		$columns      = (array) $column;
 		$table_ident  = $this->db->escape_identifiers($table);
-		$column_ident = $this->db->escape_identifiers($column);
 		$id_ident     = $this->db->escape_identifiers($id_column);
-		$compared     = $case_insensitive
-			? "{$column_ident} COLLATE {$this->_ci_collation_clause($column)}"
-			: $column_ident;
+
+		$compared = [];
+		$not_null = [];
+		$joined   = [];
+		foreach ($columns as $name) {
+			$name_ident = $this->db->escape_identifiers($name);
+			$collate    = $case_insensitive ? " COLLATE {$this->_ci_collation_clause($name)}" : '';
+			$compared[] = $name_ident . $collate;
+			$not_null[] = "{$name_ident} IS NOT NULL";
+			$joined[]   = $this->db->escape_identifiers("dup_member.{$name}") . $collate . ' = ' . $this->db->escape_identifiers("dup_first.{$name}") . $collate;
+		}
 
 		$groups = $this->db->query(
 			"SELECT MIN({$id_ident}) AS first_id, COUNT(*) AS row_count FROM {$table_ident} "
-				. "WHERE {$column_ident} IS NOT NULL GROUP BY {$compared} HAVING COUNT(*) > 1 ORDER BY first_id;"
+				. 'WHERE ' . implode(' AND ', $not_null) . ' GROUP BY ' . implode(', ', $compared) . ' HAVING COUNT(*) > 1 ORDER BY first_id;'
 		)->result_array();
 
 		if ($groups === []) {
@@ -1405,18 +1415,20 @@ class MGR_Migration_builder
 		$id_lists = [];
 		foreach (array_slice($groups, 0, $report_limit) as $group) {
 			$rows = $this->db->query(
-				"SELECT {$id_ident} AS id FROM {$table_ident} WHERE {$compared} = "
-					. "(SELECT {$column_ident} FROM {$table_ident} WHERE {$id_ident} = ?) ORDER BY {$id_ident};",
+				'SELECT ' . $this->db->escape_identifiers("dup_member.{$id_column}") . " AS id FROM {$table_ident} AS dup_member "
+					. "JOIN {$table_ident} AS dup_first ON " . $this->db->escape_identifiers("dup_first.{$id_column}") . ' = ? AND ' . implode(' AND ', $joined)
+					. ' ORDER BY ' . $this->db->escape_identifiers("dup_member.{$id_column}") . ';',
 				[$group['first_id']]
 			)->result_array();
 			$id_lists[] = '[' . implode(', ', array_column($rows, 'id')) . ']';
 		}
 
 		$group_count = count($groups);
-		$semantics   = $case_insensitive ? 'under its case-insensitive collation' : 'by exact value';
+		$label       = count($columns) === 1 ? "{$table}.{$columns[0]}" : "{$table}.(" . implode(', ', $columns) . ')';
+		$semantics   = $case_insensitive ? 'under its case-insensitive collation' : "under the column's collation";
 
 		throw new RuntimeException(
-			"MGR_Migration_builder::assert_no_duplicates(): {$table}.{$column} has {$group_count} duplicate group(s) "
+			"MGR_Migration_builder::assert_no_duplicates(): {$label} has {$group_count} duplicate group(s) "
 				. "{$semantics}; fix them before migrating. Ids (first {$report_limit} groups): "
 				. implode(', ', $id_lists) . '.'
 		);
