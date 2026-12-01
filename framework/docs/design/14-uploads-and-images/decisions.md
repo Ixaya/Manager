@@ -95,7 +95,7 @@ arithmetic, so stored sizes do not change. Supersedes the entry above.
 Path comparisons with CI's `full_path` must hold under a symlinked media
 root.
 
-## Attachments: a guard and a return check, no migration (2026-11-17)
+## Attachments: columns stay at 100, a guard and a return check (2026-11-17)
 
 The columns stay at 100. Widening would be a new migration whose `down()`
 refuses values over 100 (an empty `sql_mode` would truncate them). The
@@ -125,7 +125,59 @@ Locally, under conversion, CI stores the upload as `<stem>_original`, so the
 main never overwrites its own source, CI never sees the desired extension,
 and a kept original is named as on S3.
 
+## An attachment is staged, saved, then promoted (2026-11-30)
+
+The stored name is the desired one, so a project keeps its URLs and
+`file_name` loses `?v=`; that is easier to adopt than changing how files
+are named on disk. The file is stored under a generated name and moved
+last, so no override of a storage backend is skipped (a staging parameter
+would be) and nothing on a failure path touches a final name. A failure
+removes only what the call created. "Inserted by this call" is a read
+before the write, because the model returns only an id.
+
+## The write is `upsert_where()`; the unique key arbitrates (2026-11-30)
+
+`upsert_atomic()` is PostgreSQL-only and needs the unique index for its
+conflict target; `replace()` changes `id` on MySQL. A concurrent insert
+that loses is refused by the key and the call returns `null`. Concurrent
+re-uploads of one row are a lost update, documented, not locked.
+
+## The key is `(model_hash, model_name, file_name)` (2026-11-30)
+
+The earlier `(model_hash, model_name)` index is its prefix and is dropped.
+`?v=` is not stripped from old rows: they stop matching and an entity
+converges to one row per name. Deduplication is the project's, so the
+migration only checks and refuses. "The same name" is whatever the table's
+collation says, and the bundled profiles create case-sensitive tables. The
+library lowercases a desired name so case variants are one attachment on
+every collation; transliterating accents was not done.
+
+## A promote refuses the name rules, not page types (2026-11-30)
+
+`put_file()` stores server-chosen content under a server-chosen name, so a
+page-type clause in a shared `promote_file()` would break it. The page-type
+rule for an upload sits in `check_desired_file_name()`, run before
+anything is staged. It is a new method because widening the three
+protected checks it wraps is fatal for a subclass that overrides one as
+`protected`.
+
+## Staging names, and the S3 swap (2026-11-30)
+
+CI's `Upload` takes any dot in a `file_name` override as the extension, so
+no suffix is impossible for a desired name to produce; `<hash>_tmp` is for
+recognisability. S3 has no atomic rename, so a promote is copy then delete.
+The order is main, thumbnail, original; when one fails the unpromoted
+temporaries are deleted and no final name is. An attachment's staged name
+is a bare generated one, so its leftovers are not recognisable.
+
+## Returned names keep `?v=`; the attachment's stored name does not (2026-11-30)
+
+`upload_lib` still appends `?v=` to the names it returns for a desired
+name, because the matching URLs need it. `attachment_lib` builds its own
+name from the generated staged one, so it carries none. `?string` on the
+attachment `put_file()` is safe because its parent was untyped; the same
+widening on `MGR_Upload_lib::put_file()` is fatal for a `string` override.
+
 ## Left out on purpose (2026-11-14)
 
-AVIF output, animation detection, the `upload_config` merge, and removing
-the stored file after a later failure.
+AVIF output, animation detection, and the `upload_config` merge.

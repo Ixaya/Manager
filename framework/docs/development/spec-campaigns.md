@@ -230,19 +230,20 @@ call sites, is not this; promote it to a campaign instead.
 
 - No campaign directory. Work directly off `00-proposals/<item>/spec.md` —
   it is both the finding and the baseline.
-- One session, one prompt (skeleton below). Confirm the code still matches
+- One session, one prompt (skeletons below), or three when the fix owes
+  prose ("Plan, fix, finish"). Confirm the code still matches
   whatever the proposal quotes before editing — same baseline-discipline
   rule as any fix-pass; drifted means stop and report, not improvise.
 - Scope is exactly what the proposal's own disposition names. A proposal
   that documents an interim mitigation alongside a bigger, blocked real fix
   (a Composer patch, an unresolved design question) stays on the
   mitigation — the session does not also attempt the blocked path.
-- A small embedded decision (which of two named mechanisms, say) is fine to
-  make and record inside the same session — it doesn't need a separate
-  wait-for-approval gate the way a campaign's open DECISIONs do. If the
-  decision turns out bigger than it looked (touches more call sites than
-  expected, needs a mechanism the proposal didn't name), STOP and report
-  instead of escalating scope solo.
+- Decisions are ruled before the first edit, never inside a diff: a session
+  that finds an open one lists it and waits, however small. A ruling stays
+  provisional until applied — apply it at its first site, show the diff,
+  and wait before repeating it; if seeing the code changes the answer, stop
+  and present the alternative. A fix that needs a mechanism the Disposition
+  does not name stops and reports instead of escalating scope solo.
 - Live-test per the usual rule — behavior changed, probe it
   (`mgr-live-probes`/`mgr-docker-ops`); a string/doc fix, a grep confirms it.
 - No commits, ever.
@@ -269,28 +270,118 @@ that same walk hits a binary file instead of a page of readable prose.
 The root-cause trace stays available for deliberate recall — one
 `tar xf` — while nothing about a routine sweep surfaces it by accident.
 
-**Prompt skeleton** (shorter than the campaign skeleton below — no
-approval-list gate, since there is exactly one item):
+### Plan, fix, finish
+
+A fix-in-place that owes prose beyond its Resolution — a skill edit, an
+upgrade note, a change to what a project reads back — runs as three
+sessions, each in a clean context. One context that writes the code and
+then the final skill and docs about it carries its debugging into the
+prose, and never reads its own comments cold. A fix with no such prose
+stays one session.
+
+1. **Plan** (Advanced / high). Confirms the baseline, puts each open
+   decision to the operator one at a time, and checks the outcome against
+   methodology.md's "Fix in place: when it fits". Writes no code. Leaves
+   beside the proposal's `spec.md`:
+   - a **Disposition** in `spec.md`: rulings, scope, OUT of scope, the
+     stop-and-report triggers;
+   - **`handoff.md`**: a verbatim baseline per site, re-quoted from the
+     current tree, and empty "Closing-review inputs" and "Distillation
+     inputs" sections;
+   - **`prompts.md`**: the fix and finish prompts, filled in from the
+     skeletons below — the checkpoint list, per-site traps, the OUT line,
+     tier and effort per session — under an OPERATOR-ONLY header, as for a
+     campaign runbook.
+2. **Fix** (Standard / medium; high when a ruling is design-sensitive).
+   Code, live test, and a rough skill draft in `system/skills/` — the fix
+   session holds the nuances, so its draft runs long, as its comments do.
+   Checkpoints at each ruling's first site, per the mechanics above.
+   Records each site in the handoff as applied — one diff-vs-baseline
+   line, any deviation with the operator's rationale — and each contract
+   change in one line. Appends its closing-review inputs. Writes no other
+   doc text.
+3. **Finish** (Advanced / medium). Opens as a closing review: re-diffs
+   every site against its baseline and runs the handoff's greps; a code
+   defect is reported, not fixed. Then the prose — the skill draft
+   rewritten per `skill-authoring.md`, the upgrade note, a TRIM / REMOVE /
+   KEEP pass over every comment the fix wrote, the stale-reference grep,
+   the Resolution. Anything durable outside the Disposition's list is
+   proposed and waited on. Code and skill land in one commit, so skills
+   still move with the code.
+
+The plan can be its own session or the end of a session that wrote the
+proposal; the prompts it seeds are what make the next two cheap. `handoff.md`
+and `prompts.md` are archived with the proposal.
+
+**Prompt skeletons.** One fix-in-place in one session:
 
 ```
-You're resolving <proposal-title> in place — a self-contained item, not a
-campaign. Read 00-proposals/<item>/spec.md in full; it is both the finding
-and the baseline.
+You're resolving <title> in place; 00-proposals/<item>/spec.md is the
+finding and baseline. Read framework/docs/workspace/00-shared/methodology.md
+first; it applies minus the multi-session machinery. Load mgr-code-style
+and <topic skills>; before a skill or doc edit, read
+framework/docs/documentation.md and framework/docs/development/skill-authoring.md.
 
-Scope: <exactly what's in, per the proposal's own disposition>. OUT of
-scope: <whatever the proposal deferred or left as a bigger, undecided
-path — name it>.
+Scope: <per the Disposition>. OUT: <named>. Confirm the baseline still
+matches; then say in a few lines what changes where, and wait for my go.
+An open decision is listed and waited on, never made in a diff. Apply
+each ruling at its first site, show the diff, wait before repeating it.
 
-Before editing, confirm the code still matches what the proposal quotes.
-If it's drifted, stop and report.
+<Live-test instruction if behavior changed.> At the end: append the
+Resolution, re-read your comments against mgr-code-style, grep for stale
+references to the title. No commits; load commit-messages and suggest a
+message.
+```
 
-<Runtime-confirmation step, if the proposal named one as unverified.> <The
-embedded decision, if any, and what makes it stay in-session vs.
-escalate.> <Live-test instruction if behavior changed.>
+Plan:
 
-Append a "Resolution (<date>)" section to spec.md: what changed, one line
-of verification evidence. No commits. Finish by stating what you did and
-what you deliberately left out per scope.
+```
+You're validating and planning <title>; 00-proposals/<item>/spec.md is
+the finding. Read framework/docs/workspace/00-shared/methodology.md, then
+spec-campaigns.md's "Fix-in-place" section. Write no code.
+
+Confirm the baseline; say what you will work on and what is OUT, and
+wait. Put each open decision to me one at a time with a recommendation.
+Then check the result against "Fix in place: when it fits"; if a signal
+fails, present in place, split or campaign and wait. If the fix owes
+prose beyond its Resolution, plan it as plan, fix, finish: write the
+Disposition, handoff.md and prompts.md as that section describes.
+```
+
+Fix:
+
+```
+You're fixing <title> under a ruled Disposition. Read
+framework/docs/workspace/00-shared/methodology.md, then
+00-proposals/<item>/spec.md (Disposition) with handoff.md open beside it.
+Confirm each site still matches its baseline; drifted, stop and report.
+Load mgr-code-style and <topic skills>.
+
+Scope: <sites, in order>; a rough draft of <skill sections>. OUT:
+<named>, and all other doc text. Checkpoints — show the diff and wait:
+<first site of each ruling>. At each, say whether the ruling still
+holds. Traps: <per site>. Record each site in handoff.md as applied and
+each contract change in one line. <Live test.> Append closing-review
+inputs. No commits. Finish with what you applied and what you skipped,
+pointing at diffs.
+```
+
+Finish:
+
+```
+You're finishing <title>; the code is in and was not written by you.
+Read framework/docs/workspace/00-shared/methodology.md,
+framework/docs/documentation.md and skill-authoring.md; load
+mgr-code-style. Then 00-proposals/<item>/spec.md and handoff.md.
+
+First, as a closing review: re-diff every site against its baseline and
+run the handoff's closing-review greps. A code defect is reported, not
+fixed. Then: rewrite the skill draft in <skill sections>, <upgrade-note
+line>, a TRIM / REMOVE / KEEP pass over every comment the fix wrote, a
+grep for stale references to the title, the Resolution. Anything durable
+outside that list: propose and wait. No commits; load commit-messages
+and suggest one message for the whole fix. After I commit, archive per
+the standard.
 ```
 
 ## Validation before fixing

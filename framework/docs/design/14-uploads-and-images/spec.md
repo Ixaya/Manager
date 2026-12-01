@@ -47,13 +47,37 @@ A generated name takes its extension from the detected type through
 `system/config/mimes.php` follows CodeIgniter's upstream list with the
 local changes in `framework/docs/development/codeigniter-upstream.md`.
 
+## Failed uploads
+
+A failed call removes only what it created. With a desired name,
+`upload_file()` and `put_file()` delete nothing after a failure, and
+`upload_image()` writes `<hash>_tmp` names first and replaces the files
+only once all are stored, so a failed re-upload leaves the previous image
+as it was, local and S3. A failed `upload_image()` removes the S3 objects
+it stored under a generated name; a failed delete is logged and the error
+kept. `upload_lib` gains `delete_file()` and `promote_file()` for this, and
+`amazon_aws_lib` gains `delete_file()` and `copy_file()`, so S3 needs
+`s3:DeleteObject` and `s3:GetObject` beside `s3:PutObject`.
+
 ## Attachments
 
-`MGR_Attachment_lib` checks names against its column widths (protected
-properties, 100 each): a desired name over 89 characters throws before
-anything is stored; `title` is cut to fit, extension kept, invalid UTF-8
-dropped; a row that cannot be saved throws `RuntimeException`, and the
-stored file stays, its path logged. No schema change.
+`MGR_Attachment_lib` keeps one row per `(model_name, model_hash,
+file_name)`, enforced by a unique key (`Manager_attachment_v3`, which
+refuses and lists the ids when duplicate rows exist). A second call with
+the same desired name updates that row and replaces its file; concurrent
+calls on one name are last-write-wins.
+
+The file is stored under a generated name, the row saved, and the file
+moved onto the desired name last. A failed call removes the staged file
+and a row it inserted, and leaves an earlier file and row as they were.
+`file_name` is the stored name without `?v=` (the suffix stays in
+`full_path`); a desired name is stored lowercase and checked against the
+column width, 100, before anything is stored; `title` is cut to fit,
+extension kept, invalid UTF-8 dropped. The return value is what the call
+wrote, plus `attachment_id`.
+
+Failures return `null` with a generic `$error`; only a missing argument,
+or an `$extra_data` key naming a column the library owns, throws.
 
 The working rules live in `mgr-helpers-libraries` and the PHPDoc; the
 consumer side in `system/docs/upgrading/next.md`.
