@@ -92,6 +92,10 @@ class MGR_Amazon_aws_lib
 		}
 	}
 
+	/**
+	 * Stores the local file `$file_path` at the key `$s3_path`; returns the object's URL, or `null` when it is not stored.
+	 * The URL has no `?v=`: a link that needs cache-busting appends `mgr_version_suffix()`.
+	 */
 	public function upload_file(string $file_path, string $s3_path = '', bool $invalidate_path = false): ?string
 	{
 		try {
@@ -129,10 +133,7 @@ class MGR_Amazon_aws_lib
 				$file_url = $result_metadata['effectiveUri'];
 			}
 
-			$v = dechex(time());
-			$v = "?v=$v";
-
-			return $file_url . $v;
+			return $file_url;
 		} catch (S3Exception $e) {
 			$error = $e->getMessage();
 
@@ -140,6 +141,10 @@ class MGR_Amazon_aws_lib
 			return null;
 		}
 	}
+
+	/**
+	 * Stores `$data` at the key `$s3_path`; returns the object's URL without `?v=`, or `null` when it is not stored (empty `$data` included).
+	 */
 	public function upload_data(string $data, string $s3_path = '', string $content_type = 'text/plain', bool $invalidate_path = false): ?string
 	{
 		try {
@@ -174,9 +179,7 @@ class MGR_Amazon_aws_lib
 				$file_url = $result_metadata['effectiveUri'];
 			}
 
-			$v = dechex(time());
-			$v = "?v=$v";
-			return $file_url . $v;
+			return $file_url;
 		} catch (S3Exception $e) {
 			log_message('ERROR', $e->getMessage());
 			return null;

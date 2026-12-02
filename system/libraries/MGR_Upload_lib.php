@@ -144,14 +144,13 @@ class MGR_Upload_lib
 
 				$v = '';
 				if ($desired_file_name !== null && $desired_file_name !== '') {
-					$v = dechex(time());
-					$v = "?v=$v";
+					$v = mgr_version_suffix();
 				}
 
 				mgr_clean_file_path($relative_path);
 
 				$return_data['file_type'] = $file_type;
-				$return_data['file_name'] = $upload_data['file_name'] . $v;
+				$return_data['file_name'] = $upload_data['file_name'];
 				$return_data['file_url']  = $relative_path . $upload_data['file_name'] . $v;
 				$return_data['file_path'] = $upload_data['full_path'];
 				$return_data['client_name'] = $upload_data['client_name'];
@@ -185,8 +184,7 @@ class MGR_Upload_lib
 
 			$v = '';
 			if ($desired_file_name !== null && $desired_file_name !== '') {
-				$v = dechex(time());
-				$v = "?v=$v";
+				$v = mgr_version_suffix();
 			}
 
 			$name_parts = $this->split_desired_name($desired_file_name);
@@ -229,7 +227,7 @@ class MGR_Upload_lib
 				mgr_clean_file_path($relative_path);
 
 				$return_data['file_type'] = $file_type;
-				$return_data['file_name'] = $s3_file_name . $v;
+				$return_data['file_name'] = $s3_file_name;
 				$return_data['file_url']  = $relative_path . $s3_file_name . $v;
 				$return_data['file_path'] = $file_url;
 				$return_data['client_name'] = $file_name;
@@ -287,8 +285,7 @@ class MGR_Upload_lib
 
 			$v = '';
 			if ($file_name !== '') {
-				$v = dechex(time());
-				$v = "?v=$v";
+				$v = mgr_version_suffix();
 			}
 
 			$generated_name = $file_name === '';
@@ -308,7 +305,7 @@ class MGR_Upload_lib
 			$mime_type = mgr_detect_mime_from_file($file_path . $file_name);
 
 			$return_data['file_type'] = $mime_type;
-			$return_data['file_name'] = $file_name . $v;
+			$return_data['file_name'] = $file_name;
 			$return_data['file_url']  = $relative_path . $file_name . $v;
 			$return_data['file_path'] = $file_path . $file_name;
 			$return_data['client_name'] = $file_name;
@@ -341,8 +338,7 @@ class MGR_Upload_lib
 
 			$v = '';
 			if ($file_name !== '') {
-				$v = dechex(time());
-				$v = "?v=$v";
+				$v = mgr_version_suffix();
 			}
 
 			$content_type = mgr_detect_mime_from_data($data);
@@ -368,7 +364,7 @@ class MGR_Upload_lib
 				mgr_clean_file_path($relative_path);
 
 				$return_data['file_type'] = $content_type;
-				$return_data['file_name'] = $file_name . $v;
+				$return_data['file_name'] = $file_name;
 				$return_data['file_url']  = $relative_path . $file_name . $v;
 				$return_data['file_path'] = $file_url;
 				$return_data['client_name'] = $file_name;
@@ -593,20 +589,20 @@ class MGR_Upload_lib
 				//return thumbnail name and image_name
 				$v = '';
 				if ($desired_file_name !== null && $desired_file_name !== '') {
-					$v = dechex(time());
-					$v = "?v=$v";
+					$v = mgr_version_suffix();
 				}
 
 				mgr_clean_file_path($relative_path);
 
-				$return_data['fullsize_name'] = $new_file_name . $v;
+				$return_data['fullsize_name'] = $new_file_name;
 				$return_data['fullsize_type'] = $file_type;
 				$return_data['fullsize_url']  = $relative_path . $new_file_name . $v;
 
 				$return_data['original_link'] = $original_kept ? $original_file_path : '';
-				$return_data['original_name'] = $original_kept ? basename($original_file_path) . $v : '';
+				$return_data['original_name'] = $original_kept ? basename($original_file_path) : '';
+				$return_data['original_url']  = $original_kept ? $relative_path . basename($original_file_path) . $v : '';
 
-				$return_data['thumb_name']	  = $new_file_thumb . $v;
+				$return_data['thumb_name']	  = $new_file_thumb;
 				$return_data['thumb_url']     = $relative_path . $new_file_thumb . $v;
 
 				//Retro compativility keys
@@ -788,21 +784,20 @@ class MGR_Upload_lib
 
 			$v = '';
 			if ($desired_file_name !== null && $desired_file_name !== '') {
-				$v = dechex(time());
-				$v = "?v=$v";
+				$v = mgr_version_suffix();
 			}
 
 			mgr_clean_file_path($relative_path);
 
 			$return_data['fullsize_type'] = $file_type;
-			$return_data['fullsize_name'] = $s3_file_name . $v;
+			$return_data['fullsize_name'] = $s3_file_name;
 			$return_data['fullsize_url']  = $relative_path . $s3_file_name . $v;
 
 
-			$return_data['original_name'] = $s3_orig_file_name === '' ? '' : $s3_orig_file_name . $v;
+			$return_data['original_name'] = $s3_orig_file_name;
 			$return_data['original_url'] = $s3_orig_file_name === '' ? '' : $relative_path . $s3_orig_file_name . $v;
 
-			$return_data['thumb_name']	  = $s3_thumb_file_name . $v;
+			$return_data['thumb_name']	  = $s3_thumb_file_name;
 			$return_data['thumb_url']     = $relative_path . $s3_thumb_file_name . $v;
 
 			//Retro compativility keys

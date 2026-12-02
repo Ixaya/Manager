@@ -254,7 +254,7 @@ class MGR_Attachment_lib
 			}
 
 			$file_name = $has_desired_name ? $this->final_file_name(desired_filename: $desired_filename, staged_name: $upload_result['file_name'], is_upload: $is_upload) : $upload_result['file_name'];
-			$full_path = $has_desired_name ? $relative_path . $file_name . '?v=' . dechex(time()) : $upload_result['file_url'];
+			$full_path = $has_desired_name ? $relative_path . $file_name . mgr_version_suffix() : $upload_result['file_url'];
 
 			$data = array_merge([
 				'title' => $is_upload || !$has_desired_name ? $upload_result['client_name'] : $file_name,

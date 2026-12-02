@@ -96,6 +96,16 @@ if (!function_exists('mgr_clean_file_path')) {
 	}
 }
 
+if (!function_exists('mgr_version_suffix')) {
+	/**
+	 * Cache-busting query suffix (`?v=<hex time>`) for a link to a file stored under a fixed name; never part of a stored name.
+	 */
+	function mgr_version_suffix(): string
+	{
+		return '?v=' . dechex(time());
+	}
+}
+
 if (!function_exists('mgr_is_s3_path')) {
 	/**
 	 * Whether a storage URI is stored on S3: `s3/` is its first segment after any leading slashes, like `media/`

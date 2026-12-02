@@ -178,6 +178,15 @@ name from the generated staged one, so it carries none. `?string` on the
 attachment `put_file()` is safe because its parent was untyped; the same
 widening on `MGR_Upload_lib::put_file()` is fatal for a `string` override.
 
+## `?v=` is on links only (2026-12-02)
+
+Supersedes "Returned names keep `?v=`; the attachment's stored name does
+not". A `*_name` is a stored name and a `*_url` is a link, so only a `*_url`
+carries `?v=`. `amazon_aws_lib` returns the bare object URL: it cannot tell
+a fixed key from a generated one, and its own cache tool is
+`$invalidate_path`. `mgr_version_suffix()` builds the suffix, and the caller
+decides when to add it. Stored values are not rewritten.
+
 ## Left out on purpose (2026-11-14)
 
 AVIF output, animation detection, and the `upload_config` merge.

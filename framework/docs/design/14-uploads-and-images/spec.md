@@ -34,10 +34,12 @@ Textract config); `mgr_clean_file_s3_path()` strips the query, leading slashes a
 ## Return contract
 
 Every returned name and URL names a stored object: `thumb_*` fall back to
-the main image, `original_*` are `''` without a separate original, `?v=`
-follows only a non-empty name. On S3 the puts run main, original,
-thumbnail; a failed main returns `null` + `$error`, a later failure falls
-back.
+the main image, and `original_*` are `''` without a separate original
+(local `upload_image()` returns `original_url` too, as `s3/…` does). A
+`*_name` is the stored name; `?v=` follows only on a `*_url` after a
+desired name, and the S3 `file_path` carries none. On S3 the puts run main,
+original, thumbnail; a failed main returns `null` + `$error`, a later
+failure falls back.
 
 ## Stored names and extensions
 
