@@ -108,8 +108,10 @@ COPY --from=supercronic-bin /usr/local/bin/supercronic /usr/local/bin/supercroni
 COPY --from=vendor-builder /var/www/html/vendor ./vendor
 
 # Application code — only the directories the runtime actually needs.
-COPY application/ ./application/
-COPY public/      ./public/
+# --chmod: the context's mode is copied as-is, and a 0600 file is unreadable
+# by APP_USER. X keeps directories traversable without making files executable.
+COPY --chmod=u=rwX,go=rX application/ ./application/
+COPY --chmod=u=rwX,go=rX public/      ./public/
 # CLI runner: only docker/php/bin/ is copied (Alpine paths: /bin/nice,
 # /usr/local/bin/php). The repo's own bin/ is deliberately not copied.
 COPY --chmod=755 docker/php/bin/ ./bin/

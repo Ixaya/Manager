@@ -385,7 +385,9 @@ other secret-bearing file here.
   bakes `0600` files the app identity can't read — and PHP skips an
   unreadable scanned ini without a warning (non-root nginx refuses to
   start instead). `644` on a directory `COPY` is
-  safe only while the source holds no subdirectories (they'd lose `x`).
+  safe only while the source holds no subdirectories (they'd lose `x`); the
+  `application/` and `public/` trees use `--chmod=u=rwX,go=rX` instead, where
+  `X` gives every directory the execute bit and leaves a file's as it was.
 - **nginx is never root, so every path it writes is uid 101's.** The image
   sets `USER 101`; compose's `user:` keeps that uid and sets the group. A
   tmpfs keeps the mode of the image directory it covers but is always

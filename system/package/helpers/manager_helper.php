@@ -214,6 +214,11 @@ if (!function_exists('mgr_validate_id')) {
 	 */
 	function mgr_validate_id(mixed $value): ?int
 	{
+		// filter_var() stringifies any scalar: true reads as "1", 1.0 as "1"
+		if (!is_int($value) && !is_string($value)) {
+			return null;
+		}
+
 		$id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
 		return $id === false ? null : $id;

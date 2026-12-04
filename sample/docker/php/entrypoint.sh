@@ -57,7 +57,6 @@ wait_for_tcp() {
         sleep 2; elapsed=$(( elapsed + 2 ))
         (( elapsed >= max )) && die "timed out waiting for ${host}:${port}"
     done
-    exec 3>&- 2>/dev/null || true
     log "${host}:${port} is ready."
 }
 

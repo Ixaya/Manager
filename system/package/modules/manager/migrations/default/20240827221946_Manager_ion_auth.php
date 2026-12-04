@@ -12,7 +12,6 @@ class Migration_Manager_ion_auth extends MGR_Migration_builder
 		// Table structure for table 'group'
 		$this->dbforge->add_field([
 			...$this->field_id('id'),
-			...$this->field(name: 'name', type: MgrFieldType::VarChar, constraint: 20),
 			...$this->field(name: 'name', type: MgrFieldType::VarChar, constraint: 100),
 			...$this->field(name: 'description', type: MgrFieldType::VarChar, constraint: 100),
 			...$this->field(name: 'level', type: MgrFieldType::SmallInt, nullable: true)

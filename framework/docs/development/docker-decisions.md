@@ -1316,3 +1316,25 @@ Cost: new projects bootstrap on 8.5 and meet its `local`-only deprecations in
 their own code; existing projects are untouched until they reconcile.
 Revisit when: `phpredis` and `msgpack` tag releases that build on 8.6, or 8.4
 approaches its EOL (2028-12-31) with projects still pinned to it.
+
+**The `application/` and `public/` `COPY`s set `--chmod=u=rwX,go=rX`.**
+Decision: in the `php-app` stage both tree `COPY`s carry `--chmod=u=rwX,go=rX`.
+The `nginx-app` stage takes `public/` through `COPY --from=php-app`, which
+keeps modes, so it inherits the result.
+Why: a `COPY` takes the build context's mode as-is, and a checkout whose files
+are `0600` (a tool that resets modes, a restrictive umask) bakes files the
+runtime identity cannot read, in the php image and, for `public/`, in the
+nginx image (uid 101). The symbolic form is the one that works on a tree:
+`X` gives directories the execute bit and adds none to a file that lacks it.
+Rejected: `644` (strips `x` from every subdirectory), `755` (makes every file
+executable), a `RUN chmod -R` after the `COPY` (stores the tree twice, once
+per layer), `--chown` (sets the owner, not the mode).
+Evidence: live-verified 2026-12-04, BuildKit with the floating
+`dockerfile:1` frontend. A `0600` file and a `0700` directory planted in each
+tree baked as `600`/`700` before the change and as `644`/`755` after, in the
+php image (both trees) and the nginx image (`public/`); the runtime identities
+read them after.
+Cost: group and other write bits are dropped from baked files, and a file
+that was executable in the context keeps `x`. An image built from a project's
+own Dockerfile keeps the old modes until the project adds the flag.
+Revisit when: the frontend stops accepting symbolic modes in `--chmod`.
