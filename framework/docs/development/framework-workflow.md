@@ -113,6 +113,11 @@ per-instance and cannot be both places at once, so keep a dedicated instance
 for the repository gates and leave the scaffold instance at its default `..`
 — that one is what runs the scaffold's own PHPUnit suite below.
 
+The gates run on the PHP the scaffold's image ships, which is newer than the
+`^8.3` floor in `composer.json`. php-cs-fixer's warning that it is running on
+a newer PHP than the project minimum is expected, not a finding;
+`docker-decisions.md` records why the image moves ahead of the floor.
+
 ## Proving a change executes
 
 Reading a diff confirms it looks right, not that it runs right. Verify live

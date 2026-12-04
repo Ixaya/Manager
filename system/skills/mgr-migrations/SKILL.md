@@ -161,8 +161,38 @@ IDENTITY` sequence, a signed `Int` an `integer` one. `modify_column()` with
 positions the sequence past the highest value, and on a column that is already
 an identity it only changes the type (the sequence follows). A `NULL` row fails
 the `NOT NULL`; rows holding `0` stay `0` — `add_auto_increment()` numbers
-those. An explicit id never advances the sequence (unlike MySQL): after
-importing rows with ids, position it with `setval()`.
+those.
+
+An explicit id never advances a PostgreSQL sequence (MySQL/MariaDB advance
+`AUTO_INCREMENT` on one), so the next default insert collides with a row the
+migration just imported. After inserting rows with explicit ids, call
+`reset_sequence()` once the rows are in:
+
+```php
+$this->db->insert_batch('country', $rows);   // rows carry their own ids
+$this->reset_sequence(table: 'country');      // next default insert gets MAX(id) + 1
+$this->reset_sequence(table: 'invoice_line', column: 'line_id');
+```
+
+It positions the column's sequence past `MAX(column)`; on an empty table the
+next id is 1. The sequence is found through the column (SERIAL, `BIGSERIAL` and
+identity columns alike, whatever the sequence is named, including after the
+table was renamed), so nothing needs the sequence's name. On every other
+engine the call does nothing, so there is no engine branch around it. Raw
+`setval()` in a migration is engine-specific SQL: use this instead.
+
+Three limits to know:
+
+- A column that owns no sequence (a plain `INT` primary key) is a silent
+  no-op, not an error. On PostgreSQL a non-integer column, a missing column
+  and a missing table throw `RuntimeException` with the engine's message; on
+  every other engine the call returns before any SQL, so the same mistakes
+  pass silently there.
+- The table name is used as given, like every other builder helper: pass the
+  name the table has in the database, prefix included.
+- It is a method of the migration class, so a seed cannot call it: a seed or
+  import that inserts explicit ids is followed by the call in the migration
+  that runs it.
 
 ## Case-insensitive columns
 

@@ -1286,6 +1286,28 @@ class MGR_Migration_builder
 		};
 	}
 
+	/**
+	 * Positions a PostgreSQL column's sequence past MAX(column) (1 on an empty table) after
+	 * explicit-id inserts, which never advance it. A no-op on every other engine and on a column
+	 * that owns no sequence; the table name is used as given, without the connection's dbprefix.
+	 */
+	protected function reset_sequence(string $table, string $column = 'id'): void
+	{
+		if ($this->db_driver !== MgrDriver::Postgres) {
+			return;
+		}
+
+		$table_ident  = $this->db->escape_identifiers($table);
+		$column_ident = $this->db->escape_identifiers($column);
+
+		// pg_get_serial_sequence() is NULL for a column with no owned sequence, and setval(NULL, ...)
+		// returns NULL without error; is_called = false leaves the value for the next nextval().
+		$this->_ddl(
+			'SELECT setval(pg_get_serial_sequence(' . $this->db->escape($table_ident) . ', '
+				. $this->db->escape($column) . "), COALESCE(MAX({$column_ident}), 0) + 1, false) FROM {$table_ident}"
+		);
+	}
+
 	// ── DDL execution ────────────────────────────────────────────────────────
 
 	/**
