@@ -42,8 +42,8 @@ class MGR_Attachment_lib
 	protected $model_path = 'attachment';
 
 	protected $public_path = 'media/files';
-	protected $private_path = 's3/media/files'; //aws
-	// protected $private_path = 'private/media/files';//local
+	// Local `private/…` (outside the web root) or `s3/…`; a project sets it in a subclass.
+	protected $private_path = 'private/media/files';
 
 	/**
 	 * Set the attachment model/path, deriving the short model name from it.
@@ -124,7 +124,7 @@ class MGR_Attachment_lib
 	 * @param string|null $hash Model hash, stored in `model_hash` and used in the storage path. Untyped at runtime; validated against null before use.
 	 * @param string|null $desired_filename Stored file name built by the server, never request input; null or empty to auto-generate. Stored lowercase. Refused when the upload library refuses it or it is over 100 characters (the `file_name` column).
 	 * @param bool $return_data When true return the full attachment data array; when false return only the stored file URL.
-	 * @param bool $public_file When true store under the public path; when false under the private (S3) path.
+	 * @param bool $public_file When true store under the public path; when false under `$private_path` (`private/media/files` by default).
 	 * @param array<string, mixed> $extra_data Extra column => value pairs written with the row on insert and on every re-upload.
 	 * @param ?string $error Reason for a failure; set whenever null is returned.
 	 * @return string|array<string, mixed>|null Stored file URL, or the attachment data this call wrote when $return_data is true; null on failure, reason in `$error`.
@@ -173,7 +173,7 @@ class MGR_Attachment_lib
 	 * @param string|null $hash Model hash, stored in `model_hash` and used in the storage path. Untyped at runtime; validated against null before use.
 	 * @param string|null $desired_filename Stored file name built by the server, never request input; null or empty to auto-generate. Stored lowercase, whole (no extension is added). Refused when the upload library refuses it or it is over 100 characters (the `file_name` column).
 	 * @param bool $return_data When true return the full attachment data array; when false return only the stored file URL.
-	 * @param bool $public_file When true store under the public path; when false under the private (S3) path.
+	 * @param bool $public_file When true store under the public path; when false under `$private_path` (`private/media/files` by default).
 	 * @param array<string, mixed> $extra_data Extra column => value pairs written with the row on insert and on every re-upload.
 	 * @param ?string $error Reason for a failure; set whenever null is returned.
 	 * @return string|array<string, mixed>|null Stored file URL, or the attachment data this call wrote when $return_data is true; null on failure, reason in `$error`.
@@ -221,7 +221,7 @@ class MGR_Attachment_lib
 	 * @return string|array<string, mixed>|null
 	 * @throws InvalidArgumentException When `$extra_data` names a column the library owns.
 	 */
-	private function store_attachment(Closure $store, string $module, string $hash, ?string $desired_filename, bool $is_upload, ?string $detected_type, bool $return_data, bool $public_file, array $extra_data, ?string &$error): string|array|null
+	final protected function store_attachment(Closure $store, string $module, string $hash, ?string $desired_filename, bool $is_upload, ?string $detected_type, bool $return_data, bool $public_file, array $extra_data, ?string &$error): string|array|null
 	{
 		$error = null;
 		$upload_result = null;
@@ -291,7 +291,7 @@ class MGR_Attachment_lib
 	}
 
 	/** Throws when `$extra_data` sets a column the library owns. */
-	private function assert_extra_data_allowed(array $extra_data): void
+	final protected function assert_extra_data_allowed(array $extra_data): void
 	{
 		foreach (static::OWNED_COLUMNS as $column) {
 			if (array_key_exists($column, $extra_data)) {
@@ -301,7 +301,7 @@ class MGR_Attachment_lib
 	}
 
 	/** The stored name of a desired one: as given, or the stem plus the staged file's extension when the desired name has none and the file came from an upload. */
-	private function final_file_name(string $desired_filename, string $staged_name, bool $is_upload): string
+	protected function final_file_name(string $desired_filename, string $staged_name, bool $is_upload): string
 	{
 		if (!$is_upload || str_contains($desired_filename, '.')) {
 			return $desired_filename;
@@ -313,20 +313,20 @@ class MGR_Attachment_lib
 	}
 
 	/** Content type of the request file in `$field_name`; null when the field carries no usable upload. */
-	private function detect_upload_type(string $field_name): ?string
+	protected function detect_upload_type(string $field_name): ?string
 	{
 		$temp_path = mgr_get_temp_upload_path(field_name: $field_name);
 
 		return $temp_path === '' ? null : (string) mgr_detect_mime_from_file($temp_path);
 	}
 
-	private function desired_name_fits(string $desired_filename): bool
+	protected function desired_name_fits(string $desired_filename): bool
 	{
 		return mb_strlen($desired_filename) <= $this->file_name_max_length;
 	}
 
 	/** Cuts a title to its column, stem first so the extension survives; invalid UTF-8 bytes are dropped. */
-	private function fit_title(string $title): string
+	protected function fit_title(string $title): string
 	{
 		$title = mb_scrub($title);
 
@@ -352,7 +352,7 @@ class MGR_Attachment_lib
 	 * @return array{id: int|string, inserted: bool}
 	 * @throws RuntimeException When the row is not saved.
 	 */
-	private function save_row(array $data, array $where): array
+	final protected function save_row(array $data, array $where): array
 	{
 		$name_length = mb_strlen($where['file_name']);
 		$reason = "file_name is {$name_length} characters, the limit is {$this->file_name_max_length}";
@@ -376,7 +376,7 @@ class MGR_Attachment_lib
 	 *
 	 * @param array<string, mixed>|null $upload_result
 	 */
-	private function discard_stored_file(?array $upload_result): void
+	final protected function discard_stored_file(?array $upload_result): void
 	{
 		if ($upload_result !== null) {
 			$this->upload_lib->delete_file((string) $upload_result['file_url']);
@@ -384,7 +384,7 @@ class MGR_Attachment_lib
 	}
 
 	/** Deletes the row this call inserted, so a file that never reached its name leaves no row behind; a failure is logged. */
-	private function discard_inserted_row(int|string|null $attachment_id): void
+	final protected function discard_inserted_row(int|string|null $attachment_id): void
 	{
 		if ($attachment_id !== null && !$this->{$this->model}->delete($attachment_id)) {
 			log_message('error', "MGR_Attachment_lib: the row {$attachment_id} of a file that was not stored could not be removed.");

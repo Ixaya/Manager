@@ -156,7 +156,7 @@ File uploads from web controllers: use the built-in proxies
 **The `MGR_Controller` helpers are `protected`** (`load_language`,
 `load_session`, `load_clean_view`, `load_view`, `json_response`,
 `upload_file`, `upload_image`, `put_file`, `get_file_base64`,
-`display_image`): call them from the controller itself. Outside a
+`display_file`, `display_image`): call them from the controller itself. Outside a
 controller, call `upload_lib` instead of the file helpers; the others are
 controller-only. Only actions are `public` on a controller.
 

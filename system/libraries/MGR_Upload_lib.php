@@ -13,6 +13,9 @@ class MGR_Upload_lib
 	/** Extensions never stored under the web root, whatever the config. Keep in sync with the page-type location in docker/nginx/conf.d/app.conf. */
 	protected const array PAGE_TYPES = ['html', 'htm', 'xhtml', 'shtml', 'svg', 'svgz', 'xml', 'xsl', 'js'];
 
+	/** Detected types, beside the raster ones, that display_file() sends inline when asked. A page type is never inline. */
+	protected const array INLINE_NON_RASTER_TYPES = ['application/pdf'];
+
 	/** Extensions never stored, in any root or on S3, whatever the config, and never given to a generated name. */
 	protected const array PHP_FAMILY_TYPES = ['php', 'php3', 'php4', 'php5', 'php7', 'php8', 'pht', 'phtml', 'phps', 'phar'];
 
@@ -825,15 +828,15 @@ class MGR_Upload_lib
 	}
 
 	/**
-	 * Serves a stored file: raster images inline, any other type as a download.
+	 * Serves a stored raster image inline, for `<img src>`; any other answer is a 404 with no body.
 	 *
 	 * `$file_path` is a storage URI (`media/…`, `private/…`, `s3/…`) built by the server, never request input.
-	 * A local URI with a `..` segment is refused and answered with the empty image.
+	 * A refused, missing or non-raster file answers 404; use display_file() for any other type.
 	 */
 	public function display_image(?string $file_path): void
 	{
 		if (empty($file_path)) {
-			$this->display_empty_image();
+			$this->send_not_found();
 			return;
 		}
 
@@ -844,56 +847,183 @@ class MGR_Upload_lib
 
 		$this->display_image_local($file_path);
 	}
-	/** Serves a local stored file; same contract as display_image(). */
+	/** Serves a local stored raster image; same contract as display_image(). */
 	public function display_image_local(string $file_path): void
 	{
-		if (!mgr_is_allowed_file_path($file_path)) {
-			log_message('error', __METHOD__ . ': refused path ' . json_encode($file_path, JSON_INVALID_UTF8_SUBSTITUTE));
-			$this->display_empty_image();
+		if (!$this->is_readable_storage_path($file_path, on_s3: false)) {
+			$this->send_not_found();
 			return;
 		}
 
-		$file_path = mgr_file_path($file_path);
+		$local_path = mgr_file_path($file_path);
+		$detected_type = mgr_detect_mime_from_file($local_path);
 
-		if (file_exists($file_path)) {
-			$this->send_file_headers(file_name: basename($file_path), detected_type: mgr_detect_mime_from_file($file_path));
-
-			readfile($file_path);
-		} else {
-			$this->display_empty_image();
+		if (!$this->is_raster_image($file_path, $detected_type)) {
+			$this->send_not_found();
+			return;
 		}
+
+		$this->send_file_headers(file_name: basename($local_path), detected_type: $detected_type);
+		$this->send_content_length((int) filesize($local_path));
+
+		readfile($local_path);
 	}
+	/** Serves a stored raster image from S3; same contract as display_image(). */
 	public function display_image_s3(string $file_path): void
 	{
+		if (!$this->is_readable_storage_path($file_path, on_s3: true)) {
+			$this->send_not_found();
+			return;
+		}
+
 		$this->load->library('amazon_aws_lib');
 
 		mgr_clean_file_s3_path($file_path);
 		$image_data = $this->amazon_aws_lib->get_file($file_path);
 
-		if ($image_data) {
-			$this->send_file_headers(file_name: basename($file_path), detected_type: mgr_detect_mime_from_data($image_data));
-
-			echo($image_data);
-		} else {
-			$this->display_empty_image();
+		if (empty($image_data)) {
+			$this->send_not_found();
+			return;
 		}
+
+		$detected_type = mgr_detect_mime_from_data($image_data);
+
+		if (!$this->is_raster_image($file_path, $detected_type)) {
+			$this->send_not_found();
+			return;
+		}
+
+		$this->send_file_headers(file_name: basename($file_path), detected_type: $detected_type);
+		$this->send_content_length(strlen($image_data));
+
+		echo($image_data);
 	}
 
-	/** Raster types go out with their detected type inline; anything else as an octet-stream attachment. */
+	/**
+	 * Serves a stored file as a download, or inline when `$inline` is true and its type is safe to show.
+	 *
+	 * `$file_path` is a storage URI (`media/…`, `private/…`, `s3/…`) built by the server, never request input.
+	 * `$inline` applies to raster images and `INLINE_NON_RASTER_TYPES` only; a page type is always an attachment.
+	 * `$download_name` is a file name, never a path. A refused, missing or unreadable file answers 404 with no body.
+	 */
+	public function display_file(?string $file_path, ?string $download_name = null, bool $inline = false): void
+	{
+		if (empty($file_path)) {
+			$this->send_not_found();
+			return;
+		}
+
+		$on_s3 = mgr_is_s3_path($file_path);
+
+		if (!$this->is_readable_storage_path($file_path, on_s3: $on_s3)) {
+			$this->send_not_found();
+			return;
+		}
+
+		$file_body = null;
+
+		if ($on_s3) {
+			$this->load->library('amazon_aws_lib');
+
+			mgr_clean_file_s3_path($file_path);
+			$file_body = $this->amazon_aws_lib->get_file($file_path);
+
+			if ($file_body === null) {
+				$this->send_not_found();
+				return;
+			}
+
+			$detected_type = mgr_detect_mime_from_data($file_body);
+			$length = strlen($file_body);
+		} else {
+			$file_path = mgr_file_path($file_path);
+			$detected_type = mgr_detect_mime_from_file($file_path);
+			$length = (int) filesize($file_path);
+		}
+
+		$stored_name = basename($file_path);
+
+		$this->send_download_headers(
+			stored_name: $stored_name,
+			download_name: ($download_name === null || $download_name === '') ? $stored_name : $download_name,
+			detected_type: $detected_type,
+			inline: $inline
+		);
+		$this->send_content_length($length);
+
+		if ($file_body === null) {
+			readfile($file_path);
+			return;
+		}
+
+		echo($file_body);
+	}
+
+	/** Sends a raster image's detected type with an inline disposition. */
 	protected function send_file_headers(string $file_name, string|false $detected_type): void
 	{
-		$CI = get_instance();
-		$CI->load->library('image_process_lib');
-
-		$is_raster = $CI->image_process_lib->is_raster_type((string) $detected_type);
-		$ascii_name = preg_replace('/[^\x20-\x7e]|["\\\\%]/', '_', $file_name);
-		$disposition = $is_raster ? 'inline' : 'attachment';
-
-		header('Content-Type: ' . ($is_raster ? $detected_type : 'application/octet-stream'));
+		header('Content-Type: ' . $detected_type);
 		header('Cache-Control: private');
-		header("Content-Disposition: {$disposition}; filename=\"{$ascii_name}\"; filename*=UTF-8''" . rawurlencode($file_name));
+		header('Content-Disposition: ' . $this->content_disposition(disposition: 'inline', file_name: $file_name));
 	}
 
+	/** Headers of display_file(): inline only when asked and the type is a raster image or listed, an attachment otherwise. */
+	protected function send_download_headers(string $stored_name, string $download_name, string|false $detected_type, bool $inline): void
+	{
+		$detected_type = (string) $detected_type;
+		$is_page = $this->is_page_type($stored_name) || $this->is_page_mime($detected_type);
+
+		$this->load->library('image_process_lib');
+		$is_inline_type = $this->image_process_lib->is_raster_type($detected_type) || in_array($detected_type, static::INLINE_NON_RASTER_TYPES, true);
+		$disposition = ($inline && $is_inline_type && !$is_page) ? 'inline' : 'attachment';
+
+		header('Content-Type: ' . (($is_page || $detected_type === '') ? 'application/octet-stream' : $detected_type));
+		header('Cache-Control: private');
+		header('Content-Disposition: ' . $this->content_disposition(disposition: $disposition, file_name: $download_name));
+	}
+
+	/** Content-Disposition value: an ASCII fallback name plus the UTF-8 `filename*`; control bytes, quotes and `%` never reach the header raw. */
+	protected function content_disposition(string $disposition, string $file_name): string
+	{
+		$ascii_name = preg_replace('/[^\x20-\x7e]|["\\\\%]/', '_', $file_name);
+
+		return "{$disposition}; filename=\"{$ascii_name}\"; filename*=UTF-8''" . rawurlencode($file_name);
+	}
+
+	/** Sends Content-Length, except when PHP compresses the output and the length would no longer match. */
+	protected function send_content_length(int $length): void
+	{
+		$compression = strtolower(trim((string) ini_get('zlib.output_compression')));
+
+		if (!in_array($compression, ['', '0', 'off'], true)) {
+			return;
+		}
+
+		header('Content-Length: ' . $length);
+	}
+
+	/** The not-found answer of the serving methods: status only, no body, Content-Type or Cache-Control. */
+	protected function send_not_found(): void
+	{
+		http_response_code(404);
+		ini_set('default_mimetype', ''); // process-wide, not restored: stops PHP adding its default Content-Type to this 404
+	}
+
+	/** True for a raster image; any other detected type is logged for the caller to answer 404. */
+	protected function is_raster_image(string $file_path, string|false $detected_type): bool
+	{
+		$this->load->library('image_process_lib');
+
+		if ($this->image_process_lib->is_raster_type((string) $detected_type)) {
+			return true;
+		}
+
+		log_message('error', __METHOD__ . ': not a raster image (' . ($detected_type ?: 'type not detected') . ') ' . json_encode($file_path, JSON_INVALID_UTF8_SUBSTITUTE));
+
+		return false;
+	}
+
+	/** @deprecated No longer called: the serving methods answer 404. Kept for a subclass that overrides it. */
 	protected function display_empty_image(): void
 	{
 		header('Content-Type: image/png');
@@ -904,15 +1034,22 @@ class MGR_Upload_lib
 	 * Returns a stored file as a `data:` URI, or null when it is missing or unreadable.
 	 *
 	 * `$file_path` is a storage URI (`media/…`, `private/…`, `s3/…`) built by the server, never request input.
-	 * A local URI with a `..` segment (mgr_is_allowed_file_path()) is refused, logged, and returns null.
+	 * A URI with a `..` or dot-prefixed segment or a PHP-family file name, and a local URI that is not a readable
+	 * regular file, returns null; a refused one is logged.
 	 */
-	public function get_file_base64(?string $file_path, string &$file_name = '', string|array &$file_ext = '', string &$file_mime = ''): ?string
+	public function get_file_base64(?string $file_path, string &$file_name = '', string &$file_ext = '', string &$file_mime = ''): ?string
 	{
 		if (empty($file_path)) {
 			return null;
 		}
 
-		if (mgr_is_s3_path($file_path)) {
+		$on_s3 = mgr_is_s3_path($file_path);
+
+		if (!$this->is_readable_storage_path($file_path, on_s3: $on_s3)) {
+			return null;
+		}
+
+		if ($on_s3) {
 			mgr_clean_file_s3_path($file_path);
 			$this->load->library('amazon_aws_lib');
 
@@ -923,16 +1060,7 @@ class MGR_Upload_lib
 				return null;
 			}
 		} else {
-			if (!mgr_is_allowed_file_path($file_path)) {
-				log_message('error', __METHOD__ . ': refused path ' . json_encode($file_path, JSON_INVALID_UTF8_SUBSTITUTE));
-				return null;
-			}
-
 			$file_path = mgr_file_path($file_path);
-
-			if (!file_exists($file_path)) {
-				return null;
-			}
 
 			$file_data = file_get_contents($file_path);
 			if ($file_data === false) {
@@ -1295,6 +1423,45 @@ class MGR_Upload_lib
 	protected function refuse_desired_name(string $relative_path, ?string &$error): null
 	{
 		return $this->refuse_upload($relative_path, 'The file name is not allowed.', $error);
+	}
+
+	/**
+	 * True when a storage URI may be read: no `..` or dot-prefixed segment, no PHP-family file name and, for a
+	 * local path, a readable regular file. A refused or unreadable path is logged; a missing file or a directory is not.
+	 */
+	protected function is_readable_storage_path(string $file_path, bool $on_s3): bool
+	{
+		$clean_path = $file_path;
+		mgr_clean_file_path($clean_path);
+
+		$has_hidden_segment = array_filter(
+			explode('/', str_replace('\\', '/', $clean_path)),
+			static fn (string $segment): bool => str_starts_with($segment, '.')
+		) !== [];
+
+		if (!mgr_is_allowed_file_path($file_path) || $has_hidden_segment || $this->is_php_family_type($clean_path)) {
+			log_message('error', __METHOD__ . ': refused path ' . json_encode($file_path, JSON_INVALID_UTF8_SUBSTITUTE));
+
+			return false;
+		}
+
+		if ($on_s3) {
+			return true;
+		}
+
+		$local_path = mgr_file_path($file_path);
+
+		if (!is_file($local_path)) {
+			return false;
+		}
+
+		if (!is_readable($local_path)) {
+			log_message('error', __METHOD__ . ': unreadable path ' . json_encode($file_path, JSON_INVALID_UTF8_SUBSTITUTE));
+
+			return false;
+		}
+
+		return true;
 	}
 
 	/** Refuses a storage URI that fails `mgr_is_allowed_file_path()`: `null`, `$error`, and the path logged JSON-encoded. */

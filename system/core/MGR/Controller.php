@@ -206,6 +206,14 @@ class MGR_Controller extends CI_Controller
 		return $this->upload_lib->get_file_base64($file_path, $file_name, $file_ext, $file_mime);
 	}
 
+	/** Proxy for upload_lib::display_file(), same contract. */
+	protected function display_file(?string $file_path, ?string $download_name = null, bool $inline = false): void
+	{
+		$this->load->library('upload_lib');
+		$this->upload_lib->display_file($file_path, $download_name, $inline);
+	}
+
+	/** Proxy for upload_lib::display_image(), same contract: raster images only, 404 for anything else. */
 	protected function display_image(?string $file_path): void
 	{
 		$this->load->library('upload_lib');
