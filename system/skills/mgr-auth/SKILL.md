@@ -231,10 +231,18 @@ from config — `$this->load->config_read('ion_auth')['identity'] ?? 'email'`
 — never a literal `user.email`; the dynamic join validates the name.
 
 Library conveniences with session fallback: `user()`, `in_group()`,
-`is_admin()`, `get_users_groups()`, `add_to_group()` — all take an optional id
-and fall back to the session user (empty chainable result / 0 when there is no
-user). Note `is_admin($id)` answers "is user X in the admin group", NOT "is
-the caller an admin" — combine with `logged_in()` for caller authz.
+`is_admin()`, `get_users_groups()`, `add_to_group()`, `add_to_group_by_name()` —
+all take an optional user id and fall back to the session user (empty
+chainable result / 0 when there is no user). Note `is_admin($id)` answers "is
+user X in the admin group", NOT "is the caller an admin" — combine with
+`logged_in()` for caller authz.
+
+`add_to_group_by_name($group_name, $user_id)` adds a user to a group by name,
+not a hard-coded id: 1 when added, 0 (with an `error` log line) for a name no
+group carries. It only adds: `register()` called without `$groups` already
+puts the user in `defaultGroup` (`members`), so adding `'admin'` afterwards
+leaves the user in both. To create a user in one group, pass its id in
+`register()`'s `$groups`.
 
 ## DO NOT REGRESS — security invariants
 

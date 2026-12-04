@@ -68,3 +68,8 @@ class Login extends APP_Rest_Controller
 Registration and password recovery follow the same uniform-failure rule:
 registration failure is a neutral "Unable to register."; recovery always
 claims success regardless of whether the identity exists.
+
+The sample skeleton's registration action ships closed: it answers 403 with a
+fixed body before reading any input, and the code below that response is the
+example to enable once a project needs self-service signup. Until then,
+members are created through an admin endpoint.

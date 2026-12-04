@@ -37,6 +37,25 @@ class MGR_Ion_auth extends BE_Ion_auth
 	}
 
 	/**
+	 * Add a user to the group with this name, falling back to the session user when no id is given.
+	 *
+	 * Adds only: a user created by register() without groups is already in the
+	 * default group, so adding another leaves the user in both.
+	 *
+	 * @return int 1 when added; 0 for an unknown group name (logged) or no user
+	 */
+	public function add_to_group_by_name(string $group_name, ?int $user_id = null): int
+	{
+		$group = $this->ion_auth_model->where('name', $group_name)->groups()->row();
+		if (!isset($group->id)) {
+			log_message('error', 'add_to_group_by_name: unknown group ' . json_encode($group_name));
+			return 0;
+		}
+
+		return $this->add_to_group((int) $group->id, $user_id);
+	}
+
+	/**
 	 * Client id from the session, or null in sessionless mode.
 	 *
 	 * Stored by the model's set_session() when the user row carries a

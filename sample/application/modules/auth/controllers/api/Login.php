@@ -52,9 +52,10 @@ class Login extends APP_Rest_Controller
 
 	public function register_post()
 	{
-		// Self-registration is deliberate for this sample's member portal. Before
-		// real production use, add 2FA/email verification and stricter rate-limiting
-		// beyond the global IP limiter.
+		// Self-service signup is an example, closed by default. Remove this line once the
+		// project decides it needs one; add email verification and a request limit first.
+		$this->response(['status' => 0, 'message' => 'Registration is not available.'], REST_Controller::HTTP_FORBIDDEN);
+
 		$username  = $this->post('username');
 		$password  = $this->post('password');
 
