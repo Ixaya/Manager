@@ -141,3 +141,18 @@ traceability to commits and probe names. The resulting rules live in
   such keys. `activated` NULL still counts as active: it covers code deployed
   before `migrate` and key tables the package migration doesn't touch.
   Revisit once every key table is guaranteed NOT NULL.
+- **2026-12-03: `add_to_group_by_name()` adds, and refuses an unknown name
+  itself.** One name, not an array; `0` and an `error` log line (the name
+  JSON-encoded, so request input cannot add a log line) for an unknown name,
+  `add_to_group()`'s own `0` for no user. Add-only: a user `register()` created
+  without groups is already in the default group and ends up in both. The match
+  follows the `group.name` collation, which is case-sensitive on PostgreSQL,
+  MariaDB and MySQL. `add_to_group()` and `register()` stay as they are; their
+  input guards belong to a proposal.
+- **2026-12-03: the scaffold's registration action ships closed.** It answers
+  403 with a fixed body before reading input and writes no log line: a keyless
+  endpoint that logs every hit lets anyone grow the app log. No
+  environment-gated opening for `local`, since a wrong environment value would
+  open a keyless account-creating endpoint silently and local would stop
+  matching servers. The registration code stays below it as the example.
+

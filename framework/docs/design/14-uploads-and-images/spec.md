@@ -61,6 +61,16 @@ kept. `upload_lib` gains `delete_file()` and `promote_file()` for this, and
 `amazon_aws_lib` gains `delete_file()` and `copy_file()`, so S3 needs
 `s3:DeleteObject` and `s3:GetObject` beside `s3:PutObject`.
 
+## Reading and serving
+
+Every read method takes a server-built storage URI and answers it as missing
+(`null`, or a 404 with no body) when it has a `..` or dot-prefixed segment, a
+PHP-family name, or is a local path that is not a readable regular file.
+`display_image*` serve raster images only; `display_file()` serves any other
+stored file, as an attachment unless `$inline` applies to its type.
+`get_file_base64()` returns a `data:` URI. Rationale and what was given up:
+the decisions record.
+
 ## Attachments
 
 `MGR_Attachment_lib` keeps one row per `(model_name, model_hash,

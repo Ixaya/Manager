@@ -187,6 +187,69 @@ a fixed key from a generated one, and its own cache tool is
 `$invalidate_path`. `mgr_version_suffix()` builds the suffix, and the caller
 decides when to add it. Stored values are not rewritten.
 
+## One read rule for every read method (2026-12-03)
+
+`is_readable_storage_path()` runs first in `display_image_local()`,
+`display_image_s3()`, `display_file()` and `get_file_base64()`; `display_image()`
+only routes. It refuses a `..` segment (`mgr_is_allowed_file_path()`), a
+dot-prefixed segment and a PHP-family name (so a subclass's
+`PHP_FAMILY_TYPES` applies), runs on `s3/…` too, and answers a local path
+that is not a readable regular file as missing. A refusal and an unreadable
+file log at `error`; a missing file or a directory does not.
+
+No root allow-list: the rule calls `mgr_file_path()` only for the file test, so
+a root a project maps there keeps reading with no second override. Given up:
+top-level web-root files other than PHP and dotfiles stay readable, which the
+web server serves anyway. No `realpath()` confinement: it would refuse a
+symlinked media directory, and `..` is already refused lexically. `private/`
+stays readable by any read method given any URI, because no read rule can tell
+one user's file from another's; the limit is the contract that the URI is
+server-built. Unverified: whether the AWS SDK normalizes `/../` in a key.
+`mgr_is_allowed_file_path()` is untouched, so the write side and the view-name
+callers keep `strip_query: false`.
+
+## `display_image()` answers 404; `display_file()` is an attachment unless asked (2026-12-03)
+
+The 1x1 PNG answer hid a missing file from the caller, and every non-raster
+file went out as a generic `octet-stream` attachment. `display_image*` now
+serve raster images only and answer 404, status only, for everything else,
+logging the detected type; `display_empty_image()` is kept `@deprecated` for a
+subclass that overrides it. Strict, with no grace window.
+
+`display_file()` is the method for any other stored file: an attachment typed
+by the detected content, inline only when `$inline` is true and the type is a
+raster image or in `INLINE_NON_RASTER_TYPES` (`application/pdf`; a subclass can
+add, not remove a raster type). A page type (HTML, SVG, XML, JS) is always an
+`application/octet-stream` attachment, so protection does not depend on a web
+server's `nosniff`. `Content-Length` is sent unless `zlib.output_compression`
+is on; with `compress_output` on, a response written straight to the output
+was already undecodable and is left to its own proposal.
+
+`send_not_found()` clears `default_mimetype` with `ini_set()` so the 404 has no
+`Content-Type`. The value is process-wide and is not restored: harmless under
+php-fpm, where it dies with the request, and unobserved elsewhere. A CLI or
+long-lived worker that served a file and then sent another response would lose
+PHP's default type; parked as a known issue, not reproduced.
+
+## Private attachments default to `private/` (2026-12-03)
+
+`$private_path` is `private/media/files`: it works with no SDK or bucket, and a
+file outside the web root can only be read through PHP. The old `s3/media/files`
+default failed on a stack without S3 (`Class "Aws\S3\S3Client" not found`).
+A project on S3 pins the old value in a same-named `Attachment_lib` subclass.
+Bucket exposure of "private" S3 objects depends on the bucket policy and was
+not verifiable here.
+
+## `Attachment_lib` helpers are `protected`; the write path is `final` (2026-12-03)
+
+The nine `private` helpers became `protected` so a subclass can reuse them.
+The five that carry the write and rollback (`store_attachment()`,
+`assert_extra_data_allowed()`, `save_row()`, `discard_stored_file()`,
+`discard_inserted_row()`) are `final`: overriding one breaks the
+one-row-per-name and failed-call guarantees. The other four are small
+policies a project may replace. First `final` method in `system/` outside
+`third_party/`.
+
 ## Left out on purpose (2026-11-14)
 
 AVIF output, animation detection, and the `upload_config` merge.
