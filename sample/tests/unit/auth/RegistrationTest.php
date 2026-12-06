@@ -53,4 +53,28 @@ class RegistrationTest extends AuthTestCase
 		$this->assertFalse($empty);
 		$this->assertFalse(self::$auth->identity_check('phpunit_reg_nopass'));
 	}
+
+	public function test_register_drops_reserved_columns_and_stores_the_rest(): void
+	{
+		$chosen_id = 987654321;
+		$id = self::$auth->register(self::IDENTITY, self::PASSWORD, self::EMAIL, [
+			'id'            => $chosen_id,
+			'remember_code' => 'phpunit_rc',
+			'last_login'    => 123,
+			'first_name'    => 'Named',
+			'company'       => 'Co',
+		]);
+
+		$this->assertNotFalse($id);
+		$this->assertNotSame($chosen_id, (int) $id);
+		$this->assertSame(0, $this->db->where('id', $chosen_id)->count_all_results('user'));
+
+		$row = $this->db->get_where('user', ['id' => (int) $id])->row_array();
+		$this->assertNull($row['remember_code']);
+		$this->assertNull($row['last_login']);
+		$this->assertSame('Named', $row['first_name']);
+		$this->assertSame('Co', $row['company']);
+
+		$this->assertSame(1, $this->db->where('user_id', (int) $id)->count_all_results('user_group'));
+	}
 }

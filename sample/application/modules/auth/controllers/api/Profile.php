@@ -36,18 +36,31 @@ class Profile extends APP_Rest_Controller
 
 		$response = [];
 
-		$data = [
-			'first_name' => $this->post('first_name'),
-			'last_name' => $this->post('last_name'),
-			'username' => $this->post('username'),
-			'company' => $this->post('company'),
-			'phone' => $this->post('phone')
-		];
-
+		// Answered before any write, so a client still sending a password learns it was not applied.
 		$password = $this->post('password');
-		if (!empty($password)) {
-			// Si se usa ion_auth->update no es necesario encriptar la contraseña aquí, ya que se encriptará automáticamente.
-			$data['password'] = $password;
+		if ($password !== null && $password !== '') {
+			$this->response([
+				'status' => 0,
+				'message' => 'The password is changed through auth/api/profile/password.'
+			], REST_Controller::HTTP_BAD_REQUEST);
+		}
+
+		// The whole form is written, so every field must be sent: a missing one would clear its column,
+		// or fail the NOT NULL `username`. A JSON body keeps its types, so null is an explicit clear.
+		$fields = ['first_name', 'last_name', 'username', 'company', 'phone'];
+		$input = $this->post();
+		$data = [];
+		foreach ($fields as $field) {
+			$data[$field] = $this->post($field);
+			$valid = $field === 'username'
+				? is_string($data[$field]) && $data[$field] !== ''
+				: $data[$field] === null || is_string($data[$field]);
+			if (!array_key_exists($field, $input) || !$valid) {
+				$this->response([
+					'status' => 0,
+					'message' => 'Required fields: ' . implode(', ', $fields) . '; username must not be empty.'
+				], REST_Controller::HTTP_BAD_REQUEST);
+			}
 		}
 
 		if (!$this->ion_auth->update($this->user_id, $data)) {
@@ -62,6 +75,50 @@ class Profile extends APP_Rest_Controller
 		$this->response([
 			'status' => 1,
 			'response' => $response
+		], REST_Controller::HTTP_OK);
+	}
+
+	/**
+	 * Changes the caller's own password; requires the current one.
+	 *
+	 * Wrong current passwords count toward the same lockout as login: 403 per miss, 429 while locked out.
+	 */
+	public function password_post(): void
+	{
+		$old_password = $this->post('old_password');
+		$new_password = $this->post('password');
+		if (!is_string($old_password) || $old_password === '' || !is_string($new_password) || $new_password === '') {
+			$this->response([
+				'status' => 0,
+				'message' => 'The current and the new password are required.'
+			], REST_Controller::HTTP_BAD_REQUEST);
+		}
+
+		// Identity from the caller's own row, so the attempt counter is the one login() checks.
+		// change_password() neither checks nor counts attempts: keep the lockout check before it (no
+		// hashing when locked out); its false counts as one attempt.
+		$identity = $this->ion_auth->user($this->user_id)->row()->{$this->ion_auth->get_identity_column()};
+
+		if ($this->ion_auth->is_max_login_attempts_exceeded($identity)) {
+			$this->response([
+				'status' => 0,
+				'message' => 'Too many attempts. Please try again later.'
+			], REST_Controller::HTTP_TOO_MANY_REQUESTS);
+		}
+
+		if (!$this->ion_auth->change_password($identity, $old_password, $new_password)) {
+			$this->ion_auth->increase_login_attempts($identity);
+			$this->response([
+				'status' => 0,
+				'message' => 'The current password is incorrect.'
+			], REST_Controller::HTTP_FORBIDDEN);
+		}
+
+		$this->ion_auth->clear_login_attempts($identity);
+
+		$this->response([
+			'status' => 1,
+			'message' => 'Password changed successfully.'
 		], REST_Controller::HTTP_OK);
 	}
 

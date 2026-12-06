@@ -75,6 +75,14 @@ class MGR_Ion_auth extends BE_Ion_auth
 	}
 
 	/**
+	 * The `user` column Ion Auth logs in with (config `identity`).
+	 */
+	public function get_identity_column(): string
+	{
+		return $this->ion_auth_model->identityColumn;
+	}
+
+	/**
 	 * Atomically reset a password from a forgotten-password code.
 	 *
 	 * Validates code + expiration, then resets — the identity comes from the

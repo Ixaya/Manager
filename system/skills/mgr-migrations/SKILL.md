@@ -361,6 +361,12 @@ The drop helpers return `bool` like `drop_index()`. `add_primary_key()`
 breaks the no-op convention: an existing primary key (on any columns) throws
 `RuntimeException` — drop it first to replace it.
 
+On a populated table, call `assert_no_orphans(table:, column:, ref_table:)`
+(`ref_column:` defaults to `id`) before `add_foreign_key()`: it throws with
+the ids of rows whose value names no referenced row (a NULL is ignored, as
+the key ignores it), where the engine would otherwise reject the key with
+its own error.
+
 Moving the primary key onto a composite key keeps the `id` column — models
 address rows by one scalar id, so the composite key goes *alongside* `id`,
 never instead of it. That move, and restoring an AUTO_INCREMENT column, need

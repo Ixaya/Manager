@@ -49,6 +49,25 @@ class GroupsTest extends AuthTestCase
 		$this->assertContains($this->group_id, $ids);
 	}
 
+	public function test_add_to_group_refuses_invalid_and_unknown_ids(): void
+	{
+		$unknown = (int) $this->db->select_max('id', 'max_id')->get('group')->row_array()['max_id'] + 1000;
+
+		$added = self::$auth->add_to_group([0, -1, 'abc', '5abc', $unknown], $this->user_id);
+
+		$this->assertSame(0, $added);
+		$this->assertSame(0, $this->db->where('user_id', $this->user_id)->where_in('group_id', [0, -1, 5, $unknown])->count_all_results('user_group'));
+	}
+
+	public function test_add_to_group_adds_a_group_once(): void
+	{
+		$this->assertSame(1, self::$auth->add_to_group([$this->group_id, 0, $this->group_id], $this->user_id));
+		$this->assertSame(0, self::$auth->add_to_group($this->group_id, $this->user_id));
+
+		$rows = $this->db->where(['user_id' => $this->user_id, 'group_id' => $this->group_id])->count_all_results('user_group');
+		$this->assertSame(1, $rows);
+	}
+
 	public function test_remove_from_group_revokes_membership(): void
 	{
 		self::$auth->add_to_group($this->group_id, $this->user_id);

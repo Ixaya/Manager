@@ -3,8 +3,8 @@
 Condensed from the vendor sample `Sysusers`
 (`vendor/ixaya/manager/sample/application/modules/admin/controllers/api/Sysusers.php`).
 Demonstrates: level gating, point-of-use library/model loading, response
-caching, the binary envelope, and correct HTTP codes — and the absence of
-try/catch, since nothing in this flow can throw.
+caching, request-id validation, the binary envelope, and correct HTTP codes —
+and the absence of try/catch, since nothing in this flow can throw.
 
 ```php
 <?php
@@ -54,30 +54,45 @@ class Sysusers extends APP_Rest_Controller
 
     public function details_get()
     {
-        $id = $this->get('id');
-        if (empty($id)) {
-            $this->response(['status' => 0, 'message' => 'The user ID is required.'], REST_Controller::HTTP_BAD_REQUEST);
+        $user = $this->get_requested_user($this->get('id'));
+
+        $this->response(['status' => 1, 'response' => ['user' => [
+            'id'         => $user['id'],
+            'email'      => $user['email'],
+            'first_name' => $user['first_name'],
+            'last_name'  => $user['last_name'],
+            'active'     => $user['active'],
+        ]]], REST_Controller::HTTP_OK);
+    }
+
+    public function delete_post()
+    {
+        $user = $this->get_requested_user($this->post('id'));
+
+        $this->load->library('ion_auth');       // library loaded in the method that uses it
+        if (!$this->ion_auth->delete_user($user['id'])) {
+            log_message('error', "Sysusers: delete_user({$user['id']}) failed.");
+            $this->response(['status' => 0, 'message' => 'Error deleting user'], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        $this->load->model(['user', 'user_key']);
+        $this->response(['status' => 1, 'message' => 'User deleted successfully'], REST_Controller::HTTP_OK);
+    }
+
+    // 400 for an invalid id, 404 for an unknown one; callers use the returned row's id, never the request value
+    private function get_requested_user(mixed $id): array
+    {
+        $id = mgr_validate_id($id);
+        if ($id === null) {
+            $this->response(['status' => 0, 'message' => 'A valid user ID is required.'], REST_Controller::HTTP_BAD_REQUEST);
+        }
+
+        $this->load->model('user');
         $user = $this->user->get($id);
         if (empty($user)) {
             $this->response(['status' => 0, 'message' => 'The user ID not found.'], REST_Controller::HTTP_NOT_FOUND);
         }
 
-        $this->response(['status' => 1, 'response' => ['user' => $user]], REST_Controller::HTTP_OK);
-    }
-
-    public function delete_post()
-    {
-        $this->load->library('ion_auth');       // library loaded in the method that uses it
-
-        $result = $this->ion_auth->delete_user($this->post('id'));
-        if ($result === true) {
-            $this->response(['status' => 1, 'message' => 'User deleted successfully'], REST_Controller::HTTP_OK);
-        }
-
-        $this->response(['status' => 0, 'message' => 'Error deleting user'], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
+        return $user;
     }
 }
 ```
@@ -85,14 +100,17 @@ class Sysusers extends APP_Rest_Controller
 None of these three methods wrap anything in `try/catch`: `get_list()`,
 `get()` and `delete_user()` all signal failure through their return value
 (`null`/`empty`/`false`), never a throw — tracing the call chain first is
-what tells you that, not a blanket "wrap defensively" habit. Each still gets
-its own explicit check, though: `get_list_validate()`'s non-null message is
-an invalid request and answers its own `400`; `get_list() === null` is a
-failed query and answers its own `500`; `get()`'s empty result is a
-legitimate not-found and answers its own 404; `delete_user()`'s `false`
-answers its own 5xx. An endpoint like this still fails as structured, logged
-JSON if something further down the stack genuinely does throw; nothing here
-needs to catch it to get that behavior.
+what tells you that, not a blanket "wrap defensively" habit. A request id is
+validated before the lookup: `mgr_validate_id()`'s `null` answers its own 400,
+because how a database compares a non-integer string with an integer column
+differs per engine. Each still gets its own explicit check, though:
+`get_list_validate()`'s non-null message is an invalid request and answers its
+own `400`; `get_list() === null` is a failed query and answers its own `500`;
+`get()`'s empty result is a legitimate not-found and answers its own 404;
+`delete_user()`'s `false` answers its own 5xx and writes a log line. An
+endpoint like this still fails as structured, logged JSON if something further
+down the stack genuinely does throw; nothing here needs to catch it to get
+that behavior.
 
 The paired `get_list()`/`get_list_validate()` model pattern (dynamic search,
 allowed-columns ordering, `['data','total']` return) is the mgr-models

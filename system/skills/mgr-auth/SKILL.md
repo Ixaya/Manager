@@ -26,12 +26,9 @@ vendor/ixaya/manager/system/
 ```
 
 Source of truth (only read if something here is insufficient):
-- `vendor/ixaya/manager/system/libraries/MGR_Ion_auth.php` — wrappers,
-  `get_client_id()`, `reset_password_with_code()`
-- `vendor/ixaya/manager/system/models/MGR_Ion_auth_model.php` —
-  `disable_session()`, seams, identifier guards
-- `vendor/ixaya/manager/system/package/config/ion_auth.php` — every key below,
-  with comments
+- `vendor/ixaya/manager/system/libraries/MGR_Ion_auth.php` — library wrappers
+- `vendor/ixaya/manager/system/models/MGR_Ion_auth_model.php` — seams, guards
+- `vendor/ixaya/manager/system/package/config/ion_auth.php` — every key below
 
 ## Pick your mode first
 
@@ -55,9 +52,9 @@ Source of truth (only read if something here is insufficient):
      }
      ```
 - **Framework mode** — you are in the `ixaya/manager` repo itself. Changes go
-  in the `MGR_` subclasses or config, never the `BE_` files — a `BE_` edit
-  breaks the next upstream merge. If a change seems to need one, stop and get
-  an explicit operator decision. Deliberate-edits inventory and merge
+  in the `MGR_` subclasses or config, never the `BE_` files: a `BE_` edit
+  breaks the next upstream merge, so stop and get an explicit operator
+  decision if one seems needed. Deliberate-edits inventory and merge
   procedure: `framework/docs/development/auth-upstream.md` (framework repo
   only, not shipped).
 
@@ -144,10 +141,9 @@ project's. The DB stores the selector plus the HASHED validator, never the
 plaintext; that plaintext must never be logged or returned in a response.
 
 **Links.** Build the delivered link with `secure_url()` from the configured
-`CF_HOST`, so it is an absolute `https://` URL and follows one host on web and
-CLI alike. The sample `config.php` reads only `CF_HOST`; unset, the link comes
-out root-relative and cannot be opened from a mail client, so a delivered link
-needs `CF_HOST` set.
+`CF_HOST`: an absolute `https://` URL, one host on web and CLI alike. With
+`CF_HOST` unset the link comes out root-relative and cannot be opened from a
+mail client.
 
 **Redemption.** `reset_password_with_code()` is THE way — atomic, and the
 identity comes from the code's own user row, never from the caller:
@@ -166,6 +162,31 @@ $ok = $this->ion_auth->reset_password_with_code($code, $new_password);
   and the identity must come from the user object it returns, never from
   request input. **Never expose a reset path reachable with an identity
   alone.**
+
+## Password change
+
+A signed-in user changes their own password through
+`change_password($identity, $old, $new)`, which verifies the current
+password; never by passing `password` to `update()` from a self-service
+endpoint, which needs no proof of the old one. The sample's
+`Profile::password_post()` (`/auth/api/profile/password`: `old_password`,
+`password`) is the worked endpoint:
+
+- Both fields must be non-empty strings (the parameters are typed `string`);
+  else 400, with no attempt counted.
+- The identity comes from the caller's own user row, never from request
+  input, so the counter is the one `login()` uses (per identity+IP pair at
+  the default `trackLoginIpAddress`).
+- `change_password()` neither checks nor counts attempts; the endpoint does.
+  It checks `is_max_login_attempts_exceeded()` first (429, so no hashing
+  while locked out), counts a `false` with `increase_login_attempts()` (403)
+  and calls `clear_login_attempts()` on success. A `false` does not say
+  whether the password was wrong or the write failed; both count.
+- Add the current-password field to `REST_LOGS_PARAMS_PROTECTED` (the
+  default lists `password` and `old_password`; a project's env value
+  replaces the default).
+- Setting the password clears the user's remember and forgotten-password
+  codes. It does not revoke the user's API keys.
 
 ## Tenancy: client_id lifecycle
 
@@ -212,6 +233,9 @@ framework mode: the `MGR_` classes) instead of copying upstream method bodies:
   so changing only the capitalization of one's own identity succeeds. Its
   lookups fire no `extra_where` hook: the unique keys are global, so a
   tenant-scoped check would pass rows the database then rejects.
+- `register_reserved_columns(): array` — the `user` columns `register()`
+  drops from `$additionalData` (see "Registration and group membership").
+  Extend it with `[...parent::register_reserved_columns(), …]`.
 
 ## Identity comparison semantics
 
@@ -226,9 +250,11 @@ column's semantics and defeats its index.
 Config-sourced column or table names concatenated into SQL must pass
 `mgr_is_sql_identifier()` (see mgr-helpers-libraries); the subclass select
 builders assert it and throw `InvalidArgumentException`.
-A query that joins `user` to a stored login value reads the identity column
-from config — `$this->load->config_read('ion_auth')['identity'] ?? 'email'`
-— never a literal `user.email`; the dynamic join validates the name.
+A query that joins `user` to a stored login value takes the identity column
+from `$this->ion_auth->get_identity_column()`, never a literal `user.email`.
+Application code outside the library reads Ion Auth settings through library
+methods, never `config_read('ion_auth')` keys, so one grep for the method
+finds every consumer when the library changes.
 
 Library conveniences with session fallback: `user()`, `in_group()`,
 `is_admin()`, `get_users_groups()`, `add_to_group()`, `add_to_group_by_name()` —
@@ -236,6 +262,29 @@ all take an optional user id and fall back to the session user (empty
 chainable result / 0 when there is no user). Note `is_admin($id)` answers "is
 user X in the admin group", NOT "is the caller an admin" — combine with
 `logged_in()` for caller authz.
+
+## Registration and group membership
+
+`register()` drops the columns the model owns (`id`, `activation_*`,
+`forgotten_password_*`, `remember_*`, `last_login`, `last_api_date`,
+`last_api_os`) from `$additionalData`, with an `error` log line naming the
+keys, and stores any other key matching a `user` column: build
+`$additionalData` from fields the endpoint chose, never from request input
+whole. `$identity` is the value of the identity column
+(`get_identity_column()`) and overwrites that key in `$additionalData`; read
+it from the request by that column, not a fixed field such as `email`. The
+`user` table requires a unique `username` whatever the identity column is: a
+project that sets `identity` to another column decides how `username` is
+filled (its own field, a derived value, or a migration that relaxes it).
+
+`add_to_group()` adds only ids that pass `mgr_validate_id()` and name an
+existing group, and skips a group the user already holds. A refusal logs at
+`error`, a skip at `debug`, and neither counts toward the returned number, so
+a caller that needs every id added compares the count with the distinct ids
+it passed. The database backs this with a unique key on `(user_id,
+group_id)` and foreign keys to `user.id` and `group.id`: write memberships
+only through the model's group methods, and delete users and groups only
+through `delete_user()`/`delete_group()`, which remove memberships first.
 
 `add_to_group_by_name($group_name, $user_id)` adds a user to a group by name,
 not a hard-coded id: 1 when added, 0 (with an `error` log line) for a name no
@@ -266,4 +315,5 @@ them:
    hashing (lockout is already disclosed by its distinct error, and hashing
    there would be a CPU-amplification vector). Failure timing must not reveal
    whether a username exists — do not add, move, or "restore" a hash call in
-   `login()`'s failure paths.
+   `login()`'s failure paths. A password change keeps the same costs: one
+   `verify_password()` per wrong current password, zero while locked out.

@@ -442,7 +442,7 @@ $config['rest_logs_params_mode'] = mgr_env_array('REST_LOGS_PARAMS_MODE', ['get'
 |
 */
 
-$config['rest_logs_params_protected'] = mgr_env_array('REST_LOGS_PARAMS_PROTECTED', ['password']);
+$config['rest_logs_params_protected'] = mgr_env_array('REST_LOGS_PARAMS_PROTECTED', ['password', 'old_password']);
 /*
 |--------------------------------------------------------------------------
 | REST API Param Log Format

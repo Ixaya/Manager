@@ -1457,6 +1457,36 @@ class MGR_Migration_builder
 	}
 
 	/**
+	 * Throws if a row of $table names, in $column, no row of $ref_table: run before add_foreign_key() on a
+	 * populated table. A NULL in $column is ignored, as a foreign key ignores it.
+	 *
+	 * @throws RuntimeException naming table.column, ref_table.ref_column, the row count and up to 20 ids
+	 */
+	protected function assert_no_orphans(string $table, string $column, string $ref_table, string $ref_column = 'id', string $id_column = 'id'): void
+	{
+		$report_limit  = 20;
+		$child_id      = $this->db->escape_identifiers("child.{$id_column}");
+		$child_column  = $this->db->escape_identifiers("child.{$column}");
+		$parent_column = $this->db->escape_identifiers("parent.{$ref_column}");
+
+		$rows = $this->db->query(
+			"SELECT {$child_id} AS id FROM {$this->db->escape_identifiers($table)} AS child "
+				. "LEFT JOIN {$this->db->escape_identifiers($ref_table)} AS parent ON {$parent_column} = {$child_column} "
+				. "WHERE {$parent_column} IS NULL AND {$child_column} IS NOT NULL ORDER BY {$child_id};"
+		)->result_array();
+
+		if ($rows === []) {
+			return;
+		}
+
+		throw new RuntimeException(
+			"MGR_Migration_builder::assert_no_orphans(): {$table}.{$column} has " . count($rows)
+				. " row(s) naming no {$ref_table}.{$ref_column}; fix them before migrating. Ids (first {$report_limit}): ["
+				. implode(', ', array_slice(array_column($rows, 'id'), 0, $report_limit)) . '].'
+		);
+	}
+
+	/**
 	 * Throws if any of $columns holds NULL — run before a modify_column() that makes them NOT NULL,
 	 * which MySQL/MariaDB with strict mode off would otherwise satisfy by rewriting the NULLs to ''/0.
 	 *

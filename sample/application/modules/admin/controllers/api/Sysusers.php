@@ -71,20 +71,34 @@ class Sysusers extends APP_Rest_Controller
 			], REST_Controller::HTTP_BAD_REQUEST);
 		}
 
-		$password = $this->post('password');
+		$this->load->library('ion_auth');
+
+		$identity_column = $this->ion_auth->get_identity_column();
+		$identity = $this->post($identity_column);
 		$email    = $this->post('email');
-		$group_id = [$this->post('role')];
+		$password = $this->post('password');
+
+		// register() takes all three as strings; with identity `email` the list names two fields.
+		$required_fields = array_unique([$identity_column, 'email', 'password']);
+		foreach ([$identity, $email, $password] as $value) {
+			if (!is_string($value) || $value === '') {
+				$this->response([
+					'status' => 0,
+					'message' => 'Required fields: ' . implode(', ', $required_fields) . '.'
+				], REST_Controller::HTTP_BAD_REQUEST);
+			}
+		}
+
+		$roles = $this->get_requested_roles();
 
 		$additional_data = [
 			'first_name' => $this->post('first_name'),
 			'last_name'  => $this->post('last_name'),
-			'username'   => $this->post('username'),
 			'company'    => $this->post('company'),
 			'phone'      => $this->post('phone'),
 		];
 
-		$this->load->library('ion_auth');
-		$user = $this->ion_auth->register($email, $password, $email, $additional_data, $group_id);
+		$user = $this->ion_auth->register($identity, $password, $email, $additional_data, $roles);
 		if (!$user) {
 			$this->response([
 				'status' => 0,
@@ -119,15 +133,34 @@ class Sysusers extends APP_Rest_Controller
 			], REST_Controller::HTTP_BAD_REQUEST);
 		}
 
-		$id = $this->get_requested_user()['id'];
-		$data = [
-			'first_name' => $this->post('first_name'),
-			'last_name'  => $this->post('last_name'),
-			'email'      => $this->post('email'),
-			'username'   => $this->post('username'),
-			'company'    => $this->post('company'),
-			'phone'      => $this->post('phone'),
-		];
+		$id = $this->get_requested_user($this->post('id'))['id'];
+		$roles = $this->get_requested_roles();
+
+		// Before the status and role writes, which are not transactional: every field is written, so a
+		// missing one clears its column or fails a NOT NULL one. A JSON body keeps its types: null clears.
+		$fields = ['first_name', 'last_name', 'email', 'username', 'company', 'phone'];
+		$input = $this->post();
+		$data = [];
+		foreach ($fields as $field) {
+			$data[$field] = $this->post($field);
+			$valid = in_array($field, ['email', 'username'], true)
+				? is_string($data[$field]) && $data[$field] !== ''
+				: $data[$field] === null || is_string($data[$field]);
+			if (!array_key_exists($field, $input) || !$valid) {
+				$this->response([
+					'status' => 0,
+					'message' => 'Required fields: ' . implode(', ', $fields) . '; email and username must not be empty.'
+				], REST_Controller::HTTP_BAD_REQUEST);
+			}
+		}
+
+		$status = $this->post('status');
+		if (!in_array($status, [0, 1, '0', '1'], true)) {
+			$this->response([
+				'status' => 0,
+				'message' => 'status must be 0 or 1.'
+			], REST_Controller::HTTP_BAD_REQUEST);
+		}
 
 		$newPassword = $this->post('password');
 		if (!empty($newPassword)) {
@@ -136,7 +169,7 @@ class Sysusers extends APP_Rest_Controller
 		}
 
 		$this->load->library('ion_auth');
-		if ($this->post('status') == 1) {
+		if ((string) $status === '1') {
 			$this->ion_auth->activate($id);
 		} else {
 			$this->ion_auth->deactivate($id);
@@ -144,7 +177,12 @@ class Sysusers extends APP_Rest_Controller
 
 
 		$this->ion_auth->remove_from_group('', $id);
-		$this->ion_auth->add_to_group($this->post('role'), $id);
+		if ($this->ion_auth->add_to_group($roles, $id) !== count($roles)) {
+			$this->response([
+				'status' => 0,
+				'message' => "Something went wrong while updating the user's roles. Please try again."
+			], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
+		}
 
 		if (!$this->ion_auth->update($id, $data)) {
 			$this->response([
@@ -165,7 +203,7 @@ class Sysusers extends APP_Rest_Controller
 	 */
 	public function image_post(): void
 	{
-		$id = $this->get_requested_user()['id'];
+		$id = $this->get_requested_user($this->post('id'))['id'];
 
 		$image_data = $this->upload_image(
 			relative_path: "media/user_profile/$id/",
@@ -201,15 +239,15 @@ class Sysusers extends APP_Rest_Controller
 	}
 
 	/**
-	 * Resolves the user named by the request `id`; answers 400 for an invalid id and 404 for an unknown user.
+	 * Resolves the user named by `$id`, a request value; answers 400 for an invalid id and 404 for an unknown user.
 	 *
 	 * @return array The full user record (not a response body); use its `id`, never the request value.
 	 */
-	private function get_requested_user(): array
+	private function get_requested_user(mixed $id): array
 	{
 		$this->load->model('admin/user');
 
-		$id = mgr_validate_id($this->post('id'));
+		$id = mgr_validate_id($id);
 		if ($id === null) {
 			$this->response([
 				'status' => 0,
@@ -229,38 +267,57 @@ class Sysusers extends APP_Rest_Controller
 	}
 
 	/**
-	 * Full user record: profile, API key, groups, login attempts.
+	 * Resolves the request `role`, one group id or a list; answers 400 unless every id is valid and names a group.
+	 *
+	 * @return array<int, int> The distinct group ids.
+	 */
+	private function get_requested_roles(): array
+	{
+		$role = $this->post('role');
+
+		$roles = [];
+		foreach (is_array($role) ? $role : [$role] as $value) {
+			$id = mgr_validate_id($value);
+			if ($id === null) {
+				$this->response(['status' => 0, 'message' => 'A valid role is required.'], REST_Controller::HTTP_BAD_REQUEST);
+			}
+			$roles[$id] = $id;
+		}
+
+		if ($roles === []) {
+			$this->response(['status' => 0, 'message' => 'A valid role is required.'], REST_Controller::HTTP_BAD_REQUEST);
+		}
+
+		$this->load->library('ion_auth');
+		foreach ($roles as $id) {
+			if ($this->ion_auth->group($id)->row() === null) {
+				$this->response(['status' => 0, 'message' => "The role {$id} was not found."], REST_Controller::HTTP_BAD_REQUEST);
+			}
+		}
+
+		return array_values($roles);
+	}
+
+	/**
+	 * Full user record: profile, API key counts, groups, login attempts.
 	 */
 	public function details_get(): void
 	{
-		$id = $this->get('id');
+		$user = $this->get_requested_user($this->get('id'));
 
-		if (empty($id)) {
+		$this->load->model(['user_key', 'login_attempt', 'ion_auth_model']);
+
+		$api_keys = $this->user_key->count_by_user($user['id']);
+		if ($api_keys === null) {
+			log_message('error', "Sysusers: details_get() could not count the API keys of user {$user['id']}.");
 			$this->response([
 				'status' => 0,
-				'message' => 'The user ID is required.'
-			], REST_Controller::HTTP_BAD_REQUEST);
+				'message' => 'Failed to load the user.'
+			], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
 		}
 
-		$this->load->model('ion_auth_model');
-
-		$user = $this->ion_auth_model->user($id)->row_array();
-		if (empty($user)) {
-			$this->response([
-				'status' => 0,
-				'message' => 'The user ID not found.'
-			], REST_Controller::HTTP_NOT_FOUND);
-		}
-
-		$this->load->model(['user', 'user_key', 'login_attempt', 'ion_auth_model']);
-
-		$api_key = $this->user_key->get_by_user($id);
-		if ($api_key === null) {
-			$api_key = "User doesn't have an API Key";
-		}
-
-		$user_groups = $this->ion_auth_model->get_users_groups($id)->result_array();
-		$login_attempts = $this->login_attempt->get_by_user($id);
+		$user_groups = $this->ion_auth_model->get_users_groups($user['id'])->result_array();
+		$login_attempts = $this->login_attempt->get_by_user($user['id']);
 
 		$response = [
 			'id'          => $user['id'],
@@ -276,7 +333,7 @@ class Sysusers extends APP_Rest_Controller
 				static fn (array $g): array => ['id' => $g['id'], 'name' => $g['name']],
 				$user_groups
 			),
-			'api_key'     => $api_key,
+			'api_keys'    => $api_keys,
 			'ip_address'  => $user['ip_address'],
 			'last_update' => $user['last_update'],
 			'login_attempts' => $login_attempts,
@@ -309,27 +366,32 @@ class Sysusers extends APP_Rest_Controller
 	}
 
 	/**
-	 * Deletes a user.
+	 * Deletes a user and the profile image their record names; other files in the user's directory stay.
 	 */
 	public function delete_post(): void
 	{
-		$this->load->model('admin/user');
-
-		$id = $this->post('id');
+		$user = $this->get_requested_user($this->post('id'));
 
 		$this->load->library('ion_auth');
-		$result = $this->ion_auth->delete_user($id);
-		if ($result === true) {
+		if (!$this->ion_auth->delete_user($user['id'])) {
+			log_message('error', "Sysusers: delete_user({$user['id']}) failed: " . json_encode($this->ion_auth->errors_array(langify: false)));
 			$this->response([
-				'status' => 1,
-				'message' => 'User deleted successfully'
-			], REST_Controller::HTTP_OK);
+				'status' => 0,
+				'message' => 'Error deleting user'
+			], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
+		}
+
+		// image_url is written only by image_post(), so it is a storage URI the server built;
+		// delete_file() logs its own failure, and the user is already gone, so the request still succeeds.
+		if (!empty($user['image_url'])) {
+			$this->load->library('upload_lib');
+			$this->upload_lib->delete_file($user['image_url']);
 		}
 
 		$this->response([
-			'status' => 0,
-			'message' => 'Error deleting user'
-		], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
+			'status' => 1,
+			'message' => 'User deleted successfully'
+		], REST_Controller::HTTP_OK);
 	}
 
 	/**

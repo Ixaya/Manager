@@ -56,14 +56,32 @@ class Login extends APP_Rest_Controller
 		// project decides it needs one; add email verification and a request limit first.
 		$this->response(['status' => 0, 'message' => 'Registration is not available.'], REST_Controller::HTTP_FORBIDDEN);
 
-		$username  = $this->post('username');
-		$password  = $this->post('password');
+		$identity_column = $this->ion_auth->get_identity_column();
+		$identity = $this->post($identity_column);
+		$email    = $this->post('email');
+		$password = $this->post('password');
 
-		$extras	= $this->post('extras') ?? [];
+		// register() takes all three as strings; with identity `email` the list names two fields.
+		$required_fields = array_unique([$identity_column, 'email', 'password']);
+		foreach ([$identity, $email, $password] as $value) {
+			if (!is_string($value) || $value === '') {
+				$this->response([
+					'status' => 0,
+					'message' => 'Required fields: ' . implode(', ', $required_fields) . '.'
+				], REST_Controller::HTTP_BAD_REQUEST);
+			}
+		}
+
+		$additional_data = [
+			'first_name' => $this->post('first_name'),
+			'last_name'  => $this->post('last_name'),
+			'company'    => $this->post('company'),
+			'phone'      => $this->post('phone'),
+		];
 
 		$groups = [GROUP_MEMBER_ID];
 
-		$user_id = $this->ion_auth->register($username, $password, $username, $extras, $groups);
+		$user_id = $this->ion_auth->register($identity, $password, $email, $additional_data, $groups);
 		if ($user_id != false) {
 			//Remove activate and login, if you wish to handle the activation by mail
 			// $this->response(['status' => 1, 'message' => "User succesfully registered."], REST_Controller::HTTP_OK);
@@ -71,7 +89,7 @@ class Login extends APP_Rest_Controller
 			$this->ion_auth->activate($user_id);
 
 			$this->ion_auth->disable_session();
-			$result = $this->ion_auth->login($username, $password);
+			$result = $this->ion_auth->login($identity, $password);
 			$response = $this->_processResponse(objAcc: $result);
 
 			$this->response($response, REST_Controller::HTTP_OK);

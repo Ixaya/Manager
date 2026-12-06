@@ -72,6 +72,34 @@ class MGR_Ion_auth_model extends BE_Ion_auth_model
 	}
 
 	/**
+	 * Registers a user. Keys named by register_reserved_columns() are dropped from $additionalData
+	 * (logged), so those columns keep the values the model writes; any other users column is stored.
+	 *
+	 * @return int|string|false The new user's id, or false.
+	 */
+	public function register(string $identity, string $password, string $email, array $additionalData = [], array $groups = [])
+	{
+		$reserved = array_intersect_key($additionalData, array_flip($this->register_reserved_columns()));
+		if ($reserved !== []) {
+			log_message('error', 'MGR_Ion_auth_model: register() dropped reserved columns from $additionalData: ' . json_encode(array_keys($reserved)));
+			$additionalData = array_diff_key($additionalData, $reserved);
+		}
+
+		return parent::register($identity, $password, $email, $additionalData, $groups);
+	}
+
+	/**
+	 * Adds a user to groups. An id that is not a valid id or names no group is refused, and a group
+	 * the user already holds is skipped, each with a log line; the rest are added.
+	 *
+	 * @return int The number of groups added.
+	 */
+	public function add_to_group(array|int $groupIds, int $userId): int
+	{
+		return parent::add_to_group($this->validate_add_group_ids(is_array($groupIds) ? $groupIds : [$groupIds], $userId), $userId);
+	}
+
+	/**
 	 * Deletes the user, then their API keys; not atomic, and a key left behind is refused at auth.
 	 */
 	public function delete_user(int $id): bool
@@ -99,6 +127,7 @@ class MGR_Ion_auth_model extends BE_Ion_auth_model
 
 		$this->trigger_events('extra_where');
 
+		// a column written here belongs in register_reserved_columns()
 		return $this->my_db->where('id', $id)->update($this->tables['users'], [
 			'last_api_date' => mgr_get_now_date_time_sql_format(),
 			'last_api_os' => $platform,
@@ -113,6 +142,22 @@ class MGR_Ion_auth_model extends BE_Ion_auth_model
 	protected function recheck_session_unset_keys(): array
 	{
 		return [...parent::recheck_session_unset_keys(), 'client_id'];
+	}
+
+	/**
+	 * Users columns the model owns, which register() never takes from $additionalData.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function register_reserved_columns(): array
+	{
+		return [
+			'id',
+			'activation_selector', 'activation_code',
+			'forgotten_password_selector', 'forgotten_password_code', 'forgotten_password_time',
+			'remember_selector', 'remember_code',
+			'last_login', 'last_api_date', 'last_api_os',
+		];
 	}
 
 	/**
@@ -186,6 +231,57 @@ class MGR_Ion_auth_model extends BE_Ion_auth_model
 		}
 
 		return null;
+	}
+
+	/**
+	 * The ids of $group_ids to insert for $user_id: valid, naming a group, not yet held, each once.
+	 *
+	 * @return array<int, int>
+	 */
+	private function validate_add_group_ids(array $group_ids, int $user_id): array
+	{
+		$this->load->helper('manager_helper');
+
+		$valid = [];
+		foreach ($group_ids as $group_id) {
+			$id = mgr_validate_id($group_id);
+			if ($id === null) {
+				log_message('error', 'MGR_Ion_auth_model: add_to_group() refused group id ' . json_encode($group_id, JSON_INVALID_UTF8_SUBSTITUTE) . " for user {$user_id}: not a valid id");
+				continue;
+			}
+			$valid[] = $id;
+		}
+
+		if ($valid === []) {
+			return [];
+		}
+
+		$unique = array_values(array_unique($valid));
+		// groups are global: no extra_where, so a tenant hook cannot hide an existing group
+		$existing = array_map('intval', array_column(
+			$this->my_db->select('id')->where_in('id', $unique)->get($this->tables['groups'])->result_array(),
+			'id'
+		));
+		$held = array_map('intval', array_column(
+			$this->my_db->select($this->join['groups'])->where($this->join['users'], $user_id)
+				->where_in($this->join['groups'], $unique)->get($this->tables['users_groups'])->result_array(),
+			$this->join['groups']
+		));
+
+		$addable = [];
+		foreach ($valid as $id) {
+			if (!in_array($id, $existing, true)) {
+				log_message('error', "MGR_Ion_auth_model: add_to_group() refused group id {$id} for user {$user_id}: no such group");
+				continue;
+			}
+			if (in_array($id, $held, true) || in_array($id, $addable, true)) {
+				log_message('debug', "MGR_Ion_auth_model: add_to_group() skipped group id {$id} for user {$user_id}: already a member");
+				continue;
+			}
+			$addable[] = $id;
+		}
+
+		return $addable;
 	}
 
 	/**
