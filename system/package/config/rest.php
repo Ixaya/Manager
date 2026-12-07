@@ -362,6 +362,7 @@ $config['rest_key_name'] = 'X-API-KEY';
 |	   `method` VARCHAR(6) NOT NULL,
 |	   `params` TEXT DEFAULT NULL,
 |	   `api_key` VARCHAR(40) NOT NULL,
+|	   `key_id` INT(10) UNSIGNED DEFAULT NULL,
 |	   `ip_address` VARCHAR(45) NOT NULL,
 |	   `time` INT(11) NOT NULL,
 |	   `rtime` FLOAT DEFAULT NULL,

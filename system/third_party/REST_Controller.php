@@ -1125,7 +1125,7 @@ abstract class REST_Controller extends MY_Controller
 					'uri' => $this->uri->uri_string(),
 					'method' => $this->request->method,
 					'params' => $args ? ($this->config->item('rest_logs_json_params') === true ? json_encode($args) : serialize($args)) : '',
-					'api_key' => isset($this->rest->key) ? $this->rest->key : '',
+					...$this->_log_key_columns(),
 					'ip_address' => $ip_address,
 					'time' => time(),
 					'authorized' => (int)$authorized
@@ -1136,6 +1136,17 @@ abstract class REST_Controller extends MY_Controller
 		$this->_insert_id = $this->rest->db->insert_id();
 
 		return $is_inserted;
+	}
+
+	/**
+	 * Get the columns that identify the request's API key on a log row
+	 *
+	 * @access protected
+	 * @return array
+	 */
+	protected function _log_key_columns()
+	{
+		return ['api_key' => isset($this->rest->key) ? $this->rest->key : ''];
 	}
 
 	/**

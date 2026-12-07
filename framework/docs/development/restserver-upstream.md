@@ -59,10 +59,11 @@ on `MY_Model` instead of `CI_Model`.
 
 `system/third_party/REST_Controller.php` is upstream-tracked: fixes go in
 `MGR_Rest_Controller`, and the file stays close to upstream so a merge stays
-clean. It carries five deliberate edits, below: the `rest->db` seam, the
+clean. It carries six deliberate edits, below: the `rest->db` seam, the
 `rest_language` fallback, the dispatch failure hook, the dispatch resolver,
-and the `auth_override` lookup seam. The only other difference is cosmetic: named-argument spacing
-in the `_apply_cors_headers()` call.
+the `auth_override` lookup seam, and the `api_log` key columns seam. The only
+other difference is cosmetic: named-argument spacing in the
+`_apply_cors_headers()` call.
 
 **This record is complete from commit `954d3e0` onward** (`git diff
 954d3e0^ -- system/third_party/REST_Controller.php` lists every difference).
@@ -184,3 +185,25 @@ do not apply under a suffix, and `methods['x_get']` entries are ignored.
 **When the deprecated `methods[<segment>]` and `methods[<segment>][<verb>]`
 shapes are removed,** delete their two lines from the override. This edit stays
 as a harmless default.
+
+### The `api_log` key columns seam
+
+The key column of `_log_request()`'s insert,
+`'api_key' => isset($this->rest->key) ? $this->rest->key : ''`, became
+`...$this->_log_key_columns(),`. The expression moved into
+`protected function _log_key_columns()`, placed right after `_log_request()`,
+and returns `['api_key' => <that expression>]`. The method has a docblock and no
+return type, so without the override the insert is what upstream writes. The
+limits insert in `_check_limit()` is untouched.
+
+`MGR_Rest_Controller` overrides `_log_key_columns(): array` and does not call the
+parent. It returns `['api_key' => '', 'key_id' => $this->_apiuser?->id]`: the
+log row names the key by its `user_key.id` and carries no key, and `key_id` is
+`NULL` when no key row identified the caller. The column comes from the package
+migration `Manager_api_log_v2`.
+
+**After any upstream merge, re-verify the method and the spread in
+`_log_request()`'s insert.** If either is lost, the override silently stops
+applying and rows record the key itself instead of `key_id`, with no error. A
+column upstream adds to the insert goes into the literal beside the spread, which
+stays in place of the `api_key` line.

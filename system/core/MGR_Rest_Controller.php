@@ -116,6 +116,14 @@ class MGR_Rest_Controller extends REST_Controller
 		return parent::_load_rest_database();
 	}
 
+	/** The columns that identify the request's key on an api_log row: its user_key.id, never the key. */
+	protected function _log_key_columns(): array
+	{
+		// Does not call the parent, which writes the key itself. api_key is NOT NULL with no
+		// default, so it stays in the array as ''.
+		return ['api_key' => '', 'key_id' => $this->_apiuser?->id];
+	}
+
 	/**
 	 * Re-sends PHP's current timezone offset to every cached DB handle.
 	 *

@@ -86,6 +86,22 @@ default `''`: the main handle Models and Ion Auth share; any group name, even
 override `_load_rest_database()`. `rest_time_zone` (`MGR_REST_TIME_ZONE`)
 takes a zone identifier, never an offset.
 
+**What `api_log` records of the key.** A logged request writes the matched key
+row's `user_key.id` to `api_log.key_id` and `''` to `api_log.api_key`, never the
+key. `key_id` is `NULL` when no key row identified
+the caller: no key, an unknown or revoked key (see "Issuing API keys"), or an
+`auth_override` other than `'allow'`, which skips the key lookup. It has the type
+of `user_key.id`, so `api_log.key_id = user_key.id` joins without a cast on any
+engine; the caller is `user_key.user_id`. Run `migrate` before serving traffic on
+a release that ships `Manager_api_log_v2`, since every logged insert names
+`key_id`. A project with its own `rest_logs_table` adds the column (nullable,
+same type as `user_key.id`) and an index if it queries the log by key; the
+package adds none, and never rewrites existing rows. To change what a row
+records, override `_log_key_columns(): array` in `APP_Rest_Controller` (default
+`['api_key' => '', 'key_id' => …]`; keep `api_key`, which is `NOT NULL`), never
+by writing to the log table from an action. The limits table
+(`rest_enable_limits`) is separate and keyed by the key itself.
+
 If the prompt doesn't specify, the endpoint is **authenticated** — that's the
 default and it needs no configuration:
 
