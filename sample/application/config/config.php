@@ -461,6 +461,11 @@ $config['csrf_exclude_uris'] = [];
 | compression to work, nothing can be sent before the output buffer is called
 | by the output class.  Do not 'echo' any values with compression enabled.
 |
+| That includes readfile() and the file-serving methods (display_file(),
+| display_image()): with this on and a gzip client, a short body goes out raw
+| under a Content-Encoding: gzip header and cannot be decoded. Leave it false
+| and let the web server compress; the bundled nginx does, see gzip_types.
+|
 */
 $config['compress_output'] = false;
 

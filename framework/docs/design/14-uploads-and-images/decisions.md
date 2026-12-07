@@ -222,8 +222,13 @@ raster image or in `INLINE_NON_RASTER_TYPES` (`application/pdf`; a subclass can
 add, not remove a raster type). A page type (HTML, SVG, XML, JS) is always an
 `application/octet-stream` attachment, so protection does not depend on a web
 server's `nosniff`. `Content-Length` is sent unless `zlib.output_compression`
-is on; with `compress_output` on, a response written straight to the output
-was already undecodable and is left to its own proposal.
+is on. `compress_output` is not supported with a method that writes straight
+to the output: CI starts its gzip buffer after the controller returns, so a
+short body goes out raw under `Content-Encoding: gzip`. The sample ships it off
+and documents that, and compression is the web server's (`gzip_types` in the
+sample's nginx config); a `Content-Length` guard or an `exit` in the serving
+methods were rejected, as neither makes the response decodable or keeps callers
+that continue after the call working.
 
 `send_not_found()` clears `default_mimetype` with `ini_set()` so the 404 has no
 `Content-Type`. The value is process-wide and is not restored: harmless under
