@@ -156,3 +156,19 @@ traceability to commits and probe names. The resulting rules live in
   open a keyless account-creating endpoint silently and local would stop
   matching servers. The registration code stays below it as the example.
 
+- **2026-12-04: group writes are guarded in `MGR_Ion_auth_model`, and
+  `register()` drops the columns the model owns instead of refusing the
+  call.** `register()` calls the model's `add_to_group()`, and the library
+  and `add_to_group_by_name()` delegate to it, so one override covers every
+  path. Both keep their return types: a refused id adds nothing to the count,
+  and the caller compares. The vendor loop is untouched; the override filters
+  the ids and calls the parent. `register()` keeps its return contract; the
+  list is a method (`register_reserved_columns()`), and `filter_data()` is not
+  overridden because it also serves `update()`. The database holds the rule
+  too (`07-database-drivers`, schema key constraints), since the code check is
+  check-then-insert and can race.
+- **2026-12-05: Ion Auth settings are read through library methods.** Code
+  outside the library asks it (`get_identity_column()`), never
+  `config_read('ion_auth')`, so one grep for the method finds every consumer
+  when the library changes. The rest of the sweep belongs to the work on
+  user-table access outside Ion Auth.

@@ -104,3 +104,16 @@ Server's, no bare `TEXT` on SQL Server's plain `Text` branch, no bare
 Server's `DATETIMEOFFSET`/`NVARCHAR(MAX)`/`FLOAT(24)` mappings are
 code-correct by inspection but remain unvalidated live, same standing gap
 as the rest of this initiative's SQL-Server coverage.
+
+## Foreign-key migrations (sample endpoints work)
+
+PostgreSQL 18.7, MariaDB 12.3.3 and MySQL 8.4.13, `pdo/*`: both migrations
+refuse a table with duplicate or orphan rows, naming the ids and changing
+nothing; both `down()`s run; the cleanup statements in the upgrade note were
+run on all three; the final schema shows the unique key, the `group_id` index
+and both foreign keys (RESTRICT) on each. A raw insert past the model is
+refused (`23503`/`23505` on PostgreSQL, `1452`/`1062` on MySQL and MariaDB).
+`OrphanRowsTest` covers `assert_no_orphans()` (names the orphan, ignores
+NULL, passes once clean). Not covered: native drivers, SQL Server, SQLite
+(not supported), MyISAM tables (a foreign key is unenforced there, by
+reading).

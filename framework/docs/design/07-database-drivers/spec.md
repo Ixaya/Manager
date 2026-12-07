@@ -92,3 +92,19 @@ that sweep couldn't fix at the schema level.
   offset-explicit literal — parked as its own proposal
   (`framework/docs/workspace/00-proposals/timestamp-write-format-atom/spec.md`),
   blocked on an unproven MySQL strict-mode literal-parsing question.
+
+## Foreign-key migrations and `assert_no_orphans()`
+
+Worked out while hardening the sample's account endpoints (see
+`15-sample-endpoints`).
+
+- `MGR_Migration_builder::assert_no_orphans(table:, column:, ref_table:)`
+  (`ref_column:` defaults to `id`) throws with the ids of rows whose value
+  names no referenced row, ignoring NULLs; it runs before `add_foreign_key()`
+  on a populated table, as `assert_no_duplicates()` runs before a unique key.
+- `Manager_ion_auth_v5` adds the unique key on `user_group (user_id,
+  group_id)`; `Manager_ion_auth_v6` adds the `group_id` index and both
+  foreign keys, RESTRICT. Both check the table before any DDL.
+- PostgreSQL does not index a referencing column, hence the `group_id` index;
+  `user_id` is served by the unique key. In `down()` the foreign keys drop
+  first, since MySQL refuses to drop an index a foreign key uses.

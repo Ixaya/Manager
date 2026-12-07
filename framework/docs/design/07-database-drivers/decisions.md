@@ -665,3 +665,22 @@ mechanics in `framework/docs/development/database.md`; this section is the ratio
   `add_primary_key()`'s new throw-on-exists branch — every existing call
   there is a clean drop-then-add on a PK the same migration just created —
   left open as a gap for whoever next touches this area.
+- **2026-12-04: `user_group` gets a unique key on the pair and RESTRICT
+  foreign keys, and the migrations assert and never change data.** The
+  model's check-then-insert can race, so the database holds the rule.
+  RESTRICT because `delete_user()` and `delete_group()` already remove
+  memberships first; any other delete path fails loudly instead of stripping
+  them. The framework does not alter a project's rows silently: a
+  `user_group` table may carry more columns, so an "identical" duplicate can
+  hold information the framework cannot see. Each migration checks first and
+  stops with ids, changing nothing; a project that cannot meet the rule lists
+  the migration in its skip list and adds its own key.
+- **2026-12-05: no driver gate in a migration, two migrations, the orphan
+  check in the builder.** Engine capability belongs to the builder, and an
+  applied migration cannot follow a later builder change, so a migration
+  carries no `match` on the driver. The unique key and the foreign keys are
+  separate migrations so an engine that cannot add a foreign key keeps the
+  key. `assert_no_orphans()` sits in the builder beside
+  `assert_no_duplicates()` instead of private to its first caller. SQLite is
+  not supported: `v6` fails loudly at the first foreign key, and the upgrade
+  note names the skip-list line.
