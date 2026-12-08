@@ -102,6 +102,66 @@ records, override `_log_key_columns(): array` in `APP_Rest_Controller` (default
 by writing to the log table from an action. The limits table
 (`rest_enable_limits`) is separate and keyed by the key itself.
 
+**What `api_log` records of the parameters.** `api_log.params` holds the
+request's parameters (the `rest_logs_params_mode` sources, `get,post` by
+default) as JSON, with the value of every protected name replaced by `***`. A
+name matches without regard to case, at any depth of a nested payload (an
+object, a list of objects, a form array), and its whole value is replaced
+whatever it holds (`''`, `null`, `0`, an array). Only names present in the
+request are marked. Integer list indexes are walked into, never matched. The
+marker is fixed, and rows written before a name was protected are not rewritten.
+
+The protected names are the union of four layers. Each only adds: none removes a
+name another lists.
+
+1. **The floor**: the configured `rest_key_name`, `authorization` and `cookie`.
+   It is code, not config, so a project's `rest.php` cannot drop it. Extend it in
+   `APP_Rest_Controller`, which is also where to protect any other field the API
+   key can arrive in:
+
+   ```php
+   protected function _log_protected_floor(): array
+   {
+       return [...parent::_log_protected_floor(), 'x-device-token'];
+   }
+   ```
+
+2. **The project list**, `rest_logs_params_protected` (env
+   `REST_LOGS_PARAMS_PROTECTED`, default `password`): names every endpoint of the
+   application shares. The env value replaces the default rather than extending it.
+3. **`$this->methods['*']['log_protect']`**: names for every action of one
+   controller.
+4. **`$this->methods[<controller method>]['log_protect']`**: names for one action,
+   keyed like `auth_override` and `group_methods` by the method that runs
+   (`{segment}_{verb}`, or `index_{verb}` when the action does not exist). Only
+   `'*'` and that key are read, not the deprecated `methods['index']` shapes.
+
+Layers 3 and 4 take a string or a list. They belong in `$this->methods` with the
+other `REST_Controller` switches, not in `$this->group_methods`, set in the
+constructor before `parent::__construct()`:
+
+```php
+public function __construct()
+{
+    $this->methods['*']['log_protect'] = 'email';                              // every action of this controller
+    $this->methods['password_post']['log_protect'] = ['old_password', 'code']; // this action only
+    parent::__construct();
+}
+```
+
+Declare a name where it is sensitive instead of listing it globally: `email` in
+the project list is redacted on every endpoint, in `log_protect` only on the ones
+that take it. A secret an endpoint takes under a name the floor and the project
+list do not cover (a reset code, a current password, a token) belongs in that
+controller's `log_protect`. It is the sibling of the `log` switch
+(`$this->methods['x_post']['log'] = false` stops logging an action), but `log`
+reads the method key only, with no `'*'`.
+
+Request headers are logged too when `rest_logs_params_mode` is `[]` (log all) or
+lists `head`, and are redacted by the same rule. A request that `REST_Controller`
+rejects before the action (an invalid key, a key without access) is logged and
+redacted the same way, with `log_protect` resolved for the method the URL names.
+
 If the prompt doesn't specify, the endpoint is **authenticated** — that's the
 default and it needs no configuration:
 

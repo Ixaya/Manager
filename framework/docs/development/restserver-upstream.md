@@ -59,9 +59,10 @@ on `MY_Model` instead of `CI_Model`.
 
 `system/third_party/REST_Controller.php` is upstream-tracked: fixes go in
 `MGR_Rest_Controller`, and the file stays close to upstream so a merge stays
-clean. It carries six deliberate edits, below: the `rest->db` seam, the
+clean. It carries seven deliberate edits, below: the `rest->db` seam, the
 `rest_language` fallback, the dispatch failure hook, the dispatch resolver,
-the `auth_override` lookup seam, and the `api_log` key columns seam. The only
+the `auth_override` lookup seam, the `api_log` key columns seam, and the
+`api_log` parameter redaction seam. The only
 other difference is cosmetic: named-argument spacing in the
 `_apply_cors_headers()` call.
 
@@ -207,3 +208,29 @@ migration `Manager_api_log_v2`.
 applying and rows record the key itself instead of `key_id`, with no error. A
 column upstream adds to the insert goes into the literal beside the spread, which
 stays in place of the `api_key` line.
+
+### The `api_log` parameter redaction seam
+
+The "Protect args keys" block in `_log_request()`, a loop over
+`rest_logs_params_protected` that blanks the top-level names it finds by exact
+case, moved verbatim into `protected function _log_protected_args($args)`,
+placed right after `_log_key_columns()`, and ends with `return $args;`. In
+`_log_request()` the block became `$args = $this->_log_protected_args($args);`.
+The method has a docblock and no parameter or return type, so without the
+override the log is redacted as upstream does. `_log_request()`'s signature and
+its four calls in `_remap()` are untouched.
+
+`MGR_Rest_Controller` overrides `_log_protected_args($args): array` and does not
+call the parent. The parameter stays untyped because PHP rejects narrowing a
+parameter type in an override; a return type is allowed. It resolves the method
+with `_resolve_controller_method($this->router->method)`, the dispatch resolver
+above, and replaces with `***` the value of every key, at any depth and without
+regard to case, named by the union of `_log_protected_floor()`,
+`rest_logs_params_protected`, `methods['*']['log_protect']` and
+`methods[<controller method>]['log_protect']`. The walk is
+`_redact_log_args()`.
+
+**After any upstream merge, re-verify the call line in `_log_request()`.** If it
+is lost, nothing is redacted, with no error. If the inline block comes back in
+its place, the override is never reached, and redaction falls back to top-level
+names matched by exact case, with `''` as the marker.

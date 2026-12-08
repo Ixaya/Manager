@@ -41,7 +41,8 @@ its section here.
   non-empty strings, the lockout is the one `login()` uses (429 before any
   hashing, 403 per wrong current password, attempts cleared on success).
   `edit_post()` takes the whole form and answers 400 to a non-empty
-  `password`. `old_password` joins the default `rest_logs_params_protected`.
+  `password`. `old_password` is declared per method through `log_protect`, not in
+  the default `rest_logs_params_protected`.
 - **`Login`.** The registration example builds `$additionalData` from four
   named fields and reads the identity by column. It still answers 403 by
   default.
@@ -64,8 +65,6 @@ transaction; `register()` ignores the result of its own group adds.
   would let `update_post()` drop its count check.
 - Controller-level regression tests for these endpoints; the suite has no
   controller harness.
-- Declaring `old_password` per method in the REST log redaction, once the
-  per-method declaration exists.
 - Key rotation on a password change.
 - Small corners left as they are: `create_post()` reads `status` with
   `== 1`, the admin `update` ignores `password=0`, a username or email

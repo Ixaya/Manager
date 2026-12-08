@@ -11,6 +11,7 @@ class Profile extends APP_Rest_Controller
 	public function __construct()
 	{
 		$this->group_methods['*']['level'] = LEVEL_MEMBER;
+		$this->methods['password_post']['log_protect'] = 'old_password';
 
 		parent::__construct();
 		$this->load->library('ion_auth');

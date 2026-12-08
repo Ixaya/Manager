@@ -428,6 +428,8 @@ $config['rest_access_table'] = 'access';
 | - []       : Log all request parameters.
 | - ['none'] : Disable parameter logging.
 | - ['get', 'post'] : Log only specific request methods.
+| - ['head', 'get', 'post'] : 'head' adds the request headers, as [] does. Headers are
+|   redacted like parameters.
 |
 */
 
@@ -438,12 +440,20 @@ $config['rest_logs_params_mode'] = mgr_env_array('REST_LOGS_PARAMS_MODE', ['get'
 |--------------------------------------------------------------------------
 |
 | Define which request parameters should be protected and not logged.
-| Add parameter names (case insensitive) to this list to replace their values with an empty string.
+| Add parameter names (case insensitive) to this list to replace their values with '***'.
+| A name matches at any depth of a nested payload, and the whole value is replaced.
 | Example: ['password', 'token', 'secret']
+|
+| This list is for names every endpoint shares. A name only some endpoints take goes in
+| that controller's $this->methods['*']['log_protect'] or $this->methods['<method>_<verb>']['log_protect']
+| (a string or a list), set before parent::__construct().
+|
+| Protection only adds: the API key header (rest_key_name), authorization and cookie are
+| always redacted, and no controller can remove a name listed here.
 |
 */
 
-$config['rest_logs_params_protected'] = mgr_env_array('REST_LOGS_PARAMS_PROTECTED', ['password', 'old_password']);
+$config['rest_logs_params_protected'] = mgr_env_array('REST_LOGS_PARAMS_PROTECTED', ['password']);
 /*
 |--------------------------------------------------------------------------
 | REST API Param Log Format

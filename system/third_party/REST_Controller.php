@@ -1107,15 +1107,7 @@ abstract class REST_Controller extends MY_Controller
 			$args = $this->_args;
 		}
 
-		//Protect args keys
-		$protected_args = $this->config->item('rest_logs_params_protected');
-		if (!empty($protected_args)) {
-			foreach ($protected_args as $protected_arg) {
-				if (array_key_exists($protected_arg, $args)) {
-					$args[$protected_arg] = '';
-				}
-			}
-		}
+		$args = $this->_log_protected_args($args);
 
 		// Insert the request into the log table
 		$is_inserted = $this->rest->db
@@ -1147,6 +1139,28 @@ abstract class REST_Controller extends MY_Controller
 	protected function _log_key_columns()
 	{
 		return ['api_key' => isset($this->rest->key) ? $this->rest->key : ''];
+	}
+
+	/**
+	 * Protect the parameters a request logs
+	 *
+	 * @access protected
+	 * @param array $args The parameters to log
+	 * @return array The parameters with the protected ones blanked
+	 */
+	protected function _log_protected_args($args)
+	{
+		//Protect args keys
+		$protected_args = $this->config->item('rest_logs_params_protected');
+		if (!empty($protected_args)) {
+			foreach ($protected_args as $protected_arg) {
+				if (array_key_exists($protected_arg, $args)) {
+					$args[$protected_arg] = '';
+				}
+			}
+		}
+
+		return $args;
 	}
 
 	/**

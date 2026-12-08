@@ -124,6 +124,44 @@ class MGR_Rest_Controller extends REST_Controller
 		return ['api_key' => '', 'key_id' => $this->_apiuser?->id];
 	}
 
+	/** Names api_log never stores a value for: the configured key header, authorization, cookie. Extend with [...parent::_log_protected_floor(), 'name']. */
+	protected function _log_protected_floor(): array
+	{
+		return [(string) $this->config->item('rest_key_name'), 'authorization', 'cookie'];
+	}
+
+	/** Replaces the value of every protected parameter name, at any depth and in any case, with '***'. */
+	protected function _log_protected_args($args): array
+	{
+		// Does not call the parent. A union: no layer removes a name another lists. Only methods['*']
+		// and the resolved key are read, not the deprecated segment shapes auth_override still reads.
+		$controller_method = $this->_resolve_controller_method($this->router->method);
+
+		$names = [
+			...$this->_log_protected_floor(),
+			...(array) $this->config->item('rest_logs_params_protected'),
+			...(array) ($this->methods['*']['log_protect'] ?? []),
+			...(array) ($this->methods[$controller_method]['log_protect'] ?? []),
+		];
+
+		return $this->_redact_log_args($args, array_map(strtolower(...), $names));
+	}
+
+	/** Replaces the value of every string key in $names (lowercase) with '***', walking nested arrays; integer keys are walked, never matched. */
+	protected function _redact_log_args(array $args, array $names): array
+	{
+		// Arrays only: Format::to_array() converts body objects, and headers arrive as strings.
+		foreach ($args as $key => $value) {
+			if (is_string($key) && in_array(strtolower($key), $names, true)) {
+				$args[$key] = '***';
+			} elseif (is_array($value)) {
+				$args[$key] = $this->_redact_log_args($value, $names);
+			}
+		}
+
+		return $args;
+	}
+
 	/**
 	 * Re-sends PHP's current timezone offset to every cached DB handle.
 	 *

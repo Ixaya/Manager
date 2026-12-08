@@ -182,9 +182,9 @@ endpoint, which needs no proof of the old one. The sample's
   while locked out), counts a `false` with `increase_login_attempts()` (403)
   and calls `clear_login_attempts()` on success. A `false` does not say
   whether the password was wrong or the write failed; both count.
-- Add the current-password field to `REST_LOGS_PARAMS_PROTECTED` (the
-  default lists `password` and `old_password`; a project's env value
-  replaces the default).
+- Declare the current-password field in the endpoint's `log_protect` (the
+  sample does for `old_password`); the global `REST_LOGS_PARAMS_PROTECTED` is
+  for names every endpoint shares.
 - Setting the password clears the user's remember and forgotten-password
   codes. It does not revoke the user's API keys.
 
