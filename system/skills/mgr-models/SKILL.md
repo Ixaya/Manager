@@ -110,7 +110,8 @@ get(int|string $id, $fields = null): ?array
 get_where(array $where, $fields = null): ?array
 by_hash(string $hash, string $field = 'hash'): ?array
 get_min_max(string $field, array $where = [], ?string $field_alias = null): ?array
-    // returns ['min_{field}' => ..., 'max_{field}' => ...]
+    // returns ['min_{field}' => ..., 'max_{field}' => ...]; a qualified or quoted
+    // $field needs an explicit $field_alias
 
 get_all($fields = null, array $where = [], $limit = null, ?string $order_by = null, ?string $group_by = null): ?array
 get_all_join($fields, $where, $limit, $order_by, $group_by,
@@ -132,6 +133,14 @@ raw SQL fragments (use `mgr_build_order_by()` from `manager_helper` to
 validate against an allowed-columns list; it returns `null` — not a
 substituted default — for a column outside that list, so the caller must
 check for `null` before using the result).
+
+`['col' => null]` renders `IS NULL` and `['col !=' => null]` `IS NOT NULL`, in
+`get_all`, `update_where` and the dynamic `EQUAL` clause.
+
+**Expressions are not quoted.** The query builder leaves any string
+containing `(` as written, so `COUNT(user.id)` fails on PostgreSQL with
+`syntax error at or near "."` (`user` is reserved). Build the column with
+`build_column()` (Utilities; example in `references/expressions.md`).
 
 **Case-insensitive search follows the column, and the model picks.** `like`
 never changes. A column declared `case_insensitive` (see the migrations skill)
@@ -172,6 +181,20 @@ delete_where(array $where): bool               // refuses empty $where
 Note `create_date` is NOT set automatically — set it explicitly on insert
 (`$data['create_date'] = date('Y-m-d H:i:s');`), matching existing
 controllers.
+
+**Affected rows.** `update_where()` and `delete_where()` return `true` when
+nothing matched. For compare-and-set, read `affected_rows()` inside the model
+right after the write, with the claim's own predicate in `$where`
+(`used_at IS NULL`), so a concurrent second updater matches 0:
+`return $this->update_where($data, $where) && $this->affected_rows() === 1;`.
+The count is valid only right after an update or delete that returned `true`,
+not after a refused empty `$where`, a failed query or `insert()`. A changed
+row is 1 and zero matches is 0. A write of identical values is 0 on
+MySQL/MariaDB (rows changed) and 1 on PostgreSQL (rows matched), unless it
+also changes `last_update`. Verified on PostgreSQL, MariaDB and MySQL under
+`pdo/*`; SQLite and SQL Server unverified. No update or delete method filters
+soft-deleted rows: on a `soft_delete` table add `deleted => 0` to the `$where`
+of `update_where()` / `delete_where()`.
 
 **A returned primary key carries the driver's fetch type.** Every method
 above that returns an id re-derives it through a real query, so it matches
@@ -223,9 +246,20 @@ get_hash(int $length = 13): string
 get_unique_hash(int $length = 13, string $field = 'hash'): ?string    // retries until unused in $field
 clean_string(string $text): string             // accent-strip + snake-safe identifier
 debug_query(bool $return = false): ?string     // last executed SQL
+affected_rows(): int                           // protected; rows the last write changed or matched (see Affected rows)
 set_override(int|string|null $id = null): void / set_override_column(string $column_name) / del_override(bool $reset_column = true)
 reconnect_database(string $connection_name, string $database_name, bool $generate_table_name = false): void
+build_column(string $name): string             // protected; `col`, `table.col`, `*` or `table.*` quoted by the driver, else InvalidArgumentException (an already-quoted name included)
+build_function(MgrFunctionType $function, array $args = []): string   // protected; cross-driver SQL function
+build_field_select(string $name, MgrFunctionType $function, array $args = []): string   // protected; "FN(args) AS name", $args defaults to [$name]
 ```
+
+`build_column()` checks syntax, not permission: a column chosen from request
+input still needs an allow-list. Use the builders instead of writing
+MySQL-only expressions in `$fields`. `MgrFunctionType` has `Count`, `Sum`,
+`Min` and `Max` beside the date and math cases. `SUM` of an integer is
+`bigint` on PostgreSQL and `DECIMAL` on MySQL, so cast the result. The alias
+after `AS` is not quoted.
 
 Raw SQL is one statement per call. On the `pdo/*` drivers a second statement
 in the string fails (`false`, with the error logged), so send each statement
@@ -296,15 +330,13 @@ $rows = $this->get_all_dynamic(
 ```
 
 Identifiers are regex-validated and throw on anything unsafe; unknown clause
-kinds throw instead of being silently dropped.
+kinds throw instead of being silently dropped. A join may be aliased:
+`build_join(table: 'user AS admin', ...)`.
 
 Gotchas:
 - Mixed AND/OR in a join ON clause is emitted flat (SQL precedence applies) —
   split into separate joins if you need grouping.
 - `FULL`/`CROSS` join types don't exist (CI3 silently degrades them).
-- Cross-driver SQL functions: use `$this->build_field_select(name,
-  MgrFunctionType, args)` / `build_function()` instead of writing MySQL-only
-  expressions in `$fields`.
 
 ### Canonical list-endpoint pattern (`get_list`)
 

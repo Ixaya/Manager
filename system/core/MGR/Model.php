@@ -651,6 +651,16 @@ class MGR_Model extends CI_Model
 	}
 
 	/**
+	 * Rows affected by the handle's last statement; read it right after an update or delete that returned true.
+	 * MySQL/MariaDB count rows changed, PostgreSQL rows matched, so a write of identical values is 0 or 1.
+	 * Not valid after a refused or failed write, nor after insert().
+	 */
+	protected function affected_rows(): int
+	{
+		return $this->my_db->affected_rows();
+	}
+
+	/**
 	 * No-op for '' or PHP's current offset, and on SQLite/SQL Server; the handle cache owns the session timezone.
 	 *
 	 * @deprecated Use mgr_date_default_timezone_set(), or a separate database group.
@@ -673,6 +683,50 @@ class MGR_Model extends CI_Model
 		}
 
 		throw new LogicException("MGR_Model: set_database_time_zone('{$time_zone}') would desync this handle's session from PHP's timezone; change both with mgr_date_default_timezone_set(), or use a separate database group.");
+	}
+
+	protected function build_function(MgrFunctionType $function, array $args = []): string
+	{
+		$this->check_connect();
+
+		return mgr_build_function(
+			function: $function,
+			driver: $this->my_db_driver,
+			args: $args,
+		);
+	}
+
+	protected function build_field_select(string $name, MgrFunctionType $function, array $args = []): string
+	{
+		$this->check_connect();
+
+		return mgr_build_field_select(
+			name: $name,
+			function: $function,
+			driver: $this->my_db_driver,
+			args: $args ?: [$name],   // default: use the alias name as the sole arg
+		);
+	}
+
+	/**
+	 * Quotes a column for use inside an SQL expression, where the query builder leaves names bare.
+	 * Accepts `column`, `table.column`, `*` and `table.*`. It checks syntax, not permission: a column
+	 * chosen from request input needs an allow-list. A dotted name gets the dbprefix, so pass a real
+	 * table name, not a join alias.
+	 *
+	 * @throws InvalidArgumentException for any other input, including an already-quoted name
+	 */
+	protected function build_column(string $name): string
+	{
+		$identifier = str_ends_with($name, '.*') ? substr($name, 0, -2) : $name;
+
+		if ($name !== '*' && !mgr_is_sql_identifier($identifier)) {
+			throw new InvalidArgumentException("MGR_Model: build_column() takes a column, table.column, * or table.*; got '{$name}'.");
+		}
+
+		$this->check_connect();
+
+		return $this->my_db->protect_identifiers($name);
 	}
 
 	/**

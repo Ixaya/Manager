@@ -47,6 +47,84 @@ class BaseModelTest extends CITestCase
 		return self::$model->insert([...$data, 'create_date' => date('Y-m-d H:i:s')]);
 	}
 
+	/** Subclass whose public methods use the protected API the way a project model would. */
+	private function project_model(): Dyn_probe_model
+	{
+		return new class () extends Dyn_probe_model {
+			public function claim(int $id): bool
+			{
+				return $this->update_where(['status' => 1], ['id' => $id, 'status' => 0]) && $this->affected_rows() === 1;
+			}
+
+			public function update_and_count(array $data, array $where): ?int
+			{
+				return $this->update_where($data, $where) ? $this->affected_rows() : null;
+			}
+
+			public function column(string $name): string
+			{
+				return $this->build_column($name);
+			}
+
+			/** Joins the category table under the reserved alias `user`. */
+			public function count_per_alias(): ?array
+			{
+				$id = $this->build_column('user.id');
+
+				return $this->get_all_join(
+					fields: [$id, $this->build_field_select('n', MgrFunctionType::Count, [$id])],
+					group_by: $id,
+					join_table: 'dyn_probe_category_test AS user',
+					join_where: 'user.id = dyn_probe_test.category_id',
+					join_method: 'inner',
+				);
+			}
+
+			public function alias_columns(): ?array
+			{
+				return $this->get_all_join(
+					fields: $this->build_column('user.*'),
+					join_table: 'dyn_probe_category_test AS user',
+					join_where: 'user.id = dyn_probe_test.category_id',
+					join_method: 'inner',
+				);
+			}
+		};
+	}
+
+	/** A fresh, deferred-connect model: nothing has touched the database yet. */
+	private function lazy_project_model(): Dyn_probe_model
+	{
+		return new class () extends Dyn_probe_model {
+			public function __construct()
+			{
+				$this->lazy_connect = true;
+
+				parent::__construct();
+			}
+
+			public function is_connected(): bool
+			{
+				return $this->connected;
+			}
+
+			public function column(string $name): string
+			{
+				return $this->build_column($name);
+			}
+
+			public function function_sql(MgrFunctionType $function, array $args): string
+			{
+				return $this->build_function($function, $args);
+			}
+
+			public function field_select_sql(string $name, MgrFunctionType $function, array $args): string
+			{
+				return $this->build_field_select($name, $function, $args);
+			}
+		};
+	}
+
 	public function test_get_where_and_by_hash(): void
 	{
 		$this->insert_probe(['name' => 'Findable', 'status' => 7]);
@@ -325,5 +403,100 @@ class BaseModelTest extends CITestCase
 
 		$this->assertNotNull(self::$model->get($synced_id));
 		$this->assertNull(self::$model->get($stale_id));
+	}
+
+	public function test_affected_rows_makes_update_where_a_compare_and_set(): void
+	{
+		$id = (int) $this->insert_probe(['name' => 'Claimable', 'status' => 0]);
+		$project_model = $this->project_model();
+
+		$this->assertTrue($project_model->claim($id));
+		$this->assertFalse($project_model->claim($id));
+		$this->assertSame(1, (int) self::$model->get($id)['status']);
+	}
+
+	public function test_affected_rows_is_zero_when_an_update_matches_nothing(): void
+	{
+		$id = (int) $this->insert_probe(['name' => 'Untouched', 'status' => 0]);
+
+		$this->assertSame(0, $this->project_model()->update_and_count(['status' => 5], ['id' => $id + 1000]));
+		$this->assertSame(0, (int) self::$model->get($id)['status']);
+	}
+
+	public function test_build_column_quotes_a_reserved_alias_once_and_groups_a_count(): void
+	{
+		$first = get_instance()->db->insert('dyn_probe_category_test', ['name' => 'First']) ? get_instance()->db->insert_id() : null;
+		$second = get_instance()->db->insert('dyn_probe_category_test', ['name' => 'Second']) ? get_instance()->db->insert_id() : null;
+		$this->insert_probe(['name' => 'In first A', 'category_id' => $first]);
+		$this->insert_probe(['name' => 'In first B', 'category_id' => $first]);
+		$this->insert_probe(['name' => 'In second', 'category_id' => $second]);
+		$this->insert_probe(['name' => 'Unlinked']);
+
+		$rows = $this->project_model()->count_per_alias();
+
+		$this->assertNotNull($rows);
+		$counts = array_combine(array_map('intval', array_column($rows, 'id')), array_map('intval', array_column($rows, 'n')));
+		$this->assertSame([(int) $first => 2, (int) $second => 1], $counts);
+	}
+
+	public function test_build_column_output_is_quoted_once_by_the_driver(): void
+	{
+		$db = get_instance()->db;
+		$model = $this->project_model();
+
+		$this->assertSame($db->escape_identifiers('user') . '.' . $db->escape_identifiers('id'), $model->column('user.id'));
+		$this->assertSame($db->escape_identifiers('id'), $model->column('id'));
+		$this->assertSame($db->escape_identifiers('user') . '.*', $model->column('user.*'));
+		$this->assertSame('*', $model->column('*'));
+	}
+
+	public function test_build_column_star_selects_every_column_of_the_alias(): void
+	{
+		$category_id = get_instance()->db->insert('dyn_probe_category_test', ['name' => 'Star']) ? get_instance()->db->insert_id() : null;
+		$this->insert_probe(['name' => 'Linked', 'category_id' => $category_id]);
+
+		$rows = $this->project_model()->alias_columns();
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('Star', $rows[0]['name']);
+		$this->assertSame((int) $category_id, (int) $rows[0]['id']);
+	}
+
+	public function test_build_column_connects_a_lazy_model_on_first_use(): void
+	{
+		$model = $this->lazy_project_model();
+		$this->assertFalse($model->is_connected());
+
+		$expected = get_instance()->db->escape_identifiers('user') . '.' . get_instance()->db->escape_identifiers('id');
+
+		$this->assertSame($expected, $model->column('user.id'));
+		$this->assertTrue($model->is_connected());
+	}
+
+	public function test_build_function_and_build_field_select_connect_a_lazy_model_on_first_use(): void
+	{
+		$first = $this->lazy_project_model();
+		$this->assertFalse($first->is_connected());
+		$this->assertSame('ABS(x)', $first->function_sql(MgrFunctionType::Abs, ['x']));
+		$this->assertTrue($first->is_connected());
+
+		$second = $this->lazy_project_model();
+		$this->assertFalse($second->is_connected());
+		$this->assertSame('ABS(x) AS n', $second->field_select_sql('n', MgrFunctionType::Abs, ['x']));
+		$this->assertTrue($second->is_connected());
+	}
+
+	public function test_build_column_rejects_anything_but_a_plain_identifier(): void
+	{
+		$model = $this->project_model();
+
+		foreach (['', '.*', '*.*', '**', 'a.*.*', 'a;b', 'a b', 'COUNT(id)', '"user"."id"', '`user`.`id`', "id'", 'user..id'] as $name) {
+			try {
+				$model->column($name);
+				$this->fail("build_column() accepted '{$name}'");
+			} catch (InvalidArgumentException $exception) {
+				$this->assertStringStartsWith('MGR_Model:', $exception->getMessage());
+			}
+		}
 	}
 }

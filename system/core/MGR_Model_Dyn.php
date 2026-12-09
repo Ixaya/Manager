@@ -329,25 +329,6 @@ class MGR_Model_Dyn extends MY_Model
 		);
 	}
 
-	protected function build_function(MgrFunctionType $function, array $args = []): string
-	{
-		return mgr_build_function(
-			function: $function,
-			driver: $this->my_db_driver,
-			args: $args,
-		);
-	}
-
-	protected function build_field_select(string $name, MgrFunctionType $function, array $args = []): string
-	{
-		return mgr_build_field_select(
-			name: $name,
-			function: $function,
-			driver: $this->my_db_driver,
-			args: $args ?: [$name],   // default: use the alias name as the sole arg
-		);
-	}
-
 	/**
 	 * Normalize $where so the same clause kind may appear more than once.
 	 * Mirrors MGR_Model_Dyn_join::_normalized_on() — see get_all_dynamic() docblock.

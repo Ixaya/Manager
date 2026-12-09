@@ -154,6 +154,39 @@ enum MgrFunctionType: string
 	 */
 	case Coalesce = 'COALESCE';
 
+	/**
+	 * Count rows, or the non-NULL values of a column.
+	 *
+	 * Args: 1 — column, or * for every row.
+	 * All engines: COUNT(col) — truly universal.
+	 */
+	case Count = 'COUNT';
+
+	/**
+	 * Sum of a column's non-NULL values.
+	 *
+	 * Args: 1 — column.
+	 * All engines: SUM(col). The result type differs (an integer column sums to
+	 * bigint on PostgreSQL, DECIMAL on MySQL/MariaDB), so cast the result.
+	 */
+	case Sum = 'SUM';
+
+	/**
+	 * Smallest non-NULL value of a column.
+	 *
+	 * Args: 1 — column.
+	 * All engines: MIN(col) — truly universal.
+	 */
+	case Min = 'MIN';
+
+	/**
+	 * Largest non-NULL value of a column.
+	 *
+	 * Args: 1 — column.
+	 * All engines: MAX(col) — truly universal.
+	 */
+	case Max = 'MAX';
+
 	// ── Introspection ─────────────────────────────────────────────────────────
 
 	/**
@@ -168,6 +201,10 @@ enum MgrFunctionType: string
 			self::ToUnixtime,
 			self::Floor,
 			self::Ceil,
+			self::Count,
+			self::Sum,
+			self::Min,
+			self::Max,
 			self::Abs                        => 1,
 			self::Round,
 			self::DateFormat,
@@ -211,6 +248,10 @@ enum MgrFunctionType: string
 			self::Ceil         => $this->_resolveCeil($driver, $args[0]),
 			self::Abs          => "ABS({$args[0]})",
 			self::Coalesce     => 'COALESCE(' . implode(', ', $args) . ')',
+			self::Count        => "COUNT({$args[0]})",
+			self::Sum          => "SUM({$args[0]})",
+			self::Min          => "MIN({$args[0]})",
+			self::Max          => "MAX({$args[0]})",
 
 			// Stubs — guarded earlier by MgrFunctionBuilder, but kept explicit.
 			self::DateDiff,
