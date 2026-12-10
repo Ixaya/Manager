@@ -898,7 +898,9 @@ export function repoDocsLoader() {
               kind: document.kind,
               source: document.source ?? null,
               minutes: document.minutes ?? null,
-              description: summarize(markdown),
+              // The frontmatter owns the description it wrote for search engines;
+              // `summarize()` is only the fallback for documents that carry none.
+              description: document.summary ?? summarize(markdown),
             },
           }),
           body: markdown,
