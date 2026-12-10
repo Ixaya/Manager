@@ -1,0 +1,297 @@
+{
+  "page": {
+    "route": "/docs/support",
+    "title": "Support matrix",
+    "label": "Support",
+    "description": "The database engines, authentication methods and runtime requirements this framework implements, with the file and line each row comes from.",
+    "lang": "en",
+    "order": 60,
+    "source_file": "support.md"
+  },
+  "repository": {
+    "name": "Ixaya/Manager",
+    "ref": "master",
+    "commit": "1f5e1ccdc64ff012424178f53fc20f9e8e107d32"
+  },
+  "database_engines": [
+    {
+      "engine": "PostgreSQL",
+      "driver_values": [
+        "postgre",
+        "pgsql"
+      ],
+      "exercised": "Yes — every release, on pdo/pgsql and on native postgre",
+      "sources": [
+        "system/package/helpers/manager_db_driver_helper.php:48",
+        "system/package/helpers/manager_db_driver_helper.php:58"
+      ]
+    },
+    {
+      "engine": "MySQL",
+      "driver_values": [
+        "mysqli",
+        "mysql",
+        "mariadb"
+      ],
+      "exercised": "Yes — every release, on pdo/mysql and on native mysqli",
+      "sources": [
+        "system/package/helpers/manager_db_driver_helper.php:47",
+        "system/package/helpers/manager_db_driver_helper.php:56"
+      ]
+    },
+    {
+      "engine": "MariaDB",
+      "driver_values": [
+        "mariadb"
+      ],
+      "exercised": "Yes — every release, as pdo/mysql",
+      "sources": [
+        "system/package/helpers/manager_db_driver_helper.php:57"
+      ]
+    },
+    {
+      "engine": "SQL Server",
+      "driver_values": [
+        "sqlsrv",
+        "mssql",
+        "dblib"
+      ],
+      "exercised": "No routine pass. Accepted by the enums; not exercised by the suite",
+      "sources": [
+        "system/package/helpers/manager_db_driver_helper.php:49",
+        "system/package/helpers/manager_db_driver_helper.php:59"
+      ]
+    },
+    {
+      "engine": "SQLite",
+      "driver_values": [
+        "sqlite3",
+        "sqlite"
+      ],
+      "exercised": "No routine pass. Accepted by the enums; not exercised by the suite",
+      "sources": [
+        "system/package/helpers/manager_db_driver_helper.php:50",
+        "system/package/helpers/manager_db_driver_helper.php:60"
+      ]
+    }
+  ],
+  "authentication": [
+    {
+      "capability": "Login / logout, session mode",
+      "switch": "config identity — the user column the login matches",
+      "default": "username",
+      "sources": [
+        "system/package/config/ion_auth.php:55",
+        "system/third_party/BE/Ion_auth.php:314"
+      ]
+    },
+    {
+      "capability": "Sessionless login, for API clients",
+      "switch": "none — disable_session() per request",
+      "default": "sessions on",
+      "sources": [
+        "system/models/MGR_Ion_auth_model.php:30",
+        "system/third_party/BE/Ion_auth.php:68"
+      ]
+    },
+    {
+      "capability": "Per-request API key",
+      "switch": "config rest_enable_keys, header rest_key_name",
+      "default": "true, X-API-KEY",
+      "sources": [
+        "system/package/config/rest.php:295",
+        "system/package/config/rest.php:347"
+      ]
+    },
+    {
+      "capability": "Track failed logins",
+      "switch": "AUTH_TRACK_LOGIN_ATTEMPTS",
+      "default": "true",
+      "sources": [
+        "system/package/config/ion_auth.php:67"
+      ]
+    },
+    {
+      "capability": "Lockout scope: identity + IP pair",
+      "switch": "AUTH_TRACK_LOGIN_IP",
+      "default": "true",
+      "sources": [
+        "system/package/config/ion_auth.php:68"
+      ]
+    },
+    {
+      "capability": "Failed attempts before lockout",
+      "switch": "AUTH_MAX_LOGIN_ATTEMPTS",
+      "default": "3",
+      "sources": [
+        "system/package/config/ion_auth.php:69"
+      ]
+    },
+    {
+      "capability": "Lockout window, seconds",
+      "switch": "AUTH_LOCKOUT_TIME",
+      "default": "600 (minimum 60)",
+      "sources": [
+        "system/package/config/ion_auth.php:70"
+      ]
+    },
+    {
+      "capability": "Password-reset code lifetime, seconds",
+      "switch": "AUTH_FORGOT_PASSWORD_EXPIRATION",
+      "default": "1800",
+      "sources": [
+        "system/package/config/ion_auth.php:74"
+      ]
+    },
+    {
+      "capability": "Remember-me / auto-login",
+      "switch": "config rememberUsers — no env key",
+      "default": "false",
+      "sources": [
+        "system/package/config/ion_auth.php:62"
+      ]
+    },
+    {
+      "capability": "Remember-me cookie lifetime, seconds",
+      "switch": "config userExpire",
+      "default": "1",
+      "sources": [
+        "system/package/config/ion_auth.php:63"
+      ]
+    },
+    {
+      "capability": "Remember-me cookie name",
+      "switch": "config rememberCookieName",
+      "default": "remember_code",
+      "sources": [
+        "system/package/config/ion_auth.php:85"
+      ]
+    },
+    {
+      "capability": "Registration needs e-mail activation",
+      "switch": "AUTH_EMAIL_ACTIVATION",
+      "default": "false",
+      "sources": [
+        "system/package/config/ion_auth.php:60"
+      ]
+    },
+    {
+      "capability": "Registration needs manual activation",
+      "switch": "AUTH_MANUAL_ACTIVATION",
+      "default": "true",
+      "sources": [
+        "system/package/config/ion_auth.php:61"
+      ]
+    },
+    {
+      "capability": "Default group for a new user",
+      "switch": "config defaultGroup",
+      "default": "members",
+      "sources": [
+        "system/package/config/ion_auth.php:53"
+      ]
+    },
+    {
+      "capability": "Administrator group",
+      "switch": "config adminGroup",
+      "default": "admin",
+      "sources": [
+        "system/package/config/ion_auth.php:54"
+      ]
+    },
+    {
+      "capability": "Session recheck against the database, seconds",
+      "switch": "AUTH_RECHECK_TIMER",
+      "default": "0 (off)",
+      "sources": [
+        "system/package/config/ion_auth.php:78"
+      ]
+    },
+    {
+      "capability": "Tenant scope",
+      "switch": "AUTH_IDENTITY_EXTRA_COLUMNS must include client_id",
+      "default": "first_name,last_name,image_url",
+      "sources": [
+        "system/package/config/ion_auth.php:57"
+      ]
+    },
+    {
+      "capability": "Password hash algorithm",
+      "switch": "AUTH_HASH_METHOD",
+      "default": "argon2id",
+      "sources": [
+        "system/package/config/ion_auth.php:153"
+      ]
+    },
+    {
+      "capability": "bcrypt cost",
+      "switch": "AUTH_BCRYPT_COST",
+      "default": "12",
+      "sources": [
+        "system/package/config/ion_auth.php:156"
+      ]
+    },
+    {
+      "capability": "Argon2 parameters",
+      "switch": "AUTH_ARGON2_MEMORY_COST, AUTH_ARGON2_TIME_COST, AUTH_ARGON2_THREADS",
+      "default": "65536 KiB, 2, 1",
+      "sources": [
+        "system/package/config/ion_auth.php:159-163"
+      ]
+    },
+    {
+      "capability": "Separate connection group for the auth tables",
+      "switch": "AUTH_DB_CONNECTION",
+      "default": "unset → the default group",
+      "sources": [
+        "system/package/config/ion_auth.php:56"
+      ]
+    }
+  ],
+  "not_implemented": [
+    "TOTP or any second factor",
+    "OAuth2 / OpenID Connect providers",
+    "SAML",
+    "WebAuthn / passkeys",
+    "magic-link login",
+    "social sign-in"
+  ],
+  "in_code_not_enabled": [
+    {
+      "method": "LDAP",
+      "why": "implemented in the vendored REST controller; needs an ldap configuration group the package does not ship, PHP's ldap extension (not in the image) and rest_auth other than false",
+      "sources": [
+        "system/third_party/REST_Controller.php:1655",
+        "system/third_party/REST_Controller.php:1664",
+        "system/package/config/rest.php:113",
+        "sample/docker/Dockerfile:47"
+      ]
+    }
+  ],
+  "requirements": {
+    "php": "^8.3",
+    "php_source": "composer.json:21",
+    "composer": true,
+    "composer_source": "README.md:37-38",
+    "extensions_declared_by_composer": [],
+    "extensions_declared_by_composer_source": "composer.json:20-23",
+    "extensions_in_shipped_image": [
+      "mysqli",
+      "pgsql",
+      "pdo_mysql",
+      "pdo_pgsql",
+      "pcntl",
+      "sockets",
+      "gd",
+      "exif",
+      "mbstring",
+      "zip",
+      "opcache",
+      "redis",
+      "msgpack"
+    ],
+    "extensions_source": "sample/docker/Dockerfile:47",
+    "schema_step": "system/docs/setup.md:361-365",
+    "schema_tool": "system/package/modules/manager/controllers/Tools.php:189"
+  }
+}

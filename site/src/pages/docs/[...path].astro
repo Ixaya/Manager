@@ -9,20 +9,21 @@ const INDEX = '/docs';
 
 /**
  * One route serves the whole documentation: `/docs` itself (the index, with the
- * quickstart) and every document the manifest publishes under it. A released tag
- * is what makes both exist, so an untagged build publishes neither.
+ * quickstart) and every document the manifest publishes under it. The index is
+ * the versioned tree, so a released tag is what makes it exist; the pages the
+ * site writes itself (`src/content/docs/**`) describe the framework as it is and
+ * are published either way.
  */
 export async function getStaticPaths() {
-	if (!site.version) return [];
-	return [
-		{ params: { path: undefined }, props: { id: '/docs' } },
-		...site.documents
-			.filter((document) => document.route.startsWith('/docs/'))
-			.map((document) => ({
-				params: { path: document.route.slice('/docs/'.length) },
-				props: { id: document.id },
-			})),
-	];
+	const pages = site.documents
+		.filter((document) => document.route.startsWith('/docs/'))
+		.map((document) => ({
+			params: { path: document.route.slice('/docs/'.length) },
+			props: { id: document.id },
+		}));
+	// Astro compiles `getStaticPaths` into its own chunk, so `INDEX` above is not in
+	// scope here: the literal is the only thing that renders.
+	return site.version ? [{ params: { path: undefined }, props: { id: '/docs' } }, ...pages] : pages;
 }
 
 const { id } = Astro.props as { id: string };
@@ -51,7 +52,7 @@ const labels: Record<string, string> = strings.docs.sections;
 				<nav class="breadcrumb" aria-label={strings.breadcrumb} data-pagefind-ignore>
 					<ol>
 						<li>
-							<a href={INDEX}>{strings.nav.docs}</a>
+							{site.version ? <a href={INDEX}>{strings.nav.docs}</a> : <span>{strings.nav.docs}</span>}
 						</li>
 						{section && <li>{labels[section.section] ?? section.section}</li>}
 						<li aria-current="page">{entry!.label}</li>

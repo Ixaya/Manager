@@ -227,7 +227,7 @@ export function resolveVersion() {
     return {
       version: null,
       error: null,
-      notice: 'no release tag at HEAD and SITE_DOC_VERSION is unset: /docs/** and the Docs menu entry are not published',
+      notice: 'no release tag at HEAD and SITE_DOC_VERSION is unset: the versioned /docs/v{tag}/ tree and the Docs menu entry are not published',
     };
   }
   if (!/^\d+\.\d+\.\d+$/.test(tag)) {
@@ -733,9 +733,11 @@ export function buildManifest() {
   const siteReference = sitePages
     .filter((page) => page.nav !== 'guides' && page.nav !== 'use-cases')
     .sort(byOrder);
+  // Pages written for the site itself describe the framework as it is, not a
+  // release: a tagged build and an untagged one publish exactly the same ones.
   if (sitePages.length > 0) {
     documents.push(...sitePages);
-    if (version) for (const page of sitePages) routes.add(page.route);
+    for (const page of sitePages) routes.add(page.route);
   }
 
   // One ordered list drives the sidebar, the index and the previous/next links.
@@ -767,6 +769,13 @@ export function buildManifest() {
     );
     append(contractEntry ? [contractEntry] : [], 'reference');
     append(documents.filter((document) => document.nav === 'upgrading'), 'upgrading');
+  } else {
+    // Without a released tag there is no versioned tree to open the reading order
+    // with, but the pages the site writes itself are published all the same, so
+    // they still need their order: sidebar and previous/next links come from here.
+    append(siteGuides, 'guides');
+    append(siteUseCases, 'use-cases');
+    append(siteReference, 'reference');
   }
 
   cached = {
