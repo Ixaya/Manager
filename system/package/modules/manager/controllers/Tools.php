@@ -4,6 +4,9 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 require_once MGRPATH . 'core/MGR/Controller/Dispatch_guard.php';
 
+/**
+ * @property MGR_Module_lib $module_lib
+ */
 class Tools extends CI_Controller
 {
 	// Production CLI has display_errors off, so CI's own handler prints nothing; the
@@ -46,6 +49,7 @@ class Tools extends CI_Controller
 			['log_check', 'Log destination report: path, ownership and whether appends actually succeed.'],
 			['log_prune [streams=all] [dry_run=0]', 'Retention for the app\'s own logs: gzip aged app/ files, delete aged gz archives, copytruncate oversized cli/ job logs, delete aged api_log rows. streams: all (default) | app | cli | api. dry_run=1 prints the plan and changes nothing.'],
 			['cli_exec <module> <library> <function> [identifier]', 'Run a library call in-process (async_exec_lib dispatch target).'],
+			['modules [action=list] [module=all] [--lint]', 'Module registry: list every module with its version, contract and state, or verify the manifests against the contract (--lint adds the class-name isolation lint). Exits non-zero when a manifest fails.'],
 			['message [name]', 'Smoke-test echo.'],
 			['help', 'This list.'],
 		];
@@ -55,6 +59,103 @@ class Tools extends CI_Controller
 			echo sprintf("  %-62s %s" . PHP_EOL, $invocation, $description);
 		}
 		echo PHP_EOL;
+	}
+
+	/**
+	 * Lists the module registry, or verifies every manifest.
+	 *
+	 * Exits non-zero when a manifest fails, so `modules verify` works as a CI
+	 * gate: an invalid module breaks the build, not the deployment.
+	 *
+	 * @param string $action 'list' (modules and their state) or 'verify' (manifests and rules)
+	 * @param string $module 'all' (the default) or one module name
+	 * @param string $option '--lint' adds the class-name isolation lint to verify
+	 */
+	public function modules(string $action = 'list', string $module = 'all', string $option = ''): void
+	{
+		$this->load->library('module_lib');
+
+		if ($action === 'list') {
+			$this->_modules_list($module);
+
+			return;
+		}
+
+		if ($action === 'verify') {
+			$this->_modules_verify($module, $option === '--lint');
+
+			return;
+		}
+
+		throw new InvalidArgumentException("Tools::modules: unknown action '{$action}', expected list or verify.");
+	}
+
+	protected function _modules_list(string $module): void
+	{
+		$modules = $this->_modules_scope($module);
+
+		echo sprintf(
+			'Module registry: %s (%d module(s) in the module locations)' . PHP_EOL . PHP_EOL,
+			$this->module_lib->is_active() ? 'ON' : 'OFF — nothing is enforced',
+			count($modules)
+		);
+
+		foreach ($modules as $name => $entry) {
+			echo sprintf(
+				'  %-16s %-8s contract %-3s %-10s %s' . PHP_EOL,
+				$name,
+				$entry['version'] ?? '-',
+				$entry['contract'] ?? '-',
+				$entry['status'],
+				$entry['path']
+			);
+		}
+	}
+
+	protected function _modules_verify(string $module, bool $lint): void
+	{
+		$this->_modules_scope($module);
+
+		$report = $this->module_lib->verify(lint: $lint, module: $module === 'all' ? null : $module);
+
+		foreach ($report['errors'] as $error) {
+			echo '[FAIL] ' . $error . PHP_EOL;
+		}
+		foreach ($report['warnings'] as $warning) {
+			echo '[warn] ' . $warning . PHP_EOL;
+		}
+
+		echo sprintf(
+			PHP_EOL . '%d error(s), %d warning(s) over %d module(s)%s' . PHP_EOL,
+			count($report['errors']),
+			count($report['warnings']),
+			count($this->module_lib->all()),
+			$lint ? ', lint included' : ''
+		);
+
+		if ($report['errors'] !== []) {
+			exit(1);
+		}
+	}
+
+	/**
+	 * The modules to report on, failing when a named module does not exist.
+	 *
+	 * @return array<string,array{name:string,version:?string,contract:?int,path:string,status:string}>
+	 */
+	protected function _modules_scope(string $module): array
+	{
+		$modules = $this->module_lib->all();
+
+		if ($module === 'all') {
+			return $modules;
+		}
+
+		if (!isset($modules[$module])) {
+			throw new InvalidArgumentException("Tools::modules: unknown module '{$module}'; see `manager/tools modules list`.");
+		}
+
+		return [$module => $modules[$module]];
 	}
 
 	/**

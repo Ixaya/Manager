@@ -94,6 +94,7 @@ All project documentation lives under `docs/`:
 docs/
 ├── architecture/
 ├── development/
+├── tutorials/
 ├── design/
 ├── modules/
 ├── workspace/          (temporary, not committed)
@@ -110,6 +111,7 @@ organization.
 | Project overview | `README.md` (optional) |
 | Project architecture | `docs/architecture/` |
 | Development or operations | `docs/development/` |
+| A hands-on first run through a feature | `docs/tutorials/` |
 | Completed feature or initiative | `docs/design/<initiative>/` |
 | Work-in-progress investigations | `docs/workspace/<task>/` (temporary) |
 | Long-lived module reference | `docs/modules/` |
@@ -128,14 +130,44 @@ Operational documentation for developers — reference material with no
 inherent order, kept as **flat files with descriptive names**. Agents (and
 people) discover docs by listing the directory and grepping: the filename
 is the index, so it must say what the file contains without being opened.
-No numbered directories here; numbering is reserved for ordered history
-(`design/`, `workspace/`). `README.md` as a filename is reserved for a
-directory index, never for main content.
+No numbered directories here; numbering is reserved for ordered content
+(`design/`, `workspace/`, and the reading order of `tutorials/`), never for
+reference material. `README.md` as a filename is reserved for a directory
+index, never for main content.
 
 Shipped examples in this scaffold:
 
 - `docker.md` — operate the Docker stack (setup, deploy, troubleshooting)
 - `docker-internals.md` — edit the stack (hard rules, build gotchas)
+
+### tutorials/
+
+Hands-on documentation: the shortest path from an empty project to something
+that runs. One file per goal, in reading order — `01-…` is where a reader
+starts, and the number is the order of reading, not a chronology of when the
+file was written (that is `design/`'s numbering). A tutorial is the one
+category where "one document, one outcome" is a hard rule: a second goal is a
+second tutorial.
+
+Every step is one command or one file edit, with the result it produces
+directly below it — output pasted from a real run, not a description of one.
+Three rules follow from what a tutorial is for:
+
+- **The scaffold is the source.** A project starts from `sample/` in the
+  package, so a tutorial that teaches a shape the scaffold no longer uses
+  teaches the divergence to every new project.
+- **The last step is proof.** A tutorial ends in something that runs and
+  answers — a request with its response, a command with its output — so a
+  change that breaks the tutorial is visible in the tutorial itself.
+- **The version shown is the version that ran.** A package version, a
+  dependency, or a file name a command chose is quoted from the run whose
+  output sits below it.
+
+Lifecycle: tutorials are permanent documents, but never versioned copies and
+never archived. When the step they teach changes, the tutorial is rewritten in
+the same change that changes the step; when the step stops existing, the
+tutorial is deleted. They are not distilled into `design/` — a tutorial stays
+true by being current, not by keeping its history.
 
 ### design/
 
@@ -224,9 +256,9 @@ suggestions — check them whenever editing or reorganizing docs:
    more than 10 numbered steps, or more than 5 self-references to its own
    steps, may reference them by number instead — quoting a full heading
    at that scale adds more bloat than the drift risk it removes.
-5. **Numbering is only for ordered history** (`design/`, `workspace/`).
-   Reference documentation uses flat descriptive filenames — the name is
-   the index.
+5. **Numbering is only for ordered content** (`design/`, `workspace/`, and
+   the reading order of `tutorials/`). Reference documentation uses flat
+   descriptive filenames — the name is the index.
 6. **Write lessons as applying here.** Attributing a documented trap to
    "another project" or "an old version" invites readers to dismiss it.
 7. **Twin documents declare each other.** Any file maintained in parallel
@@ -235,6 +267,11 @@ suggestions — check them whenever editing or reorganizing docs:
 8. **Claims about "this repo" must be true of this repo** — not of the
    project the content was first written in. Copied content imports false
    facts: VCS type, hosting, infrastructure.
+9. **A tutorial is proven, not assumed.** Every command under `tutorials/`
+   was run against the scaffold it teaches, and the output printed below it
+   is that run's. A step that cannot be reproduced is a finding: fix the
+   tutorial or delete it — never soften its output into "should print" or
+   "you will see something like".
 
 ## Keeping Documentation Healthy
 

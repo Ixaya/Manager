@@ -30,6 +30,9 @@
     <testsuite name="Core">
       <directory>tests/unit/core</directory>
     </testsuite>
+    <testsuite name="Modules">
+      <directory>tests/unit/modules</directory>
+    </testsuite>
   </testsuites>
   <logging>
     <junit outputFile="tests/reports/logs/junit.xml"/>

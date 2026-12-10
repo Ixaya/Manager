@@ -3,7 +3,7 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /* load the MX core module class */
-require dirname(__FILE__) . '/Modules.php';
+require_once dirname(__FILE__) . '/Modules.php';
 
 /**
  * Modular Extensions - HMVC

@@ -1,0 +1,20 @@
+{
+	"name": "manager",
+	"contract": 1,
+	"title": "Manager package module",
+	"description": "Framework module: CLI tools, migrations runner, seeds and health checks.",
+	"license": "MIT",
+	"tables": [
+		"api_log",
+		"attachment",
+		"ci_sessions",
+		"domain",
+		"group",
+		"login_attempt",
+		"manager_option",
+		"theme",
+		"user",
+		"user_group",
+		"user_key"
+	]
+}

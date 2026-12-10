@@ -42,7 +42,8 @@ tests/
     ├── models/          "Models" suite — MY_Model / APP_Model_Dyn
     ├── migrations/      "Migrations" suite — case-insensitive columns, forge, DDL transaction, runner skip list
     ├── tools/           "Tools" suite — log_prune, the CLI error contract
-    └── core/            "Core" suite — MGR_Loader outside any module
+    ├── core/            "Core" suite — MGR_Loader outside any module
+    └── modules/         "Modules" suite — module.json, the registry, its first-party rules, the hook, the migration filter
 ```
 
 Each directory under `tests/unit/` is wired to a named `<testsuite>` in

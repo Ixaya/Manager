@@ -1,0 +1,9 @@
+{
+	"name": "auth",
+	"contract": 1,
+	"version": "1.0.0",
+	"manager": "^2.5",
+	"title": "Login and registration",
+	"description": "Login, registration, profile and mailing of the scaffold's auth module.",
+	"license": "MIT"
+}

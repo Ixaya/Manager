@@ -37,6 +37,16 @@ so MX's `Modules::autoload()`/`Modules::find()` resolve `manager/*` module
 controllers (`system/package/modules/manager/`) the same way they resolve
 `application/modules/*`.
 
+The package's own first-party modules (`modules/` at the package root, i.e.
+`vendor/ixaya/manager/modules/`) are the third location, and it is not set in
+config: `MGR_Bootstrap::locations()`, a `pre_system` hook, registers it before
+the router is built with an offset computed from `APPPATH/controllers/`. Order
+is the project's `application/modules/`, then `modules/`, then
+`system/package/modules/` — a project can shadow a first-party module, and a
+first-party module shadows the package's own. The module registry
+(`MGR_Module_lib`) adds the same two framework locations on its own, so
+`modules verify` sees them with the hooks off.
+
 Eight of the project's own config files pull in a framework-owned base the
 same way: each `include`s (or, for `config.php`/`database.php`, is
 scaffolded starting with an `include`) the framework's own copy under
@@ -49,12 +59,15 @@ log-path unification), `database.php` (`mgr_apply_pdo_dsn()`), and the five
 `lib_sendgrid.php`, `lib_amazon_aws.php`, `mimes.php` (see mgr-helpers-libraries
 for why these five have no per-key merge and must be include-first instead).
 
-Optional: `MGR_Bootstrap` (`system/hooks/MGR_Bootstrap.php`) is a
-`pre_controller` hook, shipped commented out in `hooks.php`, that
-force-loads `MGR_*` libraries before any controller runs — for the rare case
-where a library is needed from inside a base controller constructor or
-another hook, where lazy-loading via `$this->load->library()` would be too
-late.
+Optional: `MGR_Bootstrap` (`system/hooks/MGR_Bootstrap.php`) carries three
+hooks, all shipped commented out in `hooks.php`. `locations()` on `pre_system`
+registers the package's `modules/` as a module location (see above) —
+`pre_system`, because MX resolves the request inside the router's constructor,
+before `pre_controller` runs. `init()` on `pre_controller` force-loads `MGR_*`
+libraries before any controller runs — for the rare case where a library is
+needed from inside a base controller constructor or another hook, where
+lazy-loading via `$this->load->library()` would be too late. `modules()` on
+`post_controller_constructor` runs the module registry.
 
 ## Load chain
 
@@ -66,9 +79,10 @@ in — there is no single entry point:
   `application/core/MY_Config.php` → `MGR/Config.php` → `MX/Config.php`.
 - `load_class('Router', 'core', ...)` (runs after Config) →
   `MY_Router.php` → `MGR/Router.php` → `MX/Router.php`, which itself
-  `require`s `Modules.php` — this is where module autoloading
+  `require_once`s `Modules.php` — this is where module autoloading
   (`spl_autoload_register('Modules::autoload')`) and `Modules::$locations`
-  get set up.
+  get set up. It is `require_once` because `MGR_Bootstrap::locations()` may
+  have loaded that class already, at `pre_system`.
 - `load_class('Loader', 'core')` (called lazily from inside the real
   controller's own `__construct()`) → `MY_Loader.php` → `MGR/Loader.php` →
   `MX/Loader.php`, whose bottom-of-file guard

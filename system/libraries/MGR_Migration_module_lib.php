@@ -290,8 +290,23 @@ class MGR_Migration_module_lib
 	// ---- Internals --------------------------------------------------------
 
 	/**
+	 * The module registry while it is switched on, null while it is off. Only a
+	 * live registry filters migration targets; off means today's behaviour.
+	 */
+	protected function _module_registry(): ?MGR_Module_lib
+	{
+		$this->CI->load->library('module_lib');
+
+		return $this->CI->module_lib->is_active() ? $this->CI->module_lib : null;
+	}
+
+	/**
 	 * Package modules first (they own tables the project extends), then the
 	 * application, then every other module with a migrations/<conn> dir.
+	 *
+	 * With the module registry switched on, a module it does not enable is left
+	 * out entirely — the registry logs the module and the reason.
+	 *
 	 * @return array<int,array{key:?string,label:string,path:string,files:array<int,string>,skipped:array<int,string>}>
 	 */
 	protected function _discover_targets(string $conn): array
@@ -312,9 +327,13 @@ class MGR_Migration_module_lib
 		if (class_exists('Modules') && ! empty(Modules::$locations)) {
 			$modules         = [];
 			$package_modules = [];
+			$registry        = $this->_module_registry();
 			foreach (Modules::$locations as $location => $offset) {
 				foreach (glob($location . '*', GLOB_ONLYDIR) ?: [] as $dir) {
 					$dir = rtrim($dir, '/');
+					if ($registry !== null && ! $registry->enabled(basename($dir))) {
+						continue;
+					}
 					$mig = $dir . '/migrations/' . $conn . '/';
 					if (! is_dir($mig)) {
 						continue;
