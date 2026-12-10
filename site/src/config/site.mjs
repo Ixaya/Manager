@@ -33,6 +33,10 @@ export const DOC_DIRS = {
   tutorials: 'sample/docs/tutorials',
   contract: 'framework/docs/modules/contract-v1.md',
   license: 'LICENSE',
+  // Pages written for the site itself (support matrix, task guides). They are
+  // not part of a release, so they are never gated by the version guard.
+  siteDocs: 'site/src/content/docs',
+  guides: 'site/src/content/docs/guides',
 };
 
 /**

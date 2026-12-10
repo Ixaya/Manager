@@ -1,0 +1,45 @@
+---
+/**
+ * A code block, or a set of alternatives for the same step.
+ *
+ * The tabs are a radio group: no JavaScript is involved, the arrow keys move
+ * between variants the way a radio group does, and the panel that is shown is
+ * the one whose radio is checked. The copy button is added by `/site/docs.js`,
+ * so the block stays readable when the script does not run.
+ *
+ * Every `<pre>` and `<code>` below is written on one line on purpose: inside a
+ * `<pre>` the template's own indentation would become part of the code.
+ */
+interface Props {
+  id: string;
+  tabs: { label: string; code: string; lang: string }[];
+  label?: string;
+}
+
+const { id, tabs, label } = Astro.props as Props;
+const group = `code-tabs-${id}`;
+---
+
+{
+	tabs.length === 1 ? (
+		<pre><code class={`language-${tabs[0].lang}`}>{tabs[0].code}</code></pre>
+	) : (
+		<div class="code-tabs" role="group" aria-label={label ?? 'Variants'}>
+			{tabs.map((tab, index) => (
+				<>
+					<input
+						class="code-tabs__radio"
+						type="radio"
+						name={group}
+						id={`${group}-${index}`}
+						checked={index === 0}
+					/>
+					<label class="code-tabs__label" for={`${group}-${index}`}>
+						{tab.label}
+					</label>
+					<div class="code-tabs__panel"><pre><code class={`language-${tab.lang}`}>{tab.code}</code></pre></div>
+				</>
+			))}
+		</div>
+	)
+}

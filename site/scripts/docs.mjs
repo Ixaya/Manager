@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, LOCALES, REQUIRED_ROUTES, FOOTER_ROUTES, SNIPPETS, DOC_DIRS } from '../src/config/site.mjs';
-import { prepareMarkdown } from './markdown.mjs';
+import { prepareMarkdown, expandCodeTabs, expandHeadingAnchors } from './markdown.mjs';
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO_ROOT = path.resolve(SITE_ROOT, '..');
@@ -23,6 +23,54 @@ const COPY_DIR = 'src/content/pages';
  * committed content, so their working-tree state is part of the version guard.
  */
 const VERSIONED_SOURCES = ['system/docs', 'system/skills'];
+
+/**
+ * The documentation is read by intention, in this order: the sidebar, the index
+ * and the previous/next links are all derived from one reading list, so a page
+ * that is added to the manifest cannot be missing from any of the three. The
+ * labels for these ids live in `src/i18n/` (UI copy, not build data).
+ */
+export const DOC_SECTIONS = ['start', 'tutorials', 'guides', 'use-cases', 'reference', 'upgrading'];
+
+/**
+ * The quickstart on the documentation index. The commands are never written
+ * here: each step names the section of the setup document it is taken from, and
+ * a missing section fails the build instead of shipping a stale command.
+ */
+export const QUICKSTART = [
+  {
+    id: 'install',
+    title: 'Install the package',
+    source: 'system/docs/setup.md',
+    section: '## 1. Install the package',
+    tabs: [
+      { label: 'Already required — check first', block: 0 },
+      { label: 'Otherwise install it', block: 1 },
+    ],
+  },
+  {
+    id: 'scaffold',
+    title: 'Scaffold the project',
+    source: 'system/docs/setup.md',
+    section: '## 2. Scaffold your project',
+    tabs: [{ label: 'Copy the scaffold once', block: 0 }],
+  },
+  {
+    id: 'start',
+    title: 'Build the images and bring up the stack',
+    source: 'system/docs/setup.md',
+    section: '## 8. Build the images and bring up the stack',
+    tabs: [{ label: 'Through the wrapper, never `docker compose`', block: 0 }],
+  },
+  {
+    id: 'migrate',
+    title: 'Run migrations',
+    source: 'system/docs/setup.md',
+    section: '## 9. Run migrations',
+    tabs: [{ label: 'The schema is created by the package', block: 0 }],
+  },
+];
+
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -234,6 +282,106 @@ export function resolveVersion() {
 
 /* ----------------------------------------------------------------- manifest */
 
+/**
+ * A document heading read as a navigation label: "Manager Auth (Ion Auth stack)"
+ * reads "Auth" in a sidebar, and the parenthetical stays in the page title.
+ */
+function humanLabel(title, fallback) {
+  const base = String(title || fallback)
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .replace(/^Manager\s+/i, '')
+    .trim();
+  return base || String(fallback);
+}
+
+/**
+ * Pages written for the site itself: the support matrix, the task guides and the
+ * use cases. They are not part of a release, so they are published whatever the
+ * version guard says about `system/`. A file's own `title` is required: a page
+ * with no heading cannot be listed anywhere.
+ *
+ * `group` in the frontmatter decides the section; the directory is the fallback,
+ * so a guide dropped in `guides/` lands under "Guides by task" with no other
+ * edit. `order` is the reader's sequence inside its group, not the alphabet.
+ */
+function siteDocuments(errors) {
+  const root = repoPath(DOC_DIRS.siteDocs);
+  const results = [];
+  if (!existsSync(root)) return results;
+
+  const groupOf = (prefix, data) => {
+    if (data.group) return String(data.group).trim();
+    if (prefix === 'guides/') return 'guides';
+    if (prefix === 'use-cases/') return 'use-cases';
+    return 'reference';
+  };
+
+  const walk = (directory, prefix) => {
+    const entries = readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const item of entries) {
+      const absolute = path.join(directory, item.name);
+      if (item.isDirectory()) {
+        walk(absolute, `${prefix}${item.name}/`);
+        continue;
+      }
+      if (!item.name.endsWith('.md') || item.name === 'README.md') continue;
+      const relative = path.posix.join(DOC_DIRS.siteDocs, prefix, item.name);
+      const { data, body } = parseFrontmatter(readFileSync(absolute, 'utf8'));
+      const name = item.name.replace(/\.md$/, '');
+      const title = data.title || firstHeading(body);
+      if (!title) {
+        errors.push(`content: ${relative} has no title in its frontmatter or in its first heading`);
+        continue;
+      }
+      results.push({
+        id: `/docs/${prefix}${name}`,
+        route: `/docs/${prefix}${name}`,
+        kind: 'doc',
+        nav: groupOf(prefix, data),
+        label: data.nav_label || humanLabel(title, name),
+        title,
+        summary: data.description || summarize(body),
+        source: relative,
+        order: data.order ? Number(data.order) : null,
+      });
+    }
+  };
+
+  walk(root, '');
+  return results;
+}
+
+/** Commands of the quickstart, taken verbatim from the setup document. */
+function quickstartSteps(errors) {
+  const steps = [];
+  for (const step of QUICKSTART) {
+    const file = readRepoFile(step.source);
+    if (!file) {
+      errors.push(`missing source: ${step.source} is required for the quickstart step "${step.id}"`);
+      continue;
+    }
+    const section = markdownSection(file.text, step.section);
+    if (section === null) {
+      errors.push(`missing source: ${step.source} has no section "${step.section}" (quickstart step "${step.id}")`);
+      continue;
+    }
+    const blocks = fencedBlocks(section).filter((block) => ['bash', 'sh', 'shell', 'console'].includes(block.lang));
+    const tabs = [];
+    for (const tab of step.tabs) {
+      const block = blocks[tab.block];
+      if (!block) {
+        errors.push(
+          `missing source: ${step.source} "${step.section}" has ${blocks.length} shell block(s), the quickstart step "${step.id}" needs #${tab.block + 1}`,
+        );
+        continue;
+      }
+      tabs.push({ label: tab.label, code: block.code, lang: block.lang });
+    }
+    if (tabs.length > 0) steps.push({ id: step.id, title: step.title, tabs });
+  }
+  return steps;
+}
+
 let cached = null;
 
 /** Everything the site may publish, and everything it must refuse to publish. */
@@ -414,13 +562,15 @@ export function buildManifest() {
         if (!file) continue;
         const { data, body } = parseFrontmatter(file.text);
         const summary = data.description ? `${data.description.split(/(?<=\.)\s/)[0].replace(/\.$/, '')}.` : null;
+        const title = firstHeading(body) || data.name || entry.name;
         skills.push({
           id: `${versionedRoot}/skills/${entry.name}`,
           route: `${versionedRoot}/skills/${entry.name}`,
           kind: 'doc',
           nav: 'skills',
-          label: entry.name,
-          title: firstHeading(body) || data.name || entry.name,
+          // Read by a person, not by an agent: "Auth", not "mgr-auth".
+          label: humanLabel(title, entry.name),
+          title,
           source: relative,
           summary,
         });
@@ -457,7 +607,7 @@ export function buildManifest() {
       route: versionedRoot,
       kind: 'index',
       nav: null,
-      label: 'Documentation',
+      label: version.label,
       title: `Documentation ${version.label}`,
       body: [
         `# Documentation ${version.label}`,
@@ -542,7 +692,7 @@ export function buildManifest() {
     .map((page) => ({ route: page.route, label: page.navLabel }));
   if (version) {
     const before = nav.findIndex((item) => item.route === '/modules');
-    nav.splice(before === -1 ? nav.length : before, 0, { route: `${versionedRoot}/`, label: 'Docs' });
+    nav.splice(before === -1 ? nav.length : before, 0, { route: '/docs', label: 'Docs' });
   }
 
   // ---------------------------------------------------------------- snippets
@@ -575,6 +725,50 @@ export function buildManifest() {
   if (contractEntry) documents.push(contractEntry);
   documents.push(...tutorials);
 
+  // --------------------------------------------------- site pages + reading order
+  const sitePages = siteDocuments(errors);
+  const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || a.label.localeCompare(b.label);
+  const siteGuides = sitePages.filter((page) => page.nav === 'guides').sort(byOrder);
+  const siteUseCases = sitePages.filter((page) => page.nav === 'use-cases').sort(byOrder);
+  const siteReference = sitePages
+    .filter((page) => page.nav !== 'guides' && page.nav !== 'use-cases')
+    .sort(byOrder);
+  if (sitePages.length > 0) {
+    documents.push(...sitePages);
+    if (version) for (const page of sitePages) routes.add(page.route);
+  }
+
+  // One ordered list drives the sidebar, the index and the previous/next links.
+  const reading = [];
+  const append = (entries, section) => {
+    for (const entry of entries) {
+      reading.push({
+        route: entry.route,
+        label: entry.label,
+        title: entry.title,
+        summary: entry.summary ?? null,
+        kind: entry.kind ?? 'doc',
+        section,
+      });
+    }
+  };
+  if (version) {
+    append([{ route: '/docs', label: 'Overview', title: 'Documentation', kind: 'index' }], 'start');
+    append(documents.filter((document) => document.route === versionedRoot || document.nav === 'setup'), 'start');
+    append(documents.filter((document) => document.route.startsWith('/tutorials/')), 'tutorials');
+    append(siteGuides, 'guides');
+    append(siteUseCases, 'use-cases');
+    append(siteReference, 'reference');
+    // A skill is a per-task guide until the written guides exist; once they do,
+    // the same pages stay as the package's own reference.
+    append(
+      documents.filter((document) => document.nav === 'skills'),
+      siteGuides.length > 0 ? 'reference' : 'guides',
+    );
+    append(contractEntry ? [contractEntry] : [], 'reference');
+    append(documents.filter((document) => document.nav === 'upgrading'), 'upgrading');
+  }
+
   cached = {
     site: SITE,
     locales: LOCALES.filter((locale) => locale.published),
@@ -583,6 +777,9 @@ export function buildManifest() {
     pages,
     nav,
     documents,
+    docs: reading,
+    versions: version ? [{ tag: version.tag, label: version.label, root: versionedRoot, current: true }] : [],
+    quickstart: version ? quickstartSteps(errors) : [],
     tutorials,
     snippets,
     contract: contractEntry,
@@ -677,6 +874,7 @@ export function repoDocsLoader() {
           // The page's own copy already carries the title.
           if (document.stripTitle) markdown = markdown.replace(/^#\s+.*\n/, '');
         }
+        markdown = expandHeadingAnchors(expandCodeTabs(markdown));
         const rendered = await renderMarkdown(markdown, fileURL ? { fileURL } : undefined);
         // Collection ids are path-like without the leading slash.
         const entryId = document.id.replace(/^\//, '');
@@ -732,6 +930,9 @@ export function writeManifestJson(manifest = buildManifest()) {
     nav: manifest.nav,
     routes: manifest.routes,
     documents: manifest.documents.map(({ id, route, label, title, kind, nav }) => ({ id, route, label, title, kind, nav: nav ?? null })),
+    docs: manifest.docs,
+    versions: manifest.versions,
+    quickstart: manifest.quickstart,
     tutorials: manifest.tutorials.map(({ id, route, label, title }) => ({ id, route, label, title })),
     contract: manifest.contract ? { id: manifest.contract.id, route: manifest.contract.route } : null,
     license: manifest.license ? { source: manifest.license.source } : null,
@@ -755,6 +956,16 @@ export function formatManifest(manifest = buildManifest()) {
   lines.push(`routes (${manifest.routes.length}):`);
   for (const route of manifest.routes) lines.push(`  ${route}`);
   lines.push(`menu: ${manifest.nav.map((item) => `${item.label} -> ${item.route}`).join(' · ')}`);
+  lines.push(`reading order (${manifest.docs.length}):`);
+  let section = null;
+  for (const entry of manifest.docs) {
+    if (entry.section !== section) {
+      section = entry.section;
+      lines.push(`  [${section}]`);
+    }
+    lines.push(`    ${entry.route} — ${entry.label}`);
+  }
+  lines.push(`quickstart steps: ${manifest.quickstart.length}, published versions: ${manifest.versions.length}`);
   lines.push(`documents rendered: ${manifest.documents.length}, tutorials: ${manifest.tutorials.length}`);
   for (const notice of manifest.notices) lines.push(`notice: ${notice}`);
   for (const error of manifest.errors) lines.push(`error: ${error}`);

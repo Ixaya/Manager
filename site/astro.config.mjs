@@ -4,9 +4,8 @@ import { buildManifest } from './scripts/docs.mjs';
 
 const manifest = buildManifest();
 
-// `/docs` only exists when a released tag backs the versioned documentation.
-const redirects = manifest.version ? { '/docs': `${manifest.versionedRoot}/` } : {};
-
+// `/docs` is a page of its own: the index of the documentation, which only
+// exists when a released tag backs the versioned tree it lists.
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: manifest.site.url,
@@ -17,5 +16,5 @@ export default defineConfig({
     // No third-party theme name in the source: code blocks are styled by tokens.css.
     syntaxHighlight: false,
   },
-  redirects,
+  redirects: {},
 });

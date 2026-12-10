@@ -337,82 +337,455 @@ svg {
 
 .doc-shell {
   display: grid;
-  gap: var(--space-6);
-  padding-block: var(--space-6);
+  gap: var(--space-5);
+  padding-block: var(--space-5);
   align-items: start;
+}
+
+.doc-main {
+  min-width: 0;
 }
 
 @media (min-width: 64rem) {
   .doc-shell {
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 16rem minmax(0, 1fr);
     gap: var(--space-7);
+    padding-block: var(--space-6);
   }
 }
 
-.doc-nav {
+/* The navigation: a permanent column on a wide screen, a collapsible panel on a
+   phone. It is a <details> element, so it opens and closes with the keyboard. */
+.doc-panel {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-paper-sunken);
   font-size: var(--text-sm);
+  /* Nothing inside the navigation may scroll the page sideways. */
+  overflow-x: hidden;
 }
 
-/* Below the two-column breakpoint the sidebar moves under the article so it does
-   not push the heading off the first screen, and the on-page index is omitted. */
+@media (min-width: 64rem) {
+  .doc-panel {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100vh - var(--space-6));
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 63.99rem) {
-  .doc-shell {
-    display: flex;
-    flex-direction: column;
+  .doc-panel {
+    position: sticky;
+    top: 0;
+    z-index: 5;
   }
 
-  .doc-shell > .prose {
-    order: 1;
-  }
-
-  .doc-nav {
-    order: 2;
-    border-top: var(--border);
-    padding-top: var(--space-4);
-  }
-
+  /* The on-page index would repeat what the collapsed panel already shows. */
   .toc {
     display: none;
   }
 }
 
-.doc-nav__version {
-  margin: 0 0 var(--space-3);
-  font-weight: 600;
+.doc-panel__summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.doc-panel__version {
+  font-weight: 400;
+  color: var(--color-ink-soft);
+}
+
+.doc-panel__body {
+  border-top: var(--border);
+}
+
+.doc-versions {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-bottom: var(--border);
+}
+
+.doc-versions__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  padding-block: var(--space-1);
+}
+
+.doc-versions__badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent-strong);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.doc-versions__list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-versions__note {
+  margin: var(--space-2) 0 0;
+}
+
+.doc-search {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border);
+}
+
+.doc-search__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+}
+
+.doc-search__field {
+  position: relative;
+}
+
+.doc-search__input {
+  width: 100%;
+  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.doc-search__kbd {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  padding: 0 var(--space-1);
+  border: var(--border);
+  border-radius: var(--radius);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.doc-search__hint {
+  margin: var(--space-1) 0 0;
+}
+
+.doc-search__status {
+  margin: var(--space-2) 0 0;
+}
+
+.doc-search__status:empty {
+  display: none;
+}
+
+.doc-search__results {
+  display: grid;
+  /* minmax(0, 1fr): a URL with no break opportunity must not widen the column
+     past the panel, which is what an `auto` track does. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-search__results li {
+  min-width: 0;
+  padding-top: var(--space-2);
+  border-top: var(--border);
+}
+
+.doc-search__results a {
+  color: var(--color-accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.doc-search__results a:hover {
+  text-decoration: underline;
+}
+
+.doc-search__result-meta {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.doc-search__excerpt {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.doc-search__excerpt mark {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.doc-search__sub {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-search__sub a {
+  color: var(--color-ink-soft);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.doc-nav {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.doc-nav__section + .doc-nav__section {
+  margin-top: var(--space-2);
+}
+
+.doc-nav__group {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
 }
 
 .doc-nav ul {
-  margin: var(--space-2) 0 var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .doc-nav li + li {
-  margin-top: var(--space-1);
+  margin-top: 1px;
 }
 
 .doc-nav a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
   color: var(--color-ink-soft);
   text-decoration: none;
 }
 
-.doc-nav a:hover,
-.doc-nav a[aria-current="page"] {
+.doc-nav a:hover {
+  background: var(--color-paper);
   color: var(--color-ink);
   text-decoration: underline;
 }
 
 .doc-nav a[aria-current="page"] {
-  font-weight: 600;
+  background: var(--color-paper);
+  border-left-color: var(--color-accent);
+  color: var(--color-ink);
+  font-weight: 650;
 }
 
-.doc-nav__group {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
+/* ------------------------------------------------------------ docs index */
+
+.docs-index__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
 }
+
+.docs-index__list li {
+  padding-top: var(--space-2);
+  border-top: var(--border);
+}
+
+.docs-index__list a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.docs-index__list a:hover {
+  text-decoration: underline;
+}
+
+.docs-index__list p {
+  margin: var(--space-1) 0 0;
+}
+
+.quickstart {
+  margin-block: var(--space-6);
+  padding: var(--space-5);
+  background: var(--color-paper-sunken);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.quickstart > h2 {
+  margin-top: 0;
+}
+
+.quickstart__steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.quickstart__step {
+  min-width: 0;
+}
+
+.quickstart__step > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.quickstart__number {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- code */
+
+/* A code block with its copy button. The button exists only when the script
+   runs; without it the block is still a block. */
+.code-block {
+  position: relative;
+}
+
+.code-block pre {
+  margin: 0;
+}
+
+.code-copy {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: none;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.js .code-copy {
+  display: inline-block;
+}
+
+/* On a phone the overlay would sit on top of the first line on a wrapped block,
+   so the button moves below the code instead of over it. */
+@media (max-width: 47.99rem) {
+  .js .code-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .js .code-copy {
+    position: static;
+    align-self: flex-end;
+    margin-top: var(--space-1);
+  }
+}
+
+.code-copy:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.code-copy[data-state="done"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+  font-weight: 650;
+}
+
+/* Alternatives for the same step. The radios switch the panel and, being a radio
+   group, the arrow keys move between variants; `order` puts every label in the
+   tab row and every panel below it, whatever the DOM order of the siblings is. */
+.code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: var(--space-4);
+}
+
+.code-tabs__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.code-tabs__label {
+  order: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-sunken);
+  color: var(--color-ink-soft);
+  border: var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.code-tabs__label + .code-tabs__label {
+  margin-left: -1px;
+}
+
+.code-tabs__radio:checked + .code-tabs__label {
+  background: var(--color-paper);
+  border-bottom-color: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.code-tabs__radio:focus-visible + .code-tabs__label {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.code-tabs__panel {
+  order: 2;
+  flex-basis: 100%;
+  /* Without this a long line widens the flex item instead of scrolling. */
+  min-width: 0;
+  display: none;
+}
+
+.code-tabs__radio:checked + .code-tabs__label + .code-tabs__panel {
+  display: block;
+}
+
+.code-tabs__panel pre {
+  margin: 0;
+  border-top-left-radius: 0;
+}
+
+/* ------------------------------------------------------- breadcrumb and index */
 
 .breadcrumb {
   margin: 0 0 var(--space-3);
@@ -454,6 +827,74 @@ svg {
 .toc a:hover {
   color: var(--color-ink);
   text-decoration: underline;
+}
+
+/* The heading's own anchor: always present, quiet, and never only on hover.
+   Its glyph is drawn here because the link carries no text of its own, so the
+   heading's text — and the "on this page" list built from it — stays clean. */
+.heading-anchor {
+  margin-left: var(--space-2);
+  color: var(--color-ink-soft);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.heading-anchor::after {
+  content: "#";
+}
+
+.heading-anchor:hover,
+.heading-anchor:focus-visible {
+  color: var(--color-accent);
+}
+
+/* ---------------------------------------------------------------- pager */
+
+.doc-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: var(--border);
+}
+
+.doc-pager__link {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.doc-pager__link:hover {
+  border-color: var(--color-accent);
+}
+
+.doc-pager__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.doc-pager__section {
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.doc-pager__label {
+  font-weight: 650;
+}
+
+@media (max-width: 40rem) {
+  .doc-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .doc-pager__link--next {
+    grid-column: 1;
+  }
 }
 
 /* ------------------------------------------------------------------- licence */

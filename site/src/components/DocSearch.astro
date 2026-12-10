@@ -1,0 +1,32 @@
+---
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale = SITE.defaultLocale } = Astro.props as Props;
+const search = ui(locale).docs.search;
+---
+
+<div class="doc-search" data-doc-search>
+	<label class="doc-search__label" for="doc-search-input">{search.label}</label>
+	<div class="doc-search__field">
+		<input
+			id="doc-search-input"
+			class="doc-search__input"
+			type="search"
+			name="q"
+			autocomplete="off"
+			spellcheck="false"
+			placeholder={search.placeholder}
+			aria-describedby="doc-search-hint"
+			data-doc-search-input
+		/>
+		<kbd class="doc-search__kbd" aria-hidden="true">/</kbd>
+	</div>
+	<p id="doc-search-hint" class="doc-search__hint meta">{search.hint}</p>
+	<p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p>
+	<ol class="doc-search__results" data-doc-search-results></ol>
+</div>

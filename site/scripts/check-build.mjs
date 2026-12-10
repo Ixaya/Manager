@@ -13,6 +13,9 @@ const DIST = path.join(SITE_ROOT, 'dist');
 const MANIFEST = buildManifest();
 const SITE_HOST = new URL(MANIFEST.site.url).host;
 const UNPUBLISHED = new Map(MANIFEST.unpublished.map((item) => [item.route, item.reason]));
+// Pages whose body is rendered from Markdown: every section heading there must
+// carry its own link, so the count is exact.
+const MARKDOWN_ROUTES = new Set(MANIFEST.documents.map((document) => document.route.replace(/\/$/, '')));
 
 const problems = [];
 const notes = [];
@@ -65,8 +68,43 @@ for (const file of htmlFiles) {
     if (h1s.length !== 1) problems.push(`${relative}: ${h1s.length} <h1> elements, expected exactly 1`);
   }
 
-  const scripts = html.match(/<script[\s>]/g) ?? [];
-  if (scripts.length > 0) problems.push(`${relative}: ${scripts.length} <script> element(s), the site ships no client JavaScript`);
+  // No script of its own: the site is static, and the only client script is the
+  // documentation bundle (search, copy buttons, mobile panel). Anything else
+  // shipped as JavaScript is a regression, not a feature.
+  const scripts = html.match(/<script[^>]*>/g) ?? [];
+  for (const tag of scripts) {
+    const src = /\ssrc="([^"]+)"/.exec(tag);
+    if (!src) {
+      problems.push(`${relative}: inline <script> — the site ships no inline JavaScript`);
+      continue;
+    }
+    if (!src[1].startsWith('/site/docs.js') && !src[1].startsWith('/pagefind/')) {
+      problems.push(`${relative}: <script src="${src[1]}"> is not the documentation bundle`);
+    }
+  }
+
+  if (relative.startsWith('/docs')) {
+    if (!html.includes('src="/site/docs.js"')) {
+      problems.push(`${relative}: documentation page without the search bundle`);
+    }
+    if (!html.includes('data-pagefind-meta="section')) {
+      problems.push(`${relative}: documentation page without the section the search results need`);
+    }
+  }
+
+  // A heading link whose slug drifted from the heading's id would scroll nowhere.
+  for (const match of html.matchAll(/<a class="heading-anchor" href="#([^"]+)"/g)) {
+    if (!html.includes(`id="${match[1]}"`)) {
+      problems.push(`${relative}: heading link #${match[1]} points at no id on the page`);
+    }
+  }
+  if (MARKDOWN_ROUTES.has(relative.replace(/\/$/, '') || '/')) {
+    const anchored = (html.match(/class="heading-anchor"/g) ?? []).length;
+    const headings = (html.match(/<h[23][\s>]/g) ?? []).length;
+    if (anchored !== headings) {
+      problems.push(`${relative}: ${headings} section heading(s) but ${anchored} of them have their own link`);
+    }
+  }
 
   for (const match of html.matchAll(/<img\b[^>]*>/g)) {
     imageCount += 1;
@@ -128,6 +166,30 @@ for (const source of cssSources) {
   if (/@font-face/i.test(source.text)) problems.push(`${source.name}: @font-face — the site uses system fonts only`);
 }
 
+/* ------------------------------------------------- search payload (budget) */
+
+const searchDirectory = path.join(DIST, 'pagefind');
+let searchBytes = 0;
+if (existsSync(searchDirectory)) {
+  for (const file of walk(searchDirectory, '')) searchBytes += statSync(file).size;
+}
+const searchScript = path.join(DIST, 'site/docs.js');
+const searchScriptBytes = existsSync(searchScript) ? statSync(searchScript).size : 0;
+const size = (bytes) => `${(bytes / 1024).toFixed(1)} kB`;
+
+if (MANIFEST.docs.length > 0 && searchBytes === 0) {
+  problems.push('search: dist/pagefind does not exist — the documentation is published without its index');
+} else if (searchBytes > 1024 * 1024) {
+  problems.push(`search: the index is ${size(searchBytes)}, above the 1024 kB budget`);
+}
+if (searchScriptBytes === 0) {
+  problems.push('search: dist/site/docs.js is missing — no copy button and no search on any documentation page');
+} else if (searchScriptBytes > 16 * 1024) {
+  problems.push(`search: site/docs.js is ${size(searchScriptBytes)}, above the 16 kB budget`);
+} else {
+  notes.push(`search payload: index ${size(searchBytes)}, script ${size(searchScriptBytes)} (fetched only when a reader types)`);
+}
+
 /* --------------------------------------------------------- design tokens */
 
 function luminance(hex) {
@@ -155,6 +217,7 @@ const pairs = [
   ['--color-accent', '--color-paper', 4.5],
   ['--color-accent-strong', '--color-paper', 4.5],
   ['--color-paper', '--color-accent', 4.5],
+  ['--color-accent-strong', '--color-paper-sunken', 4.5],
   ['--color-code-ink', '--color-code-surface', 4.5],
   // Table rules carry the structure of the data, so they need 1.4.11's 3:1.
   // --color-line is a decorative separator and is deliberately not tested here;

@@ -11,16 +11,27 @@ interface Props {
   description: string;
   path: string;
   locale?: string;
+  /** Documentation group of the page, read by the search results. */
+  docsSection?: string;
+  /** JSON the documentation script reads (copy and search strings). */
+  docStrings?: string;
 }
 
-const { title, description, path, locale = SITE.defaultLocale } = Astro.props as Props;
+const {
+  title,
+  description,
+  path,
+  locale = SITE.defaultLocale,
+  docsSection,
+  docStrings,
+} = Astro.props as Props;
 const strings = ui(locale);
 const canonical = new URL(path, Astro.site).href;
 const pageTitle = path === '/' ? `${title} · ${SITE.name}` : `${title} · ${SITE.name}`;
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-doc-strings={docStrings}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,6 +53,7 @@ const pageTitle = path === '/' ? `${title} · ${SITE.name}` : `${title} · ${SIT
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:locale" content={locale} />
+		{docsSection && <meta data-pagefind-meta="section[content]" content={docsSection} />}
 	</head>
 	<body>
 		<a class="skip-link" href="#main">{strings.skipToContent}</a>

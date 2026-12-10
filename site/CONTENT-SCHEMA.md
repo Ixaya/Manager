@@ -83,6 +83,52 @@ document in the page title (`scripts/check_links.py` in this delivery). No link 
 does not exist yet: the tutorials index has no per-tutorial links for that reason, and the licence page
 quotes the MIT text instead of linking `LICENSE` while that file is untracked.
 
+## Documentation pages (site pages, since `t_ce78133d`)
+
+`/docs` is a page, not a redirect: it lists every documentation page by intention — *Start here*,
+*Tutorials*, *Guides by task*, *Reference*, *Upgrading* — in one reading order that also drives the
+sidebar and the previous/next links at the foot of every page. A group with no page is not drawn, so a
+campaign that has not landed leaves no empty heading.
+
+Pages written for the site itself live in `site/src/content/docs/` and are picked up by the build with no
+other edit:
+
+| File | Route | Group |
+|---|---|---|
+| `site/src/content/docs/support.md` | `/docs/support` | Reference |
+| `site/src/content/docs/guides/<name>.md` | `/docs/guides/<name>` | Guides by task |
+| `site/src/content/docs/use-cases/<name>.md` | `/docs/use-cases/<name>` | Use cases |
+
+Frontmatter for those files: `title` (required — the page heading), `description` (optional, the
+`<meta name="description">`; the first paragraph is used when absent), `lang` (`en`), `nav_label`
+(optional, sidebar text and previous/next label when it differs from `title`), `order` (optional, the
+reader's sequence inside its group — not the alphabet), `group` (`guides`, `use-cases` or `reference`;
+the directory is the fallback), `minutes` (optional, unused by the layout today). A file with no title
+fails the build, and `README.md` is ignored by the loaders.
+
+While `site/src/content/docs/guides/` is empty, the eleven `system/skills/mgr-*` pages fill *Guides by
+task*, labelled with the skill's own heading (`Manager Auth (Ion Auth stack)` reads `Auth`). The moment a
+written guide exists, the guides take that group and the skills stay under *Reference*, so nothing is
+duplicated and nothing disappears.
+
+Code alternatives are a directive in the Markdown — one step, two ways:
+
+````markdown
+<!-- tabs: Through Docker | Without Docker -->
+
+```bash
+./docker_manage.sh -e local up -d
+```
+
+```bash
+php -S 127.0.0.1:8080 -t public
+```
+````
+
+The blocks that follow the directive become one tabbed group (a radio set: it switches without
+JavaScript, and the arrow keys move between variants). The directive's label count must match the number
+of blocks, or the build fails. Every `h2`/`h3` gets its own anchor link from the build; do not write one.
+
 ## One housekeeping note
 
 The scaffold's `src/pages/index.astro` still ships `<title>Astro</title>` and a `generator` meta tag. Both

@@ -1,0 +1,58 @@
+---
+import CodeTabs from '../components/CodeTabs.astro';
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+import { groupDocs } from '../lib/docs';
+import { site } from '../lib/manifest';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale = SITE.defaultLocale } = Astro.props as Props;
+const strings = ui(locale);
+const groups = groupDocs(strings.docs.sections);
+---
+
+<article class="prose docs-index">
+	<div class="page-head">
+		<h1>Documentation {site.version?.label}</h1>
+		<p class="lead">{strings.docs.indexLead}</p>
+	</div>
+
+	<section class="quickstart" aria-labelledby="quickstart">
+		<h2 id="quickstart">{strings.docs.quickstart}</h2>
+		<p class="meta">{strings.docs.quickstartNote}</p>
+		<ol class="quickstart__steps">
+			{
+				site.quickstart.map((step, index) => (
+					<li class="quickstart__step">
+						<h3>
+							<span class="quickstart__number meta">
+								{strings.docs.quickstartStep} {index + 1}
+							</span>
+							{step.title}
+						</h3>
+						<CodeTabs id={`quickstart-${step.id}`} tabs={step.tabs} label={strings.docs.variants} />
+					</li>
+				))
+			}
+		</ol>
+	</section>
+
+	{
+		groups.map((group) => (
+			<section class="docs-index__section" aria-labelledby={`section-${group.id}`}>
+				<h2 id={`section-${group.id}`}>{group.label}</h2>
+				<ul class="docs-index__list">
+					{group.entries.map((entry) => (
+						<li>
+							<a href={entry.route}>{entry.label}</a>
+							{entry.summary && <p class="meta">{entry.summary}</p>}
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</article>
