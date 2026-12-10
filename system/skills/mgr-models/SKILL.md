@@ -63,6 +63,11 @@ REST controller `$this->post` would be the model while `$this->post('title')`
 reads a body field. No runtime error, but it invites mistakes — name it
 `article`/`blog_post` instead.
 
+On a `soft_delete` table every read adds `WHERE deleted=0`, and nothing reads
+the soft-deleted rows. A foreign key still counts them: a soft-deleted child
+blocks deleting its parent, and a `count_all()` guard before the delete passes
+and the delete then fails. Count them with a bound `query()`.
+
 ## Configuration properties
 
 | Property | Default | Effect |

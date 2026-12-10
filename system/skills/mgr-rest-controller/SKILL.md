@@ -332,6 +332,7 @@ $this->response(['status' => 0, 'message' => 'The user ID not found.'], REST_Con
 // validation failure with structured detail the frontend needs to act on
 $this->response(['status' => 0, 'message' => 'Some fields are invalid.', 'error' => ['fields' => ['email', 'password']]], REST_Controller::HTTP_BAD_REQUEST);
 // auth failure (emitted by the framework): ['status' => 0, 'message' => 'User not authorized'] + HTTP 401 (text follows the response language)
+// missing or invalid key (emitted by REST_Controller): ['status' => false, 'error' => 'Invalid API key …'] + HTTP 403
 ```
 
 Match the HTTP code to the failure with the `REST_Controller::HTTP_*`

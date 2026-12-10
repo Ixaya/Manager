@@ -90,6 +90,11 @@ root-relative.
 > consumers strip a trailing newline anyway, but keeping them clean avoids
 > surprises.
 
+The scaffold names its images `manager/app` and `manager/app-nginx`
+(`IMAGE_REPO`, `IMAGE_REPO_NGINX` in `<instance>.docker.env`). Projects that
+share a Docker host must each set their own, or the first `build` retags the
+other project's images.
+
 ### The four env files
 
 Split by who consumes each variable — not by "secret vs non-secret" alone:
@@ -168,6 +173,10 @@ for host in dl-cdn.alpinelinux.org github.com repo.packagist.org \
         && echo "OK      ${host}" || echo "BLOCKED ${host}"
 done
 ```
+
+The image bakes `application/`, so code added after the build, a new module
+included, does not appear until a rebuild or until the stack runs with `-b`
+(see "Live-code dev modes").
 
 ```bash
 # Local development: full stack incl. a local DB. ws/cron are server-only —
@@ -369,9 +378,10 @@ claimed. Claim it once and store what it prints:
 ./docker_manage.sh -e <instance> exec php bash /var/www/html/bin/cli_run.sh manager/tools/claim_admin
 ```
 
-Write the printed credentials into `docker/env/<instance>.agent.env`
-(gitignored;
-template: `docker/env/sample.agent.env`) — never into committed files. Then
+The password prints once and cannot be shown again: write it into
+`docker/env/<instance>.agent.env` (gitignored; template:
+`docker/env/sample.agent.env`) as the command prints it, never into committed
+files, and never filter or redact the output first. Then
 log in through the normal auth endpoint to obtain an `api_key` for
 `X-API-KEY` requests. The command refuses once the account is claimed;
 details and invariants live in the `mgr-auth` skill (Bootstrap section).

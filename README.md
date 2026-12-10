@@ -355,11 +355,11 @@ application/modules/blog/
 │   └── api/
 │       └── Posts.php            # extends APP_Rest_Controller
 ├── models/
-│   └── Post.php                 # extends MY_Model
+│   └── Blog_post.php            # extends MY_Model
 ├── libraries/
 │   └── Blog_lib.php
 ├── migrations/default/
-│   └── 20260707120000_Post.php  # extends MGR_Migration_builder
+│   └── 20260707120000_Blog_post.php  # extends MGR_Migration_builder
 └── views/
     ├── index.php
     └── detail.php
