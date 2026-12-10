@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ui } from '../i18n/index.mjs';
+
+const strings = ui();
+---
+
+<BaseLayout title={strings.notFound.title} description={strings.notFound.description} path="/404">
+	<div class="shell">
+		<header class="page-head">
+			<h1>{strings.notFound.title}</h1>
+			<p class="lead">{strings.notFound.description}</p>
+		</header>
+		<div class="prose">
+			<p><a href="/">{strings.notFound.home}</a></p>
+		</div>
+	</div>
+</BaseLayout>

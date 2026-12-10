@@ -1,0 +1,227 @@
+/**
+ * Build gate for the generated site. Runs after `astro build` and fails on:
+ * broken internal links, subresources from another origin, client-side
+ * JavaScript, a missing `lang`/`alt`, and colour pairs below WCAG AA.
+ */
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildManifest, REPO_ROOT } from './docs.mjs';
+
+const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(SITE_ROOT, 'dist');
+const MANIFEST = buildManifest();
+const SITE_HOST = new URL(MANIFEST.site.url).host;
+const UNPUBLISHED = new Map(MANIFEST.unpublished.map((item) => [item.route, item.reason]));
+
+const problems = [];
+const notes = [];
+
+function walk(directory, extension) {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((item) => {
+    const absolute = path.join(directory, item.name);
+    if (item.isDirectory()) return walk(absolute, extension);
+    return item.name.endsWith(extension) ? [absolute] : [];
+  });
+}
+
+if (!existsSync(DIST) || !statSync(DIST).isDirectory()) {
+  console.error('check-build: dist/ does not exist, run "astro build" first');
+  process.exit(1);
+}
+
+const htmlFiles = walk(DIST, '.html');
+const cssFiles = walk(DIST, '.css');
+let linkCount = 0;
+let imageCount = 0;
+const redirects = [];
+
+/* ------------------------------------------------------------- per page */
+
+for (const file of htmlFiles) {
+  const relative = `/${path.relative(DIST, file).replace(/index\.html$/, '').replace(/\\/g, '/')}`;
+  const html = readFileSync(file, 'utf8');
+  // A generated redirect stub is not a page: it carries no content of its own.
+  const redirect = /<meta http-equiv="refresh" content="0;url=([^"]+)"/.exec(html);
+
+  if (redirect) {
+    redirects.push(relative);
+    const target = path.join(DIST, redirect[1].replace(/^\//, ''), 'index.html');
+    if (!existsSync(target)) problems.push(`${relative}: redirects to ${redirect[1]}, which was not built`);
+    if (!/<link rel="canonical" href="https?:\/\//.test(html)) problems.push(`${relative}: redirect without canonical`);
+  } else {
+    const lang = /<html[^>]*\slang="([^"]*)"/.exec(html);
+    if (!lang) problems.push(`${relative}: <html> has no lang attribute`);
+    else if (lang[1] !== 'en') problems.push(`${relative}: lang="${lang[1]}" but the published locale is "en"`);
+
+    const title = /<title>([^<]*)<\/title>/.exec(html);
+    if (!title || title[1].trim() === '') problems.push(`${relative}: empty <title>`);
+
+    const description = /<meta name="description" content="([^"]*)"/.exec(html);
+    if (!description || description[1].trim() === '') problems.push(`${relative}: empty meta description`);
+
+    const h1s = html.match(/<h1[\s>]/g) ?? [];
+    if (h1s.length !== 1) problems.push(`${relative}: ${h1s.length} <h1> elements, expected exactly 1`);
+  }
+
+  const scripts = html.match(/<script[\s>]/g) ?? [];
+  if (scripts.length > 0) problems.push(`${relative}: ${scripts.length} <script> element(s), the site ships no client JavaScript`);
+
+  for (const match of html.matchAll(/<img\b[^>]*>/g)) {
+    imageCount += 1;
+    const tag = match[0];
+    const alt = /\salt="([^"]*)"/.exec(tag);
+    if (!alt || alt[1].trim() === '') problems.push(`${relative}: <img> without alt text: ${tag.slice(0, 80)}`);
+  }
+
+  for (const match of html.matchAll(/<(script|link|img|iframe|source|video|audio)\b[^>]*?(?:src|href)="(https?:\/\/[^"]+)"/g)) {
+    const url = new URL(match[2]);
+    if (url.host !== SITE_HOST) {
+      problems.push(`${relative}: subresource from another origin (${url.host}): ${match[2]}`);
+    }
+  }
+
+  for (const match of html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
+    const href = match[1];
+    if (/^(https?:|mailto:|tel:|#)/.test(href)) continue;
+    if (!href.startsWith('/')) {
+      problems.push(`${relative}: relative link "${href}" — internal links are absolute so the check can resolve them`);
+      continue;
+    }
+    linkCount += 1;
+    const clean = href.split('#')[0].split('?')[0];
+    if (clean === '' || clean === '/') {
+      if (!existsSync(path.join(DIST, 'index.html'))) problems.push(`${relative}: broken link ${href}`);
+      continue;
+    }
+    const withoutSlash = clean.replace(/\/$/, '');
+    const candidates = [
+      path.join(DIST, `${withoutSlash}.html`),
+      path.join(DIST, withoutSlash, 'index.html'),
+      path.join(DIST, withoutSlash),
+    ];
+    if (!candidates.some((candidate) => existsSync(candidate) && statSync(candidate).isFile())) {
+      const unpublished = UNPUBLISHED.get(clean.replace(/\/$/, ''));
+      problems.push(
+        unpublished
+          ? `${relative}: link ${href} is not published — ${unpublished}`
+          : `${relative}: broken link ${href}`,
+      );
+    }
+  }
+}
+
+/* --------------------------------------------------------------- assets */
+
+const cssSources = [
+  ...cssFiles.map((file) => ({ name: path.relative(DIST, file), text: readFileSync(file, 'utf8') })),
+  ...htmlFiles.map((file) => ({
+    name: `${path.relative(DIST, file)} (inline <style>)`,
+    text: [...readFileSync(file, 'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('\n'),
+  })),
+];
+
+for (const source of cssSources) {
+  if (/@import\s+url\(\s*["']?https?:/i.test(source.text)) problems.push(`${source.name}: remote CSS @import`);
+  if (/url\(\s*["']?https?:/i.test(source.text)) problems.push(`${source.name}: remote asset url()`);
+  if (/@font-face/i.test(source.text)) problems.push(`${source.name}: @font-face — the site uses system fonts only`);
+}
+
+/* --------------------------------------------------------- design tokens */
+
+function luminance(hex) {
+  const clean = hex.replace('#', '');
+  const channels = [0, 2, 4].map((offset) => parseInt(clean.slice(offset, offset + 2), 16) / 255);
+  const [r, g, b] = channels.map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(foreground, background) {
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+const tokens = readFileSync(path.join(SITE_ROOT, 'src/styles/tokens.css'), 'utf8');
+const token = (name) => {
+  const match = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(tokens);
+  return match ? match[1] : null;
+};
+
+const pairs = [
+  ['--color-ink', '--color-paper', 4.5],
+  ['--color-ink-soft', '--color-paper', 4.5],
+  ['--color-ink-soft', '--color-paper-sunken', 4.5],
+  ['--color-accent', '--color-paper', 4.5],
+  ['--color-accent-strong', '--color-paper', 4.5],
+  ['--color-paper', '--color-accent', 4.5],
+  ['--color-code-ink', '--color-code-surface', 4.5],
+  // Table rules carry the structure of the data, so they need 1.4.11's 3:1.
+  // --color-line is a decorative separator and is deliberately not tested here;
+  // the focus ring uses --color-accent, which is.
+  ['--color-line-strong', '--color-paper', 3],
+  ['--color-accent', '--color-paper-sunken', 3],
+];
+
+let contrastCount = 0;
+for (const [foreground, background, minimum] of pairs) {
+  const fg = token(foreground);
+  const bg = token(background);
+  if (!fg || !bg) {
+    problems.push(`contrast: token ${fg ? background : foreground} is not defined as a hex colour`);
+    continue;
+  }
+  contrastCount += 1;
+  const ratio = contrast(fg, bg);
+  if (ratio < minimum) {
+    problems.push(`contrast: ${foreground} on ${background} is ${ratio.toFixed(2)}:1, below ${minimum}:1`);
+  } else {
+    notes.push(`contrast ok: ${foreground} on ${background} = ${ratio.toFixed(2)}:1 (min ${minimum})`);
+  }
+}
+
+/* --------------------------------------------------------------- report */
+
+const expectedRoutes = MANIFEST.routes;
+for (const route of expectedRoutes) {
+  const target = route === '/'
+    ? path.join(DIST, 'index.html')
+    : path.join(DIST, route.replace(/^\//, ''), 'index.html');
+  if (!existsSync(target)) problems.push(`manifest lists ${route} but ${path.relative(DIST, target)} was not built`);
+}
+
+/* --------------------------------------------------------------- sitemap */
+
+const sitemapFile = path.join(DIST, 'sitemap.xml');
+if (!existsSync(sitemapFile)) {
+  problems.push('sitemap.xml was not built');
+} else {
+  const sitemap = readFileSync(sitemapFile, 'utf8');
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname.replace(/\/$/, '') || '/');
+  const published = new Set(MANIFEST.routes.map((route) => route.replace(/\/$/, '') || '/'));
+  for (const entry of listed) {
+    if (!published.has(entry)) problems.push(`sitemap.xml lists ${entry}, which the build did not publish`);
+  }
+  for (const route of published) {
+    if (!listed.includes(route)) problems.push(`sitemap.xml does not list ${route}`);
+  }
+  for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    if (new URL(match[1]).origin !== new URL(MANIFEST.site.url).origin) {
+      problems.push(`sitemap.xml points at another origin: ${match[1]}`);
+    }
+  }
+  notes.push(`sitemap: ${listed.length} URLs on ${new URL(MANIFEST.site.url).origin}`);
+}
+
+for (const note of notes) console.log(`  ${note}`);
+console.log(
+  `check-build: ${htmlFiles.length} pages (${redirects.length} redirect${redirects.length === 1 ? '' : 's'}), ${linkCount} internal links, ${imageCount} images, ${contrastCount} contrast pairs`,
+);
+
+if (problems.length > 0) {
+  console.error(`\ncheck-build: ${problems.length} problem(s):`);
+  for (const problem of problems) console.error(`  ${problem}`);
+  process.exit(1);
+}
+
+console.log('check-build: ok');

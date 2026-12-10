@@ -1,0 +1,47 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  locale?: string;
+}
+
+const { title, description, path, locale = SITE.defaultLocale } = Astro.props as Props;
+const strings = ui(locale);
+const canonical = new URL(path, Astro.site).href;
+const pageTitle = path === '/' ? `${title} · ${SITE.name}` : `${title} · ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang={locale}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE.name} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content={locale} />
+		<meta name="twitter:card" content="summary" />
+	</head>
+	<body>
+		<a class="skip-link" href="#main">{strings.skipToContent}</a>
+		<SiteHeader path={path} locale={locale} />
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		<SiteFooter locale={locale} />
+	</body>
+</html>

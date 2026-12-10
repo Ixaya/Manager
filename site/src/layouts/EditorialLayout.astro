@@ -1,0 +1,20 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  locale?: string;
+}
+
+const { title, description, path, locale } = Astro.props as Props;
+---
+
+<BaseLayout title={title} description={description} path={path} locale={locale}>
+	<div class="shell">
+		<article class="prose">
+			<slot />
+		</article>
+	</div>
+</BaseLayout>

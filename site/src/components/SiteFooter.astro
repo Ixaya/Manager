@@ -1,0 +1,29 @@
+---
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+import { site } from '../lib/manifest';
+
+interface Props {
+  locale?: string;
+}
+
+const { locale = SITE.defaultLocale } = Astro.props as Props;
+const strings = ui(locale);
+const published = new Set(site.routes);
+const links = [
+  ...site.nav.filter((item) => item.route !== `${site.versionedRoot}/`),
+  ...(published.has('/license') ? [{ route: '/license', label: strings.footer.license }] : []),
+];
+---
+
+<footer class="site-footer">
+	<div class="shell">
+		<nav aria-label={strings.footer.label}>
+			<ul>
+				{links.map((item) => <li><a href={item.route}>{item.label}</a></li>)}
+				<li><a href={SITE.repository} rel="noopener">{strings.footer.repository}</a></li>
+			</ul>
+		</nav>
+		<p class="site-footer__note">{strings.footer.licence}</p>
+	</div>
+</footer>

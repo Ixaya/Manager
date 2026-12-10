@@ -1,0 +1,44 @@
+---
+import { ui } from '../i18n/index.mjs';
+import { site } from '../lib/manifest';
+
+interface Props {
+  current: string;
+  locale?: string;
+}
+
+const { current, locale } = Astro.props as Props;
+const strings = ui(locale);
+
+const groups = new Map<string, { label: string; entries: { route: string; label: string; kind: string }[] }>();
+for (const document of site.documents) {
+	if (!document.route.startsWith('/docs/') || !document.nav) continue;
+	if (!groups.has(document.nav)) {
+		groups.set(document.nav, {
+			label: strings.docs[document.nav as 'setup' | 'upgrading' | 'skills'] ?? document.nav,
+			entries: [],
+		});
+	}
+	groups.get(document.nav)!.entries.push({ route: document.route, label: document.label, kind: document.kind });
+}
+---
+
+<nav class="doc-nav" aria-label={`${strings.docs.label} ${site.version?.label ?? ''}`.trim()}>
+	<p class="doc-nav__version">{strings.docs.overview} <span class="meta">— {site.version?.label}</span></p>
+	{
+		[...groups.values()].map((group) => (
+			<div>
+				<p class="doc-nav__group">{group.label}</p>
+				<ul>
+					{group.entries.map((item) => (
+						<li>
+							<a href={item.route} aria-current={item.route === current ? 'page' : undefined}>
+								{item.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		))
+	}
+</nav>

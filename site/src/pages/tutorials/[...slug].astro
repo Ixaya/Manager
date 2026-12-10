@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { documentEntry, editorial } from '../../lib/pages';
+import { site } from '../../lib/manifest';
+import { ui } from '../../i18n/index.mjs';
+
+// `/tutorials` exists only while a tutorial document exists; its index rows come
+// from the copy's `tutorials` list, filtered by the documents the build found.
+export async function getStaticPaths() {
+	if (site.tutorials.length === 0) return [];
+	return [
+		{ params: { slug: undefined }, props: { mode: 'index', id: null } },
+		...site.tutorials.map((tutorial) => ({
+			params: { slug: tutorial.route.replace('/tutorials/', '') },
+			props: { mode: 'doc', id: tutorial.id },
+		})),
+	];
+}
+
+const { mode, id } = Astro.props as { mode: 'index' | 'doc'; id: string | null };
+const strings = ui();
+const copy = await editorial('/tutorials');
+const document_ = mode === 'doc' && id ? await documentEntry(id) : null;
+
+const rows = (copy.entry.data.tutorials ?? []).filter((row) =>
+	site.tutorials.some((tutorial) => tutorial.route === `/tutorials/${row.slug}`),
+);
+
+const title = document_ ? document_.entry.data.title : copy.entry.data.title;
+const description = document_ ? document_.entry.data.description : copy.entry.data.description;
+const path = document_ ? document_.entry.data.route : '/tutorials';
+---
+
+<BaseLayout title={title} description={description} path={path}>
+	<div class="shell">
+		{
+			document_ ? (
+				<article class="prose">
+					<nav class="breadcrumb" aria-label={strings.breadcrumb}>
+						<ol>
+							<li><a href="/tutorials">{copy.entry.data.title}</a></li>
+							<li aria-current="page">{document_.entry.data.label}</li>
+						</ol>
+					</nav>
+					<document_.Content />
+				</article>
+			) : (
+				<article class="prose">
+					<copy.Content />
+					<table class="tutorial-table">
+						<thead>
+							<tr>
+								<th scope="col">{strings.tutorials.number}</th>
+								<th scope="col">{strings.tutorials.tutorial}</th>
+								<th scope="col">{strings.tutorials.builds}</th>
+								<th scope="col">{strings.tutorials.time}</th>
+								<th scope="col">{strings.tutorials.requires}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((row) => (
+								<tr>
+									<td>{row.number}</td>
+									<td><a href={`/tutorials/${row.slug}`}>{row.title}</a></td>
+									<td>{row.builds}</td>
+									<td>{row.minutes} {strings.tutorials.minutes}</td>
+									<td>{row.requires}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</article>
+			)
+		}
+	</div>
+</BaseLayout>

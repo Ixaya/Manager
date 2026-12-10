@@ -4,6 +4,7 @@
 # 2. Composer / Git Export Ignores
 /extras     export-ignore
 /framework  export-ignore
+/site       export-ignore
 /AGENTS.md  export-ignore
 /.github  export-ignore
 /system/docs/upgrading/next.md  export-ignore

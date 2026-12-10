@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DocSidebar from '../../components/DocSidebar.astro';
+import { documentEntry } from '../../lib/pages';
+import { site } from '../../lib/manifest';
+import { ui } from '../../i18n/index.mjs';
+
+export async function getStaticPaths() {
+	if (!site.version) return [];
+	return site.documents
+		.filter((document) => document.route.startsWith('/docs/'))
+		.map((document) => ({
+			params: { path: document.route.slice('/docs/'.length) },
+			props: { id: document.id },
+		}));
+}
+
+const { id } = Astro.props as { id: string };
+const { entry, Content, headings } = await documentEntry(id);
+const strings = ui();
+const toc = headings.filter((heading) => heading.depth === 2);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description} path={entry.data.route}>
+	<div class="shell doc-shell">
+		<DocSidebar current={entry.data.route} />
+		<article class="prose">
+			<nav class="breadcrumb" aria-label={strings.breadcrumb}>
+				<ol>
+					<li><a href={`${site.versionedRoot}/`}>{strings.nav.docs}</a></li>
+					<li><a href={`${site.versionedRoot}/`}>{site.version?.label}</a></li>
+					<li aria-current="page">{entry.data.label}</li>
+				</ol>
+			</nav>
+			{
+				toc.length > 1 && (
+					<nav class="toc" aria-label={strings.toc.label}>
+						<p class="meta">{strings.docs.onThisPage}</p>
+						<ul>
+							{toc.map((heading) => (
+								<li>
+									<a href={`#${heading.slug}`}>{heading.text}</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				)
+			}
+			<Content />
+		</article>
+	</div>
+</BaseLayout>
