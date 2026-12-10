@@ -12,12 +12,12 @@ FROM alpine:3.24.4 AS supercronic-bin
 ARG TARGETARCH
 RUN set -eux; \
     case "$TARGETARCH" in \
-      amd64) sha256="cc232108374e8e2b537045f2d5eaa1229f619db314c3ba6a14d38b35dc0aa123" ;; \
-      arm64) sha256="4ae22576a78223d8ccdf5f3b3660a5cbb5288416bf0ca96afc4a36d195932b94" ;; \
+      amd64) sha256="e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f" ;; \
+      arm64) sha256="24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d" ;; \
       *) echo "unsupported TARGETARCH: $TARGETARCH"; exit 1 ;; \
     esac; \
     wget -qO /usr/local/bin/supercronic \
-      "https://github.com/aptible/supercronic/releases/download/v0.2.51/supercronic-linux-${TARGETARCH}"; \
+      "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${TARGETARCH}"; \
     echo "${sha256}  /usr/local/bin/supercronic" | sha256sum -c -; \
     chmod +x /usr/local/bin/supercronic
 
@@ -50,9 +50,9 @@ RUN set -eux; \
     # PIE is pinned like supercronic: bump the version in the
     # URL and regenerate the SHA256 with bin/pin-checksums.sh pie <version>. Extension
     # versions are exact; confirm a bump with `php --ri <name>` in the built image.
-    pie_sha256="2ca0dff6868f1b53c095625674deef38ac698588e0a25e4321cd834a5b7553bc"; \
+    pie_sha256="1bfb313ad92c29aa88461fd930953d5f05643044e5baf3b17734d0ee8835485c"; \
     curl -fsSL -o /tmp/pie.phar \
-        "https://github.com/php/pie/releases/download/1.5.5/pie.phar"; \
+        "https://github.com/php/pie/releases/download/1.5.6/pie.phar"; \
     echo "${pie_sha256}  /tmp/pie.phar" | sha256sum -c -; \
     # pie install also writes the conf.d enable files; no docker-php-ext-enable
     php /tmp/pie.phar install phpredis/phpredis:6.3.0; \
@@ -152,7 +152,7 @@ EXPOSE 9000
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["php-fpm", "-F"]
 
-FROM nginx:1.30.7-alpine3.24 AS nginx-app
+FROM nginx:1.30.8-alpine3.24 AS nginx-app
 # nginx-app: serves static assets + reverse-proxies to php:9000. Static
 # files are baked in from php-app (no shared volume needed for code/assets).
 

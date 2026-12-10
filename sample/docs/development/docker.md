@@ -503,7 +503,8 @@ Acting on it:
   `bin/valkey-profile.sh -e <instance> --image valkey/valkey:<tag>` (see
   `docker-tuning.md`, "Load-testing a tier").
 - **One Alpine version across images.** The report's last line flags a
-  mismatch; bump them together.
+  mismatch; bump them together. A security release published only on another
+  Alpine is the exception: pin the vendor's tag.
 - **Supercronic:** change the version in the Dockerfile's download URL,
   then regenerate the checksums per "Build gotchas" in
   `docker-internals.md`.

@@ -34,8 +34,8 @@ columns and searches (below).
 The minimums are recommendations, except PostgreSQL 18: plain `LIKE` on a
 case-insensitive column errors on 17 and earlier. MySQL 8.4 and MariaDB
 10.11 are the supported LTS lines; the collation names above exist from
-MySQL 8.0 and MariaDB 10.10. The values were verified on PostgreSQL 18.6,
-MySQL 8.4.11 and MariaDB 12.3.3.
+MySQL 8.0 and MariaDB 10.10. The values were verified on PostgreSQL 18.7,
+MySQL 8.4.13.1 and MariaDB 12.3.4.
 
 ### Case sensitivity
 

@@ -1363,3 +1363,15 @@ Revisit when: `healthcheck.sh` changes. Re-run the padded-environment check
 through 32 KB, and keep pass/fail at "FPM answers `/ping`": nginx, ws and cron
 wait on php being healthy, so checking a dependency there would turn that
 dependency's blip into a refused start on the next recreate.
+
+**A security release may break the one-Alpine-version rule; the pin follows the tag the vendor publishes.**
+Decision: both valkey services pin `8.1.13-alpine3.25` while php, nginx and
+postgres stay on `alpine3.24`. The one-Alpine-version rule in `docker.md` holds
+for routine bumps and yields to a security release published on a different
+Alpine.
+Why: valkey publishes no `8.1.13-alpine3.24`, and nginx had no `alpine3.25`
+tag, so waiting to move together would leave the fix unapplied.
+Evidence: Docker Hub tag listings 2026-12-10; `bin/valkey-profile.sh` PASS on
+the 3.25 image (peak 249 MiB, margin 71 MiB).
+Revisit when: nginx publishes an `alpine3.25` tag. Move every image together
+then and drop the mismatch.
