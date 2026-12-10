@@ -59,7 +59,7 @@ table.
 
 These belong in the layout, not in each page. They are the only strings the copy does not repeat:
 
-- Footer, licence line: `© 2018-2026 Gustavo Moya and Humberto Olavarrieta. Manager is released under the MIT license.`
+- Footer, licence line: `© 2018 Ixaya. Manager is released under the MIT license.`
 - Footer, links: `How it works`, `Start`, `Tutorials`, `Docs`, `Modules`, `License`, `Source on GitHub`.
 - Homepage strip, one line: `Maintained by Ixaya · MIT licensed · Source on GitHub · Documentation ships in the package`.
 

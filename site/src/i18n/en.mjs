@@ -13,7 +13,7 @@ const en = {
     label: 'Footer',
     license: 'License',
     repository: 'Source on GitHub',
-    licence: '© 2018-2026 Gustavo Moya and Humberto Olavarrieta. Manager is released under the MIT license.',
+    licence: '© 2018 Ixaya. Manager is released under the MIT license.',
   },
   docs: {
     label: 'Documentation',
