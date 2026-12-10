@@ -141,12 +141,12 @@ RUN set -eux; \
     php-fpm -t -R
 
 COPY --chmod=755 docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=755 docker/php/healthcheck.sh /usr/local/bin/healthcheck.sh
 
-# Healthcheck: asks FPM to execute its own /ping endpoint over FastCGI.
+# Healthcheck: the script asks FPM to answer its own /ping over FastCGI.
 # Requires `ping.path = /ping` in the pool config and the fcgi package.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET \
-      cgi-fcgi -bind -connect 127.0.0.1:9000 2>&1 | grep -q pong || exit 1
+  CMD ["/usr/local/bin/healthcheck.sh"]
 
 EXPOSE 9000
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

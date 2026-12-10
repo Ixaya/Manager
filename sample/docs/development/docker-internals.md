@@ -434,11 +434,11 @@ other secret-bearing file here.
   (e.g. a password through `login($email, $password)`). Production ini
   turns it On. If the `RUN mv` line is ever removed, this protection
   silently regresses.
-- **`docker-compose.yml`'s `php` healthcheck `test:` must mirror the
-  Dockerfile's `HEALTHCHECK CMD` exactly.** The compose override exists
-  only to make interval/timeout/retries configurable without a rebuild — a
-  Dockerfile `HEALTHCHECK` can't be partially overridden, so the probe
-  command is duplicated in both places. Change one → change both.
+- **`docker-compose.yml`'s `php` healthcheck sets only the timing; the test
+  is the image's `HEALTHCHECK` (`docker/php/healthcheck.sh`).** The compose
+  override exists only to make interval/timeout/retries configurable without
+  a rebuild; with no `test:` it inherits the image's. A `test:` added there
+  replaces the image's check: change the script, not compose.
 - **`docker/php/fpm.d/www.conf`'s `request_terminate_timeout`
   must stay above `docker/nginx/conf.d/app.conf`'s `fastcgi_read_timeout`**
   (65s vs 60s). `max_execution_time` only counts CPU time — a worker

@@ -117,10 +117,9 @@ services:
       init:         { condition: service_completed_successfully }
       valkey-state: { condition: service_healthy }
       valkey-cache: { condition: service_healthy }
-    # Overrides the baked-in HEALTHCHECK so the interval follows
-    # HEALTHCHECK_INTERVAL like every other service, without a rebuild.
+    # Timing only: the test is the image's HEALTHCHECK, and the interval
+    # follows HEALTHCHECK_INTERVAL like every other service, without a rebuild.
     healthcheck:
-      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>&1 | grep -q pong || exit 1"]
       interval: ${HEALTHCHECK_INTERVAL:-30s}
       timeout: 5s
       retries: 3

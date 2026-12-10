@@ -1338,3 +1338,28 @@ Cost: group and other write bits are dropped from baked files, and a file
 that was executable in the context keeps `x`. An image built from a project's
 own Dockerfile keeps the old modes until the project adds the flag.
 Revisit when: the frontend stops accepting symbolic modes in `--chmod`.
+
+**The image owns the php healthcheck; compose sets only its timing.**
+Decision: the `php-app` image ships `docker/php/healthcheck.sh` as
+`/usr/local/bin/healthcheck.sh`, and the Dockerfile `HEALTHCHECK` calls it in
+exec form. The compose `php` `healthcheck:` carries only `interval`,
+`timeout`, `retries` and `start_period`. The script runs `cgi-fcgi` with an
+empty environment and, on failure, prints its exit code and the first 300
+bytes of its output, which Docker keeps in `.State.Health.Log`. No automated
+regression check: the sample suite cannot reach a Docker healthcheck.
+Why: `cgi-fcgi` forwards its environment to FPM as FastCGI params, and FPM
+closes the connection once those pass about 8 KB, so the check must not
+depend on how much configuration the container carries. With one copy of the
+test, a compose file cannot drift from the image, and an older image paired
+with a newer compose file still runs its own test.
+Evidence: live-verified 2026-12-10, PHP 8.5, Compose v5.8.0. In a throwaway
+container with the environment padded, the previous inline check failed from
+about 8 KB (`fcgi_get_params()` in FPM's `main/fastcgi.c` rejects a pair that
+does not end inside its record); the script passed at every size through
+32 KB. A `healthcheck:` with timing keys only renders no `test`, and the
+container's `Config.Healthcheck.Test` is the image's with compose's interval.
+Other Compose versions not run.
+Revisit when: `healthcheck.sh` changes. Re-run the padded-environment check
+through 32 KB, and keep pass/fail at "FPM answers `/ping`": nginx, ws and cron
+wait on php being healthy, so checking a dependency there would turn that
+dependency's blip into a refused start on the next recreate.
