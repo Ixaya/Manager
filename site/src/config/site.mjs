@@ -20,7 +20,7 @@ export const LOCALES = [
 ];
 
 /** Routes the site cannot exist without. A missing one fails the build. */
-export const REQUIRED_ROUTES = ['/', '/how-it-works', '/start', '/modules', '/license'];
+export const REQUIRED_ROUTES = ['/', '/how-it-works', '/start', '/modules', '/license', '/demo'];
 
 /** Linked from the footer only, as the site map places it. */
 export const FOOTER_ROUTES = ['/license'];
