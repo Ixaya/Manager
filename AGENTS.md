@@ -51,7 +51,7 @@ system/
 ├── skills/             # Agent skills (SKILL.md format) — conventions source of truth
 └── third_party/        # MX (HMVC), BE (Ion Auth fork), REST_Controller
 sample/                 # project scaffold — copied ONCE into new projects
-extras/                 # legacy CI3 example projects — `export-ignore`d, never ships
+extras/                 # tools a project can merge into its application (e.g. sepomex) — `export-ignore`d, never ships
 patches/                # composer patches for dependencies
 framework/              # framework-repo-only, never shipped: docs/, phpstan-bootstrap.php
 .github/                # GitHub's own metadata (SECURITY.md) — like README, edited only on request
@@ -146,14 +146,10 @@ package alias → `MY_`/`APP_`) is in `framework/docs/architecture/`.
   layer instead. The BE Ion Auth fork carries a documented set of deliberate edits
   and purposeful deviations — see `framework/docs/development/auth-upstream.md`
   before/after any upstream merge.
-- **`extras/` is legacy example code, not a pattern source.** It is kept so
-  legacy CI3 projects can see the shapes they are upgrading from, and it is
-  `export-ignore`d, so it never reaches a consuming project. Do not homologate
-  it, do not fix its drift, and never cite it as an example of how this
-  framework is written; a sweep that finds something there notes it and moves
-  on. Counting it in a corpus survey is fine and occasionally useful — it is
-  the largest body of real historical code — but a corpus *fix* stops at
-  `system/` and `sample/`.
+- **`extras/` holds maintained tools a project merges into its own application**.
+  It is `export-ignore`d, so it never reaches a consuming project through 
+  Composer, and it is held to the same gates and conventions as `system/` and 
+  `sample/` (PHPStan, the fixer, the skills).
 - **Comments are short and rare, not documentation.** Inline: 1–2 lines, 4
   max, only for a non-obvious constraint/gotcha the code can't express —
   never restate what the code does. PHPDoc: short, caller-facing only. Full

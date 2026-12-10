@@ -77,12 +77,47 @@ state, just `$_container` set before `parent::__construct()`. Copy that
 pattern for a project's own base controller(s); see
 `docs/development/frontend-theming.md`
 for adding a real theme (assets, a `$_theme` value, header/footer content) on
-top of it. `Admin_Controller` and `Private_Controller` (session-based
-admin/private page controllers, gated on an Ion Auth group) have no shipped
-example; the `ixaya/manager` source repository has a legacy shape to port
-(framework repo only, not shipped — a shape, not a style to copy) at
-`extras/backend/application/core/Admin_Controller.php` and
-`extras/site_cms/application/core/Private_Controller.php`.
+top of it.
+
+Session-based pages gated on an Ion Auth group are a base controller too.
+Minimal shapes (add themes, flash messages and redirects to taste):
+
+```php
+class Admin_Controller extends MY_Controller
+{
+	protected string $group_needed = 'admin';
+
+	public function __construct()
+	{
+		$this->_container = 'admin';
+		$this->session_enabled = true;
+		parent::__construct();
+
+		$this->load->library('ion_auth');
+		if (!$this->ion_auth->logged_in()) {
+			redirect('/auth');
+		}
+
+		if (!$this->ion_auth->in_group($this->group_needed)) {
+			redirect('/');
+		}
+	}
+}
+
+class Private_Controller extends MY_Controller
+{
+	public function __construct()
+	{
+		$this->session_enabled = true;
+		parent::__construct();
+
+		$this->load->library('ion_auth');
+		if (!$this->ion_auth->logged_in()) {
+			redirect('/');
+		}
+	}
+}
+```
 
 ## Request language
 
