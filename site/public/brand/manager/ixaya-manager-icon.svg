@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ixaya Manager: the module grid and the piece that joins it">
+  <title>Ixaya Manager</title>
+  <!-- verb: coordinate · glyph: la trama y la pieza que entra · field #2E4E6A, glyph #F5F3EE -->
+  <rect id="campo" width="512" height="512" fill="#2E4E6A"/>
+  <rect id="modulo-1" x="96" y="96" width="124" height="124" rx="22" fill="#F5F3EE"/>
+  <rect id="modulo-2" x="270" y="96" width="124" height="124" rx="22" fill="#F5F3EE"/>
+  <rect id="modulo-3" x="96" y="270" width="124" height="124" rx="22" fill="#F5F3EE"/>
+  <rect id="pieza" x="312" y="312" width="104" height="104" rx="20" fill="#F5F3EE"/>
+</svg>
