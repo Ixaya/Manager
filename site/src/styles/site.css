@@ -84,14 +84,18 @@ svg {
 .site-header__inner {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2) var(--space-5);
   padding-block: var(--space-3);
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-1));
   font-weight: 650;
   font-size: var(--text-lg);
+  line-height: var(--leading-tight);
   letter-spacing: -0.01em;
   color: var(--color-ink);
   text-decoration: none;
