@@ -1,0 +1,171 @@
+# NOTICE
+
+Ixaya Manager is an HMVC framework, a superset of CodeIgniter 3.
+
+Copyright (c) 2018 Ixaya. The package is distributed under the MIT License — the
+full text is in [`LICENSE`](LICENSE). That license requires the copyright notice
+and the permission notice to travel with every copy of the software or of a
+substantial portion of it; this file exists so that a recipient of the package
+has both.
+
+Nothing in this file changes the terms under which the package is distributed.
+It records what inside the package Ixaya did not write from scratch, where it
+came from, and under which terms it is redistributed here.
+
+## 1. CodeIgniter 3 — configuration files reproduced in this package
+
+Most of the CodeIgniter 3 base reaches a consumer as a Composer dependency
+(`nielbuys/framework`, MIT) and is not redistributed by this package. The files
+below are the exception: they are copies of that package's `application/config/`
+files, adapted by Ixaya (values, paths, comments) and shipped inside this
+package. The copyright and permission notices of the original work therefore
+have to accompany them, and the MIT permission notice is quoted in full in §4.
+
+- Origin: CodeIgniter 3, as published in `nielbuys/framework` 3.1.25 — the
+  dependency declared in `composer.json`.
+- Copyright line of that package's `license.txt`:
+  `Copyright (c) 2019 - 2022, CodeIgniter Foundation`.
+- Neither the files in the table nor the upstream originals they were copied
+  from carry a copyright header of their own, so the two earlier lines of this
+  lineage are stated here, as they stand in `sample/public/index.php`:
+  `Copyright (c) 2008 - 2014, EllisLab, Inc. (https://ellislab.com/)` and
+  `Copyright (c) 2014 - 2016, British Columbia Institute of Technology
+  (http://bcit.ca/)`.
+- License: MIT (<https://opensource.org/licenses/MIT>).
+
+| File in this package | Reproduced from `nielbuys/framework` | Lines shared¹ |
+| --- | --- | --- |
+| `system/package/config/user_agents.php` | `application/config/user_agents.php` | 187 / 192 (97%) |
+| `system/package/config/doctypes.php` | `application/config/doctypes.php` | 19 / 21 (90%) |
+| `system/package/config/foreign_chars.php` | `application/config/foreign_chars.php` | 87 / 97 (90%) |
+| `system/package/config/migration.php` | `application/config/migration.php` | 44 / 51 (86%) |
+| `system/package/config/profiler.php` | `application/config/profiler.php` | 6 / 8 (75%) |
+| `system/package/config/memcached.php` | `application/config/memcached.php` | 6 / 10 (60%) |
+| `system/config/mimes.php` | `application/config/mimes.php` | 98 / 182 (54%) |
+| `system/config/constants.php` | `application/config/constants.php` | 31 / 62 (50%) |
+| `system/config/hooks.php` | `application/config/hooks.php` | 4 / 6 (67%) |
+| `sample/application/config/autoload.php` | `application/config/autoload.php` | 66 / 74 (89%) |
+| `sample/application/config/config.php` | `application/config/config.php` | 245 / 323 (76%) |
+| `sample/application/config/routes.php` | `application/config/routes.php` | 32 / 46 (70%) |
+
+¹ Meaningful lines shared: non-empty lines longer than 12 characters that appear
+verbatim in both files, over the meaningful lines of the file in this package.
+It measures how much of each file is the original text; it is not a percentage
+of the file that Ixaya wrote.
+
+`sample/public/index.php` descends from the same work but is deliberately absent
+from the table: it keeps its original header verbatim — the MIT permission
+notice plus the EllisLab and British Columbia Institute of Technology copyright
+lines. That header must not be removed or altered; it is the notice for that
+file.
+
+The same holds for the 26 system language files under `system/package/language/`
+(Japanese and Spanish), which are translations contributed to the CodeIgniter
+community and keep their own header: `Copyright (c) 2014 - 2017, British
+Columbia Institute of Technology`, MIT. Those headers must be kept as they are.
+
+The directory guards (`index.html`), the `.htaccess` stubs and the error page
+templates under `sample/application/views/errors/html/` also reproduce the
+framework's boilerplate. They are a few lines of generic markup and configuration, so they are not
+listed file by file; they are covered by this section.
+
+The `extras/` tree is not part of the distributed package — it is
+`export-ignore`d — but it is published in the repository, and it carries
+further copies of the framework's error page templates and of its `routes.php`
+skeleton; this section covers those as well.
+
+## 2. Third-party components committed under `system/third_party/`
+
+Everything under `system/third_party/` is a committed copy, not a Composer
+dependency: it is kept close to upstream so future merges stay clean, and each
+deliberate Ixaya deviation is recorded in `framework/docs/development/` (that
+directory is `export-ignore`d and does not reach consumers).
+
+### MX — Modular Extensions / HMVC 5.5
+
+- Copyright (c) 2011, 2015 Wiredesignz.
+- License: MIT (per-file header).
+- Upstream: Wiredesignz, Modular Extensions HMVC. No active upstream release
+  cadence; the upstream copy dates from 2015.
+- In this package: `system/third_party/MX/` (9 files).
+- Modified by Ixaya; every deliberate behavioral edit is recorded in
+  `framework/docs/development/mx-upstream.md`.
+
+### Ion Auth — CI3 backport of the CI4 fork
+
+- Authors: Ben Edmunds, Phil Sturgeon, Benoit VRIGNAUD; CI4-to-CI3 backport and
+  local modifications by Humberto (Ixaya).
+- License: MIT (per-file header).
+- Upstream: <https://github.com/benedmunds/CodeIgniter-Ion-Auth> (4.0.3 lineage).
+- In this package: `system/third_party/BE/Ion_auth.php`,
+  `system/third_party/BE/Ion_auth_model.php`, plus the derived configuration
+  `system/package/config/ion_auth.php` and the language files
+  `system/package/language/{english,japanese,spanish}/{auth_lang,ion_auth_lang}.php`.
+- Modified by Ixaya; the re-merge rules and the purposeful deviations are
+  recorded in `framework/docs/development/auth-upstream.md`.
+
+### codeigniter-restserver
+
+- Authors: Phil Sturgeon, Chris Kacerguis.
+- License: MIT.
+- Upstream: <https://github.com/chriskacerguis/codeigniter-restserver> (3.0.0
+  lineage).
+- In this package: `system/third_party/REST_Controller.php` — upstream-tracked,
+  local edits recorded in `framework/docs/development/restserver-upstream.md` —
+  and `system/third_party/RestServer/Rest_key_model.php`, where the upstream
+  Keys *controller* was converted into a model by Ixaya.
+
+### Format class — from codeigniter-restserver
+
+- Authors: Phil Sturgeon, Chris Kacerguis, @softwarespot.
+- License: **DBAD** (<http://www.dbad-license.org/>). This single file is not
+  MIT; the rest of the RestServer code above is.
+- In this package: `system/third_party/RestServer/Format.php` — the upstream
+  3.0.0 file with its formatting normalised, the class renamed `RS_Format`, the
+  format constants declared `public`, `$_CI` changed from private to protected,
+  one `@phpstan-consistent-constructor` annotation added, and one behavioural
+  difference: `to_csv()` returns `''` instead of `NULL` when the temporary
+  stream cannot be opened.
+
+### Tettei Seeder
+
+- Copyright (c) 2015 Kenji Suzuki.
+- License: BSD 3-Clause.
+- Upstream: <https://github.com/kenjis/codeigniter-tettei-apps>.
+- In this package: `system/third_party/Tettei/Seeder.php`.
+
+## 3. Composer dependencies
+
+Other Composer dependencies are not redistributed by this package: they are
+installed under `vendor/` and each ships its own license and notices. That
+includes the CodeIgniter 3 base itself, which arrives as `nielbuys/framework`
+(MIT) — with the exception recorded in §1.
+
+## 4. The MIT permission notice, verbatim
+
+Quoted from `license.txt` of `nielbuys/framework` 3.1.25, the notice that has to
+accompany the files listed in §1:
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2019 - 2022, CodeIgniter Foundation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
