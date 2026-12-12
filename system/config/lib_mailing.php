@@ -10,7 +10,8 @@ $email_base_config['useragent'] = mgr_env('LIB_MAIL_USERAGENT', null); // "_user
 $email_base_config['mailtype'] = 'html';
 $email_base_config['wordwrap'] = true;
 $email_base_config['charset']  = 'utf-8';
-$email_base_config['newline']  = '\r\n';
+$email_base_config['newline']  = "\r\n";
+$email_base_config['crlf']     = "\r\n";
 
 // Config
 $email_config['default']['protocol']    = mgr_env('LIB_MAIL_CF_DEFAULT_PROTOCOL', 'smtp'); // 'smtp/sendmail/sendgrid'
