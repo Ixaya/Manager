@@ -532,8 +532,8 @@ $table_property
 
 	/**
 	 * Per-key env resolution report: which layer answered (process env,
-	 * $_ENV, .env.priv, .env) with set-state and length. Values are never
-	 * printed — every key is treated as secret.
+	 * $_ENV, or the env file that answered, suffix included) with set-state
+	 * and length. Values are never printed — every key is treated as secret.
 	 *
 	 * With a key argument, checks that single key; with none, checks the
 	 * keys the framework cannot run without.
@@ -559,7 +559,7 @@ $table_property
 			$row = Env_lib::resolve_source($check_key, $ci_env);
 
 			echo sprintf(
-				"%-36s source=%-12s set=%-3s len=%d" . PHP_EOL,
+				"%-36s source=%-17s set=%-3s len=%d" . PHP_EOL,
 				$check_key,
 				$row['source'],
 				$row['set'] ? 'yes' : 'NO',

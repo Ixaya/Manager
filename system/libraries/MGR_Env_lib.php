@@ -70,6 +70,9 @@ class MGR_Env_lib
 	 * first source that mentions the key even if blank: a blank .env.priv
 	 * hides .env in the merged cache, it does not fall through to it.
 	 *
+	 * File sources are labelled with the file that answered, suffix included
+	 * (`.env.local`, `.env.local.priv`), not the unsuffixed base name.
+	 *
 	 * @return array{source: string, set: bool, length: int}
 	 */
 	public static function resolve_source(string $key, ?string $enviorment = null): array
@@ -85,14 +88,16 @@ class MGR_Env_lib
 			return ['source' => '$_ENV', 'set' => self::process_value($value, null, true) !== null, 'length' => strlen($value)];
 		}
 
-		$priv = self::parse_file(static::get_file_path($enviorment, true));
+		$priv_path = static::get_file_path($enviorment, true);
+		$priv      = self::parse_file($priv_path);
 		if (isset($priv[$key])) {
-			return ['source' => '.env.priv', 'set' => self::process_value($priv[$key], null, true) !== null, 'length' => strlen($priv[$key])];
+			return ['source' => basename((string) $priv_path), 'set' => self::process_value($priv[$key], null, true) !== null, 'length' => strlen($priv[$key])];
 		}
 
-		$base = self::parse_file(static::get_file_path($enviorment, false));
+		$base_path = static::get_file_path($enviorment, false);
+		$base      = self::parse_file($base_path);
 		if (isset($base[$key])) {
-			return ['source' => '.env', 'set' => self::process_value($base[$key], null, true) !== null, 'length' => strlen($base[$key])];
+			return ['source' => basename((string) $base_path), 'set' => self::process_value($base[$key], null, true) !== null, 'length' => strlen($base[$key])];
 		}
 
 		return ['source' => 'MISSING', 'set' => false, 'length' => 0];
