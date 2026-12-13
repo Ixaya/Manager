@@ -16,7 +16,8 @@ through `$this`, exactly as a controller or a model does:
 ```text
 tests/
 ├── Bootstrap.php        boots the framework once per process
-├── support/             CITestCase, AuthTestCase (base classes)
+├── support/             CITestCase, AuthTestCase, DynProbeFixture, MigrationBuilderHarness
+├── reports/logs/        JUnit output (phpunit.xml)
 └── unit/
     ├── example/         "Example Tests"  — DB-free smoke check
     ├── auth/            "Auth"           — DB-backed, the worked reference

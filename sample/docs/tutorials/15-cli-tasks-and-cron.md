@@ -225,9 +225,13 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/reports/crons_re
 `403`, not `200`, and no work done. The refusal comes from the base class's
 constructor (`is_cli()`), routed through the framework's exception handler, so it
 is a forbidden request rather than a server error — and it is not logged as one.
-A controller that keeps another parent can get the same behaviour with the
-dispatch guard trait, but a task that extends `CI_Controller` merely *looks*
-like a task: anyone with the URL runs it, with the web user's identity.
+The dispatch guard trait is a separate piece: it wraps the call and hands the
+exception to `MGR_Exceptions`, which writes `**ERROR(500)**` to stderr and exits
+`1`. It never checks `is_cli()`, so a task that extends `CI_Controller` and uses
+the trait merely *looks* like a task: it still answers over HTTP with the web
+user's identity, and anyone with the URL runs it. Keeping another parent means
+putting the `is_cli()` check in your own constructor — that is what
+`manager/tools` does.
 
 ## 5. The scheduler runs one line
 
@@ -299,17 +303,24 @@ bash bin/cli_run.sh manager/tools/help
 ```text
 Available commands (php index.php manager/tools/<command>) — <arg> required, [arg] optional
 
-  migrate [version=latest] [module_key=all] [confirm_downgrade]  Run pending migrations. …
-  migrate_database [connection] [module_key=all] [version=latest] [confirm_downgrade] Run migrations on one database connection only. …
-  plan                                                           Per-module migration status: current/latest/pending per database, plus skipped when …
+  migrate [version=latest] [module_key=all] [confirm_downgrade]  Run pending migrations. module_key=all (default) runs every target forward; a specific module_key with version=latest (default) runs only that target, forward to its own latest — never down(). An exact version below that target's current one runs down() instead — refused unless confirm_downgrade=1.
+  migrate_database [connection] [module_key=all] [version=latest] [confirm_downgrade] Run migrations on one database connection only. See migrate for module_key/version/confirm_downgrade.
+  plan                                                           Per-module migration status: current/latest/pending per database, plus skipped when a project lists migrations to skip.
   version_list [module_key=all] [database=default]               List recorded migration versions (or one module's migration files).
   version_set <version> [module_key=app] [database]              Force the recorded migration version without running migrations.
-  migration_file <name> <module> [database] [force_modification] Print a `cat > ... <<'MGR_EOF'` command that writes an auto-versioned migration file …
-  model_file <name> <module> [table]                             Print a `cat > ... <<'MGR_EOF'` command that writes a new MY_Model skeleton …
-  generate_enc_key [cipher|bytes]                                Generate a random hex key: sized for the configured cipher …
+  migration_file <name> <module> [database] [force_modification] Print a `cat > ... <<'MGR_EOF'` command that writes an auto-versioned migration file (_v{n} if the name already exists in that module) — paste it into a host shell. force_modification=1 starts a table with pre-tool history at _v2 instead of a fresh create.
+  migration_path <name> <module> [database] [force_modification] Print the auto-versioned name + destination path for a migration, as JSON. See migration_file for force_modification.
+  model_file <name> <module> [table]                             Print a `cat > ... <<'MGR_EOF'` command that writes a new MY_Model skeleton in the given module, optionally overriding $table_name — paste it into a host shell.
+  generate_enc_key [cipher|bytes]                                Generate a random hex key: sized for the configured cipher (default), for a cipher name, or an explicit byte count.
   claim_admin                                                    One-shot: rotate the seeded admin's factory password and print the new one.
-  env_check [key]                                                Per-key env source report (values never printed). …
+  env_check [key]                                                Per-key env source report (values never printed). No key = framework must-haves.
   log_check                                                      Log destination report: path, ownership and whether appends actually succeed.
+  log_prune [streams=all] [dry_run=0]                            Retention for the app's own logs: gzip aged app/ files, delete aged gz archives, copytruncate oversized cli/ job logs, delete aged api_log rows. streams: all (default) | app | cli | api. dry_run=1 prints the plan and changes nothing.
+  cli_exec <module> <library> <function> [identifier]            Run a library call in-process (async_exec_lib dispatch target).
+  modules [action=list] [module=all] [--lint]                    Module registry: list every module with its version, contract and state, or verify the manifests against the contract (--lint adds the class-name isolation lint). Exits non-zero when a manifest fails.
+  message [name]                                                 Smoke-test echo.
+  help                                                           This list.
+
 ```
 
 Several of those exist because somebody reinvented them badly: `env_check`

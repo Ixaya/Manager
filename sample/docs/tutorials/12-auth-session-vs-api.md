@@ -504,7 +504,7 @@ attempts_cleared=true
 ```
 
 The second redemption is the row that matters. Setting the password nulls the
-code columns, and validation requires a non-null code — so a leaked link is
+code, and validation requires a non-null code — so a leaked link is
 worth one use, not a permanent master key. The headers carry no plaintext code
 in any of these outputs, and none should ever be logged.
 
