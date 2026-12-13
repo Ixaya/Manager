@@ -1,6 +1,6 @@
 ---
 title: "Tutorials"
-description: "Ten tutorials in order: a first page, a module, a table and its migration, a REST endpoint, a typed model, permissions, jobs, uploads and packaging."
+description: "Tutorials in order, each ending in something that runs: a page, a module, a table, REST, permissions, sessions, tenancy, cache, CLI, deploy and tests."
 lang: en
 nav_label: "Tutorials"
 order: 4
@@ -65,6 +65,42 @@ tutorials:
     builds: "A project moved to the next release by reading its upgrade note, with the checks it asks for"
     minutes: 20
     requires: "1"
+  - number: 12
+    slug: "12-auth-session-vs-api"
+    title: "Login, session and the sessionless API"
+    builds: "A page that keeps a session and an API that keeps nothing, with a lockout and a single-use reset code"
+    minutes: 30
+    requires: "6"
+  - number: 13
+    slug: "13-multi-tenant-client-id"
+    title: "Multi-tenant by client_id"
+    builds: "Two tenants in one database, isolated by a column and by the caller's own row"
+    minutes: 30
+    requires: "12"
+  - number: 14
+    slug: "14-cache-is-not-storage"
+    title: "Cache and TTL without lying to yourself"
+    builds: "A cached count that is right when the cache is cold, stale by TTL, and invalidated by the write"
+    minutes: 25
+    requires: "13"
+  - number: 15
+    slug: "15-cli-tasks-and-cron"
+    title: "CLI tasks and cron, one module at a time"
+    builds: "A module task the scheduler runs, with the exit codes a monitor reads"
+    minutes: 25
+    requires: "2"
+  - number: 16
+    slug: "16-production-images-and-migrations"
+    title: "Putting it in production: images and migrations"
+    builds: "A deploy order where the schema is current before the new code takes traffic"
+    minutes: 30
+    requires: "3"
+  - number: 17
+    slug: "17-testing-the-sample-suite"
+    title: "Testing your application: the suite you inherit"
+    builds: "A test of your own in the suite the scaffold ships, red before the fix and green after"
+    minutes: 30
+    requires: "1"
 ---
 
 # Tutorials
@@ -78,13 +114,14 @@ from them — number, title, what you build, how long it takes and what it requi
 here when its document is part of the release you installed, so the list never promises a page that does
 not exist; reading it on the site and in `vendor/ixaya/manager/` gives you the same text.
 
-The order runs from the first request to distribution: serve a page, add a module, give it a table and a
-migration, put a REST endpoint behind an API key, model the data properly, add users and permissions,
-move slow work to the background, handle files, package the module, and upgrade the project by reading
-what changed.
+The order runs from the first request to a deploy you can trust: serve a page, add a module, give it a
+table and a migration, put a REST endpoint behind an API key, model the data properly, add users and
+permissions, move slow work to the background, then keep a session apart from a stateless API, isolate
+tenants by `client_id`, use the cache without letting it lie to you, run tasks from cron with the exit
+codes a monitor reads, put the images in production so the schema is current before the new code takes
+traffic, and write a test of your own in the suite the scaffold ships.
 
 <!-- gate(site build): render the table from the `tutorials` array in frontmatter. Each row is
 `number | title | builds | minutes + " min" | requires`, following MAPA-SITIO §2.4. Render only rows whose
-document exists at sample/docs/tutorials/{slug}.md — as of 2026-12-09 that directory does not exist, so the
-honest render is the prose above with an empty table. `minutes` values are the estimates in
-PLAN-TUTORIALES §1 and must be replaced with measured values when each tutorial is written. -->
+document exists at sample/docs/tutorials/{slug}.md, so a row whose tutorial is not written yet stays out of
+the table. `minutes` values are reading-plus-running estimates, not measurements. -->
