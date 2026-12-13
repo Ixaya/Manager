@@ -59,8 +59,8 @@ RUN set -eux; \
     php /tmp/pie.phar install msgpack/msgpack-php:3.0.1; \
     rm -rf /tmp/pie.phar /tmp/pear; \
     apk del --no-network .build-deps; \
-    # bin/cli_run.sh (and any tooling) hard-codes /usr/bin/php; the FPM image
-    # ships php at /usr/local/bin/php, so provide the expected path.
+    # FPM ships php at /usr/local/bin/php; /usr/bin/php stays aliased for
+    # tooling (crontabs, deploy scripts) that assumes the FHS path.
     ln -sf /usr/local/bin/php /usr/bin/php
 
 # Activates php.ini-production as the base config — conf.d/ overrides win
