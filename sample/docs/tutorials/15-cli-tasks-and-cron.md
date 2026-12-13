@@ -162,7 +162,8 @@ Two details are not decoration. `parent::__construct()` runs first, so the HTTP
 refusal happens before a model or a library is loaded. And the library loads the
 database itself: a CLI process has no request that loaded it, and
 `$CI->db` on an unloaded connection is the most common way a task that works in
-the browser dies in the scheduler.
+the browser dies in the scheduler. (Tutorial 17 gives `sync_all()` a tenant
+argument and a test that proves it — the two-line change it shows.)
 
 ## 3. Success and failure, as the shell sees them
 
