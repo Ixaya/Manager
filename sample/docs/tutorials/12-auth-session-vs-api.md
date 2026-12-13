@@ -177,6 +177,10 @@ class Web_login extends MY_Controller
 }
 ```
 
+`whoami()` is the smallest possible check of a session: it asks the server who
+you are and answers nothing else. The next tutorial adds `logout()` and the
+tenant field to this same file.
+
 Log in and keep the cookie in a jar:
 
 ```bash
