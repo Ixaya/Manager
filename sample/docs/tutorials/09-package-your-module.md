@@ -244,8 +244,8 @@ loudly. Either way the refusal is logged with the module and the reason.
 
 The registry needs a hook, because the framework has to be told when to ask. It
 ships commented out in `application/config/hooks.php`; uncomment this
-registration (the `locations()` and `init()` blocks in the same file are two
-other jobs — `locations()` is what first-party modules need to route):
+registration (the `init` block in the same file is a different job: it
+force-loads the MGR libraries for a base controller's constructor):
 
 ```php
 $hook['post_controller_constructor'][] = [
@@ -421,7 +421,7 @@ that find your call sites.
   **with** the framework, and the manifest shape it declares.
 - `system/libraries/MGR_Module_lib.php` — the registry: `enabled()`, `all()`,
   `verify()`, `routing_refusal()` and the rules behind each message.
-- `system/hooks/MGR_Bootstrap.php` — `modules()` and the other two
-  registrations, `locations()` and `init()`.
+- `system/hooks/MGR_Bootstrap.php` — `modules()` and the other registration,
+  `init()`.
 - The `mgr-cli-modules` skill — how a module is laid out, and how a controller is
   reachable from both the web and the command line.
