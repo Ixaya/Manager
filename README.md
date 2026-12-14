@@ -370,3 +370,10 @@ application/modules/blog/
 - **`bin/`** - Command-line scripts and utilities
 - **`private/`** - Private files not accessible via web
 - **`patches/`** - Compatibility patches for dependencies
+
+---
+
+## Contributing
+
+Setting up the framework locally, running the quality gates and the test suite, and the commit, tag and changelog conventions this repository follows: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security problems go to [`.github/SECURITY.md`](.github/SECURITY.md), never to a public issue.
+
