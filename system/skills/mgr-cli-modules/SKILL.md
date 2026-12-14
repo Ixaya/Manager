@@ -147,6 +147,10 @@ Each module under `application/modules/{name}/` is self-contained:
 
 ```
 {module}/
+├── module.json         # manifest: name, contract, version, manager, title,
+│                       #   description, license (+ optional requires/provides/
+│                       #   tables/entrypoint); a first-party module omits
+│                       #   version and manager
 ├── controllers/        # web + controllers/api/ for REST endpoints
 ├── models/
 ├── views/
@@ -154,8 +158,41 @@ Each module under `application/modules/{name}/` is self-contained:
 ├── helpers/
 ├── language/
 ├── config/
+├── contracts/          # interfaces this module publishes as ports
 └── migrations/{conn}/  # per-connection, versioned independently (see mgr-migrations)
 ```
+
+A new module needs a `module.json` at its root: `version` is the module's own
+`MAJOR.MINOR.PATCH`, `manager` the framework release it needs (`"^2.5"`), and
+`tables` the prefixes of every table its migrations create. Validate it with
+`manager/tools modules verify` (add `--lint` to catch a class name that collides
+with a framework class or uses the reserved `MY_`/`APP_` prefixes). What each
+field means and the five rules are in the repository's
+`framework/docs/modules/contract-v1.md` (this repo only — it is not shipped
+inside the package).
+
+A module written by Ixaya is **first-party** and lives in the framework
+repository's `modules/` (it ships as `vendor/ixaya/manager/modules/`); a module
+written by somebody else is third-party and lives in the project's
+`application/modules/`. The difference is in the manifest, not in the layout: a
+first-party module declares neither `version` nor `manager`, because both come
+from the framework release it ships with. `modules verify` reads the location a
+module was found in and applies the right field list, so a first-party module
+without those two fields is valid. First-party modules may also change
+`system/` — with an entry in `system/docs/upgrading/<version>.md` in the same
+change; that rule and the first-party/third-party table are in
+`framework/docs/modules/contract-v1.md` §2.1, and `modules/README.md` states the
+convention where the modules are.
+
+The manifest is enforced only when the project turns the registry on
+(`modules_registry` in `application/config/modules.php`, plus `MGR_Bootstrap::modules()`
+registered on `post_controller_constructor` — `pre_controller` has no
+super-object to read config from). Until then a module is active because its
+directory is there, and listing it in the config only prepares the switch.
+Routing into a first-party module needs one more registration,
+`MGR_Bootstrap::locations()` on `pre_system`: MX resolves the request in the
+router's constructor, before `pre_controller` could add a location. `modules
+verify` does not need it.
 
 The only module shipped by the framework is `manager` (CLI tools, migrations
 runner, seeds, health checks, WebSocket), inside the vendor package at
@@ -187,7 +224,11 @@ Routing: `/{module}/{controller}/{method}` resolves automatically;
 (`/{module}/api/{controller}/{method}`). Vendor-package modules (e.g.
 `manager`) are registered as an extra module location in
 `application/config/config.php` and are reachable the same way — the app can
-shadow/extend them with a module of the same name.
+shadow/extend them with a module of the same name. The package's first-party
+`modules/` is the exception: it is registered by
+`MGR_Bootstrap::locations()` on `pre_system`, because MX resolves the request
+before `pre_controller` runs. It sits after `application/modules/` and before
+`system/package/modules/`, so the project can still shadow it.
 
 When creating a new module: create only the directories you need (plus
 `migrations/{conn}/` if it owns tables), follow the structures above, and add

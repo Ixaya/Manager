@@ -1,0 +1,9 @@
+{
+	"name": "admin",
+	"contract": 1,
+	"version": "1.0.0",
+	"manager": "^2.5",
+	"title": "Admin REST API",
+	"description": "Dashboard and system-user endpoints of the scaffold's admin module.",
+	"license": "MIT"
+}
