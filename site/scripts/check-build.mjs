@@ -110,7 +110,10 @@ for (const file of htmlFiles) {
     imageCount += 1;
     const tag = match[0];
     const alt = /\salt="([^"]*)"/.exec(tag);
-    if (!alt || alt[1].trim() === '') problems.push(`${relative}: <img> without alt text: ${tag.slice(0, 80)}`);
+    // `alt=""` is how WCAG marks a decorative image (H67): the header glyph sits in
+    // a link the wordmark already names, so announcing it again is the defect.
+    // A missing attribute is still a problem: nobody decided anything there.
+    if (!alt) problems.push(`${relative}: <img> without alt text: ${tag.slice(0, 80)}`);
   }
 
   for (const match of html.matchAll(/<(script|link|img|iframe|source|video|audio)\b[^>]*?(?:src|href)="(https?:\/\/[^"]+)"/g)) {
