@@ -32,6 +32,8 @@ The framework is **always consumed as a Composer dependency**: your project boot
 
 This is the quick version. If you want a more in depth guide follow `system/docs/setup.md` instead, which covers this setup in full.
 
+If you have never run this framework before, start with the first tutorial instead — five steps, each with the command and the output it produces, ending with your project answering over HTTP: [`sample/docs/tutorials/01-first-page.md`](sample/docs/tutorials/01-first-page.md).
+
 ### Requirements
 
 - PHP 8.3+

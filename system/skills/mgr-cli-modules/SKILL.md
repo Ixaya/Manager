@@ -147,6 +147,9 @@ Each module under `application/modules/{name}/` is self-contained:
 
 ```
 {module}/
+├── module.json         # manifest: name, contract, version, manager, title,
+│                       #   description, license (+ optional requires/provides/
+│                       #   tables/entrypoint)
 ├── controllers/        # web + controllers/api/ for REST endpoints
 ├── models/
 ├── views/
@@ -154,8 +157,24 @@ Each module under `application/modules/{name}/` is self-contained:
 ├── helpers/
 ├── language/
 ├── config/
+├── contracts/          # interfaces this module publishes as ports
 └── migrations/{conn}/  # per-connection, versioned independently (see mgr-migrations)
 ```
+
+A new module needs a `module.json` at its root: `version` is the module's own
+`MAJOR.MINOR.PATCH`, `manager` the framework release it needs (`"^2.5"`), and
+`tables` the prefixes of every table its migrations create. Validate it with
+`manager/tools modules verify` (add `--lint` to catch a class name that collides
+with a framework class or uses the reserved `MY_`/`APP_` prefixes). What each
+field means and the five rules are in the repository's
+`framework/docs/modules/contract-v1.md` (this repo only — it is not shipped
+inside the package).
+
+The manifest is enforced only when the project turns the registry on
+(`modules_registry` in `application/config/modules.php`, plus `MGR_Bootstrap::modules()`
+registered on `post_controller_constructor` — `pre_controller` has no
+super-object to read config from). Until then a module is active because its
+directory is there, and listing it in the config only prepares the switch.
 
 The only module shipped by the framework is `manager` (CLI tools, migrations
 runner, seeds, health checks, WebSocket), inside the vendor package at
