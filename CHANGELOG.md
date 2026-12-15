@@ -6,8 +6,9 @@ publican como `MAJOR.MINOR.PATCH`, sin prefijo `v`.
 
 Cada entrada describe lo que cambia en el código, la configuración o la
 actualización de un proyecto. El detalle de un cambio de esquema o de uno que
-exige acción en el proyecto está en `system/docs/upgrading/<versión>.md`, dentro
-del paquete.
+exige acción en el proyecto está, cuando esa nota existe, en
+`system/docs/upgrading/<versión>.md`, dentro del paquete: no todas las versiones
+publicadas traen una.
 
 ## [2.5.2] - 2026-12-10
 
@@ -54,9 +55,9 @@ Versión de documentación: no cambia ninguna clase ni ningún esquema, y
 ### Changed
 
 - El ejemplo de estructura de módulo del README nombra el modelo y la migración
-  con el prefijo del módulo (`Blog_post`, `20260707120000_Blog_post`), el nombre
-  con el que el cargador resuelve `blog/blog_post`, en lugar de un `Post` que se
-  confunde con el modelo de otro módulo.
+  con el nombre del módulo (`Blog_post`, `20260707120000_Blog_post`), que es el
+  que se escribe al cargarlos (`$this->load->model('blog/blog_post')`), en lugar
+  de un `Post` que se confunde con el modelo de otro módulo.
 - La guía de Docker del scaffold explica que la imagen incluye `application/`, de
   modo que un módulo añadido después de construir no aparece hasta reconstruir, y
   que dos proyectos en el mismo host deben fijar su propio `IMAGE_REPO` y
@@ -165,10 +166,10 @@ Versión de documentación: no cambia ninguna clase ni ningún esquema, y
 - Los métodos de lectura tratan como inexistente una URI con un segmento `..` o
   con punto inicial, un nombre de la familia PHP y una ruta local que no sea un
   fichero regular; un valor guardado en S3 bajo `.cache/…` deja de leerse.
-- Los nueve ayudantes privados de `attachment_lib` pasan a `protected`, y cinco
-  de ellos a `final`: `store_attachment()`, `assert_extra_data_allowed()`,
-  `save_row()`, `discard_stored_file()` y `discard_inserted_row()` no se pueden
-  sobrescribir.
+- Los ayudantes internos de `attachment_lib` quedan en `protected` —nueve en
+  total— y cinco de ellos en `final`: `store_attachment()`,
+  `assert_extra_data_allowed()`, `save_row()`, `discard_stored_file()` y
+  `discard_inserted_row()` no se pueden sobrescribir.
 - Los adjuntos privados se guardan en `private/media/files` por defecto, fuera de
   la raíz web y servidos solo por PHP; antes apuntaban a `s3/media/files`. Para
   mantenerlos en S3 se fija `$private_path` en una subclase propia de
@@ -209,9 +210,10 @@ Versión de documentación: no cambia ninguna clase ni ningún esquema, y
 
 ### Removed
 
-- Los ficheros de idioma que nada cargaba: `flexi_auth_lang.php` y
-  `manager_admin_lang.php`. Un proyecto que cargaba alguno copia el fichero de la
-  versión anterior a su propio `application/language/<idioma>/`.
+- Los tres ficheros de idioma que nada cargaba: `flexi_auth_lang.php` en inglés,
+  y `manager_admin_lang.php` en inglés y en español. Un proyecto que cargaba
+  alguno copia el fichero de la versión anterior a su propio
+  `application/language/<idioma>/`.
 
 ### Fixed
 
@@ -219,6 +221,13 @@ Versión de documentación: no cambia ninguna clase ni ningún esquema, y
   PHP 8.5, y de comprobar el resultado de `imageflip()`, que no devuelve nada.
 - La migración base de Ion Auth pierde el campo `name` duplicado, cuya definición
   posterior ya ganaba: el esquema resultante no cambia.
+
+Las entradas marcadas con el scaffold y con los endpoints del ejemplo describen
+`sample/`, el andamiaje que un proyecto copia una vez: llegan a un proyecto
+nuevo y no a uno existente por `composer update`, así que no dejan nada que
+reconciliar en su instalación. La nota de actualización de esta versión tampoco
+viaja todavía en el paquete: se publica en 2.5.1, como
+`system/docs/upgrading/2.5.0.md`.
 
 ## [2.4.4] - 2026-12-10
 
@@ -230,9 +239,10 @@ todavía no ha subido a 2.5 reciba los avisos legales sin cambiar de minor.
 - `LICENSE` con el texto de la licencia MIT en la raíz del paquete.
 - `NOTICE` con los avisos que la licencia exige que viajen con la copia: las
   copias de los ficheros de configuración de CodeIgniter 3 que este paquete
-  reproduce, con su origen en `nielbuys/framework` 3.1.25; los componentes
-  comprometidos bajo `system/third_party/`; las dependencias de Composer, que no
-  se redistribuyen; y la notificación de permiso de MIT citada íntegra.
+  reproduce, con su origen en `nielbuys/framework` 3.1.25; las copias
+  versionadas en `system/third_party/` con su licencia y su procedencia; las
+  dependencias de Composer, que no se redistribuyen; y el texto completo de la
+  licencia MIT, citado íntegro.
 
 No hay cambios de código: actualizar a 2.4.4 solo añade esos dos ficheros y no
 requiere ninguna acción en el proyecto.
