@@ -105,6 +105,14 @@ Project-wide agent instructions belong in your project's `AGENTS.md` (the cross-
 
 ---
 
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request: it covers local
+setup and the test suite, the commit message format, release tags and what a pull
+request is expected to contain.
+
+---
+
 ## PHP Validations
 
 ### PHP Static Code Analysis
