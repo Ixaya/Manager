@@ -105,6 +105,14 @@ Project-wide agent instructions belong in your project's `AGENTS.md` (the cross-
 
 ---
 
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request: it covers local
+setup and the test suite, the commit message format, release tags and what a pull
+request is expected to contain.
+
+---
+
 ## PHP Validations
 
 ### PHP Static Code Analysis
@@ -370,9 +378,3 @@ application/modules/blog/
 - **`bin/`** - Command-line scripts and utilities
 - **`private/`** - Private files not accessible via web
 - **`patches/`** - Compatibility patches for dependencies
-
----
-
-## Contributing
-
-Setting up the framework locally, running the quality gates and the test suite, and the commit, tag and changelog conventions this repository follows: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security problems go to [`.github/SECURITY.md`](.github/SECURITY.md), never to a public issue.
