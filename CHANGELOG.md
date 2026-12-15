@@ -18,8 +18,10 @@ que un proyecto fusiona en su propia `application/`.
 ### Added
 
 - El módulo de códigos postales de `extras/` se publica con la disposición
-  `modules/admin/` (`controllers/`, `models/`, `migrations/`), la misma que el
-  framework resuelve para un módulo propio, de modo que se fusiona sin renombrar
+  `modules/admin/` que el framework resuelve para un módulo propio: trae el
+  modelo `models/Sepomex.php`, la migración
+  `migrations/default/20200131201518_Sepomex.php` y el cargador SQL de
+  `database/sql/`. No incluye `controllers/`, así que se fusiona sin renombrar
   rutas.
 
 ### Changed
@@ -30,8 +32,12 @@ que un proyecto fusiona en su propia `application/`.
   comprobación de grupo. Están en la skill `mgr-web-controllers` como formas
   mínimas; un módulo nuevo ya no depende de copiar ninguna aplicación completa.
 - El modelo del módulo de códigos postales devuelve `?array` y ordena en
-  `get_all()`, así que una consulta fallida se distingue de un resultado vacío,
-  y la búsqueda por código postal se detiene en la primera fila.
+  `get_all()`, así que una consulta fallida se distingue de un resultado vacío.
+  La consulta por código postal, `get_neighborhoods_by_cp()`, devuelve todas las
+  filas de ese código, ordenadas por estado, municipio y asentamiento; el único
+  método que se queda con la primera fila es
+  `get_cp_by_municipio_and_asentamiento()`, que resuelve el código postal a
+  partir de municipio y asentamiento.
 - PHPStan analiza también `extras/`: una herramienta fusionada se mide con los
   mismos gates que `system/` y `sample/`.
 
@@ -43,9 +49,9 @@ que un proyecto fusiona en su propia `application/`.
 
 Nada de `extras/` llega al paquete y ningún fichero de `sample/` cambia, así que
 esta versión no deja nada que reconciliar tras `composer update`. La comparación
-de un rango de versiones que cruza 2.5.2 lista unas 1.700 eliminaciones bajo
-`extras/`; conviene partir el rango en 2.5.1 y 2.5.2 para leer los cambios
-reales.
+de un rango de versiones que cruza 2.5.2 lista 1.674 ficheros cambiados —1.668 de
+ellos eliminados, todos bajo `extras/`, y 248.071 líneas menos—; conviene partir
+el rango en 2.5.1 y 2.5.2 para leer los cambios reales.
 
 ## [2.5.1] - 2026-12-10
 
