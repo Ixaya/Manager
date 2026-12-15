@@ -327,8 +327,11 @@ subject is 97 characters; the limit is 72
 
 - Format `MAJOR.MINOR.PATCH`, **no `v` prefix**: `2.5.2`, `2.4.4`.
 - Always **annotated** (`git tag -a`), never lightweight. The message travels
-  with the tag and is read; a lightweight tag is a bare pointer with nothing
-  to read.
+  with the tag and is read; a lightweight tag is a bare pointer, and `git tag
+  -n` on it prints the subject of the commit it points at instead of a message
+  written for the release. Most tags published up to `2.5.2` are lightweight;
+  they are history and are not re-cut. From the next release on, every tag is
+  annotated.
 - The message: one line stating the real scope of the release, then a short
   paragraph on what changes for whoever consumes the package. Not `release`,
   not `update`, not `fixes`. A release that only carries legal notices says
@@ -354,7 +357,7 @@ application/config; an existing override keeps working unchanged."
 
 ## CHANGELOG.md
 
-The repository root carries `CHANGELOG.md`, in [Keep a Changelog
+The repository root carries [`CHANGELOG.md`](CHANGELOG.md), in [Keep a Changelog
 1.1.0](https://keepachangelog.com/en/1.1.0/) format and [Semantic Versioning
 2.0.0](https://semver.org/spec/v2.0.0.html).
 
