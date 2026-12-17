@@ -19,7 +19,7 @@
 	},
 	"require": {
 		"php": "^8.3",
-		"nielbuys/framework": "^3.1.25"
+		"nielbuys/framework": "^3.1.26"
 	},
 	"require-dev": {
 		"phpstan/phpstan": "^2.3",
