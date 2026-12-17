@@ -36,8 +36,8 @@ behaves exactly as it did before this file existed.
 |---|---|---|
 | `name` | yes | `[a-z][a-z0-9_]{1,40}`, identical to the directory name. It is the key for routes and migrations |
 | `contract` | yes | Integer. The version of *this* contract the module expects. Today `1` |
-| `version` | yes | `MAJOR.MINOR.PATCH` of the module |
-| `manager` | yes | Version constraint of the framework package, e.g. `"^2.5"`. Supports `^`, `~`, `=`, `<`, `<=`, `>`, `>=`, `X.Y.*`, `\|\|` for OR and space/comma for AND |
+| `version` | yes¹ | `MAJOR.MINOR.PATCH` of the module |
+| `manager` | yes¹ | Version constraint of the framework package, e.g. `"^2.5"`. Supports `^`, `~`, `=`, `<`, `<=`, `>`, `>=`, `X.Y.*`, `\|\|` for OR and space/comma for AND |
 | `title` | yes | Human-readable name, at most 60 characters |
 | `description` | yes | One sentence, at most 160 characters |
 | `license` | yes | SPDX identifier (`MIT`, `Apache-2.0`, …) |
@@ -51,6 +51,89 @@ behaves exactly as it did before this file existed.
 **Unknown fields are errors, not ignored.** A misspelled optional field would
 otherwise disable a feature silently, which is the publisher's mistake to see,
 not the installer's to debug.
+
+¹ Required of every module. There is no shorter field list: a first-party module
+is a Composer package with its own release cadence — see §2.1.
+
+## 2.1 — First-party and third-party modules
+
+The split is about ownership, not about rules. Both kinds are packages published
+as `ixaya-manager-module`, both declare the same fields, and neither may touch
+`system/`. What differs is who publishes it and where the source lives.
+
+A first-party module is written in the monorepo
+[Ixaya/manager-modules](https://github.com/Ixaya/manager-modules), in
+`packages/<name>/`, and its own repository `Ixaya/manager-module-<name>` is a
+**generated mirror** of that directory, produced by `git subtree split` — read it,
+never write it. The contract does not change because of it: the manifest and the
+rules of this document are the same for a module written in the monorepo and one
+written anywhere else.
+
+| | First-party | Third-party |
+|---|---|---|
+| Who owns it | Ixaya: written in `Ixaya/manager-modules` under `packages/<name>/`; `Ixaya/manager-module-<name>` is a generated mirror | somebody else; we do not host it |
+| Where it lives | `packages/<name>/` of the monorepo; the mirror is published on Packagist as an `ixaya-manager-module` package, and `composer require` puts it in `vendor/` | the same |
+| `version` | required — the module's own `MAJOR.MINOR.PATCH` | required — the module's own `MAJOR.MINOR.PATCH` |
+| `manager` | required — the framework release the module needs | required — the framework release the module needs |
+| `requires`/`provides`/`tables`/`entrypoint` | optional, as documented above | optional, as documented above |
+| May modify `system/` | no | no |
+| Release cadence | the module's own | the module's own |
+| Who resolves a name collision | the project's copy in `application/modules/` wins over any package | the same |
+
+### Where a module lives, and how it is distributed
+
+There is no `modules/` directory at the root of this repository, and there will
+not be one: whatever is committed here reaches the disk of every consumer of
+`Ixaya/Manager` on `composer update`, registered or not. A module arrives only
+when a project asks for it by name:
+
+```
+composer require ixaya/manager-module-<name>
+```
+
+The package is `"type": "ixaya-manager-module"` and stays where Composer put it —
+`vendor/<vendor>/<package>/` — with no `composer/installers` and no plugin of
+ours: Composer 2.1 answers both questions the registry asks, through its public
+API.
+
+- what is installed — `Composer\InstalledVersions::getInstalledPackagesByType('ixaya-manager-module')`
+- where it is — `Composer\InstalledVersions::getInstallPath($name)`
+
+The registry therefore resolves a path instead of assuming one, which keeps
+`--prefer-source`, `path` repositories and mirrors working. There are two origins
+for a module, and only two:
+
+| origin | how it is discovered | who versions it |
+|---|---|---|
+| the project's own | a scan of `application/modules/` | the project's repository |
+| acquired | `getInstalledPackagesByType` + `getInstallPath` | the project's `composer.lock` |
+
+`system/package/modules/` holds the framework's own `manager` module. It is not an
+origin for user modules, and nothing is copied into it.
+
+A module is present if and only if it is in the project's `composer.lock`, so a
+clean install reproduces it exactly. `modules verify` covers both origins. In a
+checkout that does not define `MGR_VERSION`, the framework version is unknown and
+the check reports itself instead of failing — a tagged release answers it:
+
+```
+$ bin/cli_run.sh manager/tools modules verify
+0 error(s), 0 warning(s) over 4 module(s)
+```
+
+Declaring `version` or `manager` on a first-party module is accepted, not
+rejected — the constraint is checked and the version is what `requires` sees —
+but it is redundant and no manifest in this repository does it.
+
+**The one standing permission.** A first-party module may change `system/`,
+because it ships with the framework and the framework is not a boundary for it.
+The price is that the change is release-visible: the same change carries an
+entry in `system/docs/upgrading/<version>.md` describing what changes for a
+project that upgrades. An unreleased change uses `system/docs/upgrading/next.md`
+and is moved into the release's file when it ships. A `system/` change without
+that entry is a refused change, not a documented exception. Third-party modules
+never get this permission: they reach the framework through its documented
+surface.
 
 ## Switching the registry on
 
@@ -88,6 +171,13 @@ The same class carries `init()`, the framework's older `pre_controller` hook
 that force-loads the MGR libraries for a base controller's constructor; the
 module registry is `modules()`. Enable either or both — `modules()` alone is
 safe, and does nothing while `modules_registry` is false.
+
+A third registration, `locations()` on `pre_system`, is what makes the
+package's first-party modules route: it registers `modules/` as a module
+location for the router (§2.1). It is `pre_system` and not `pre_controller`
+because MX resolves the request inside the router's constructor. It changes
+nothing for a project that leaves it unregistered, and `modules verify` does not
+need it.
 
 A project's settings resolve last-wins: `system/package/config/lib_module.php`
 (framework defaults), then `application/config/modules.php`, then an item set at
@@ -162,13 +252,16 @@ obvious mistake, not a substitute for review.
 A module that wants to be extensible publishes a port:
 
 1. An interface in `{module}/contracts/{port}.php` (no namespaces, typed) and its
-   `final readonly` value objects.
+   `final readonly` value objects. The registry also accepts an interface named
+   `{Port}_port` declared in any file under `contracts/` — the shape a module
+   written before this contract already uses — so a port published as
+   `contracts/Vision_port.php` counts for port `vision`.
 2. A config map of its own — `{module}/config/{port}.php` — `port => [id => class]`
    with neutral ids.
 3. A lazy resolver that does not load a class until `make()`, and throws naming
    port and id instead of returning null.
 
-The registry checks that each `provides` port has its interface file. The ids are
+The registry checks that each `provides` port has its interface. The ids are
 the module's own registry entries, and the framework does not instantiate them.
 
 The two substitutes this replaces: subclassing a framework library under its
@@ -187,8 +280,48 @@ and state (`enabled`, `disabled`, `invalid`, or `unchecked` while the registry i
 off). `verify` validates the manifests and rules R2, R4 and R5; `--lint` adds
 R3's class-name checks. Both print `<module>: <field>: <reason>` per problem.
 
+Both commands read three locations: the project's `application/modules/`, the
+framework's `modules/` (the package's first-party modules, §2.1), and the
+package's own `system/package/modules/`, in that order — plus any location the
+project configures in `modules_locations`. The framework's two are known to the
+registry itself, so both commands work with the bootstrap hooks off; that is
+what makes `verify` usable as a build gate in a project that has not switched
+the registry on.
+
 `verify` exits non-zero when any manifest fails, so it works as a CI gate: an
 invalid module breaks the build, not the deployment.
+
+## How the modules ship
+
+The Composer artifact is this git tree minus the paths `.gitattributes` marks
+`export-ignore`. That file, not a hand-made copy step, decides what a consuming
+project receives:
+
+| Path | In the artifact | Why |
+|---|---|---|
+| `modules/` | yes | the first-party modules, and the only place they live |
+| `system/` | yes | the framework, including `system/package/modules/manager` |
+| `sample/` | yes | the scaffold a project copies once |
+| `framework/` | no | documentation for this repository, not for the package |
+| `extras/` | no | legacy CodeIgniter 3 examples |
+| `.github/`, dev tooling, `next.md` | no | repository-only |
+
+`modules/` is never `export-ignore`d: a release that drops it ships a framework
+whose first-party modules do not exist. Check it before tagging:
+
+```bash
+git check-attr export-ignore modules        # modules: export-ignore: unspecified
+bin/cli_run.sh manager/tools modules verify  # exit 0 over the shipped set
+```
+
+`system/package/modules/` is not generated from `modules/`. It holds the
+framework's own module (`manager`: CLI tools, migrations runner, seeds, health
+checks), which is `system/` code and lives where the CI package path already
+looks. A module lives in exactly one of the two trees; nothing is copied from
+one into the other, by hand or by a build step. A module that needs to be at the
+package path is framework code and belongs in `system/package/modules/`; a
+module that is product code belongs in `modules/` and ships at the package root,
+where the registry and the bootstrap hook find it.
 
 ## What the manifest does not declare
 
