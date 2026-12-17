@@ -10,6 +10,34 @@ exige acción en el proyecto está, cuando esa nota existe, en
 `system/docs/upgrading/<versión>.md`, dentro del paquete: no todas las versiones
 publicadas traen una.
 
+## [2.6.0] - 2026-12-17
+
+Costura de autorización: una decisión de permiso se resuelve en un solo punto
+del framework, y un módulo puede responderla sin que el core conozca su nombre.
+
+### Added
+
+- `MGR_Auth` (`system/libraries/MGR_Auth.php`) con `can($user_id, $slug,
+  $context)` y `level($user_id)`, y el interfaz `MGR_Auth_provider`
+  (`decide(): ?bool`) que implementa cada proveedor. El alias `Auth`
+  (`system/package/libraries/Auth.php`) permite `$this->load->library('auth')`.
+- `application/config/auth.php` en el scaffold, con `auth_providers` vacío, y el
+  hook `auth` en `application/config/hooks.php` que los registra en
+  `post_controller_constructor`.
+- Clave opcional `permission` en `$group_methods` del controlador REST: una ruta
+  que la declara consulta la costura; una que no la declara no cambia.
+
+### Notes
+
+- Sin proveedores registrados, `can()` cae al mismo `group`/`level` que la ruta
+  ya comprobaba, y `level()` devuelve el entero de
+  `Rest_user_group::get_highest_level()` sin reinterpretarlo: una ruta de API que
+  hoy decide por nivel sigue decidiendo igual.
+- No hay cambio de esquema ni configuración obligatoria, así que no trae nota en
+  `system/docs/upgrading/`. Un proyecto existente no necesita copiar
+  `application/config/auth.php`: sin ese fichero no hay proveedores y todo sigue
+  como en 2.5.2.
+
 ## [2.5.2] - 2026-12-10
 
 Contrato de módulos: `extras/` pasa a ser el catálogo de módulos y herramientas
