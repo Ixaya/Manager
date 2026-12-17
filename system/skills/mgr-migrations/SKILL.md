@@ -218,6 +218,10 @@ throws if one by that name exists with another definition.
 is declared `case_insensitive: true` again; restating it without the flag
 resets it to the exact default, which is how a `down()` undoes it.
 
+An index on such a column serves a plain `LIKE 'x%'` on MySQL/MariaDB;
+PostgreSQL seeks only `=`. A model's `_ci` search or a `%x%` pattern uses no
+index on any engine.
+
 ## Altering tables
 
 Use `modify_column` to change a column's type, constraint, or default — never

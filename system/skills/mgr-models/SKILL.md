@@ -59,14 +59,12 @@ Load from controllers with the module prefix:
 `$this->invoice->get_all()`.
 
 Don't name a model after a REST verb (`get`, `post`, `put`, `delete`): in a
-REST controller `$this->post` would be the model while `$this->post('title')`
-reads a body field. No runtime error, but it invites mistakes — name it
-`article`/`blog_post` instead.
+REST controller `$this->post` would be the model, `$this->post('title')` a
+body field.
 
-On a `soft_delete` table every read adds `WHERE deleted=0`, and nothing reads
-the soft-deleted rows. A foreign key still counts them: a soft-deleted child
-blocks deleting its parent, and a `count_all()` guard before the delete passes
-and the delete then fails. Count them with a bound `query()`.
+On a `soft_delete` table a foreign key still counts the soft-deleted rows, so
+a `count_all()` guard passes and the delete then fails; count them with a
+bound `query()`.
 
 ## Configuration properties
 
@@ -90,10 +88,8 @@ Handles are cached per loader for the whole process; avoid `MX_Controller`,
 whose cloned loader has its own cache, so every MX controller opens its own
 sessions.
 
-The handle cache sends PHP's timezone offset to the session. After boot,
-change the timezone only with `mgr_date_default_timezone_set()`, which
-re-sends it to every open handle; a raw `date_default_timezone_set()` is not
-corrected inside a Model already holding its handle. A DSN-string
+The handle cache sends PHP's timezone offset to the session; after boot,
+change it only via `mgr_date_default_timezone_set()`. A DSN-string
 `connection_name` gets it once. An offset the server rejects throws
 (MariaDB accepts -12:59 … +13:00 only).
 
@@ -142,10 +138,9 @@ check for `null` before using the result).
 `['col' => null]` renders `IS NULL` and `['col !=' => null]` `IS NOT NULL`, in
 `get_all`, `update_where` and the dynamic `EQUAL` clause.
 
-**Expressions are not quoted.** The query builder leaves any string
-containing `(` as written, so `COUNT(user.id)` fails on PostgreSQL with
-`syntax error at or near "."` (`user` is reserved). Build the column with
-`build_column()` (Utilities; example in `references/expressions.md`).
+**Expressions are not quoted.** A string containing `(` is left as written,
+so `COUNT(user.id)` fails on PostgreSQL with `syntax error at or near "."` —
+build the column with `build_column()` (`references/expressions.md`).
 
 **Case-insensitive search follows the column, and the model picks.** `like`
 never changes. A column declared `case_insensitive` (see the migrations skill)
@@ -153,9 +148,7 @@ already matches case-insensitively, so search it with `get_all_like()` /
 `LIKE` (PostgreSQL needs 18+ for that). An exact column that needs a
 case-insensitive search uses `get_all_like_ci()` / `LIKE_CI`. Never use a `_ci`
 search on a declared-CI column: `ILIKE` errors on it in PostgreSQL. Both kinds
-can share one OR group in `get_all_dynamic()`. No `_ci` search or `%x%` uses
-an index; only plain `LIKE 'x%'` on an indexed CI-declared column does, on
-MySQL/MariaDB (PostgreSQL seeks `=` only).
+can share one OR group in `get_all_dynamic()`.
 
 ## Write methods
 
@@ -170,12 +163,11 @@ upsert(array $data, int|string|null $id = null): int|string|bool
 upsert_where(array $data, array $where, array $insert_data = []): int|string|bool
     // row matching $where exists => update; else insert(data + where + insert_data)
 upsert_atomic(array $data, array|string $conflict_target): int|string|bool
-    // one statement, insert-or-merge on the named unique key — safe under concurrent
-    // callers. Postgres only; throws RuntimeException on every other driver
+    // insert-or-merge on the named unique key. Postgres only; throws
+    // RuntimeException on every other driver
 replace(array $data): int|string|bool
-    // REPLACE INTO: one statement, delete-then-insert whatever row conflicts on a
-    // primary/unique key. MySQL/MariaDB/SQLite only; throws RuntimeException on
-    // every other driver
+    // REPLACE INTO: delete-then-insert whatever row conflicts on a primary/unique
+    // key. MySQL/MariaDB/SQLite only; throws RuntimeException on every other driver
 replace_pk(array $data): bool
     // deletes whatever row holds $data's primary key, then inserts $data — needs
     // the primary key present in $data, throws InvalidArgumentException without it
@@ -196,8 +188,7 @@ The count is valid only right after an update or delete that returned `true`,
 not after a refused empty `$where`, a failed query or `insert()`. A changed
 row is 1 and zero matches is 0. A write of identical values is 0 on
 MySQL/MariaDB (rows changed) and 1 on PostgreSQL (rows matched), unless it
-also changes `last_update`. Verified on PostgreSQL, MariaDB and MySQL under
-`pdo/*`; SQLite and SQL Server unverified. No update or delete method filters
+also changes `last_update`. No update or delete method filters
 soft-deleted rows: on a `soft_delete` table add `deleted => 0` to the `$where`
 of `update_where()` / `delete_where()`.
 
@@ -209,42 +200,29 @@ what `get()` returns for that column — `int` under a `pdo/<engine>` driver,
 a value from the same source. Loose `==` is not the escape hatch — PHP
 compares numeric strings as numbers, so `'007' == '7'` is true.
 
-**`upsert_atomic()` and `replace()` are race-safe; `upsert()`, `upsert_where()`,
-and `replace_pk()` are not.** The first two are single atomic statements;
-the other three read then write, so two racing callers can both find the row
-missing and both insert. Fine when one request owns the row; a queue worker
-or webhook receiver needs `upsert_atomic()` or `replace()`.
-
-`replace()` and `replace_pk()` both discard the old row, so a column missing
-from `$data` comes back empty; `upsert_atomic()` merges, so an omitted column
-keeps its value.
+**`upsert_atomic()` and `replace()` are single statements, safe under
+concurrent callers; `upsert()`, `upsert_where()` and `replace_pk()` read then
+write, so two racing callers can both insert.** A queue worker or webhook
+receiver needs one of the first two. `replace()` and `replace_pk()` discard
+the old row, so a column missing from `$data` comes back empty;
+`upsert_atomic()` merges and keeps it.
 
 ## Sync methods (external-source imports: time trackers, invoicing APIs, bank feeds…)
 
-```php
-sync_update_insert(array $data, array $where, bool $insert = true, bool $add_sync = false,
-                   bool $add_import = true, array $extra_data = [], bool &$modified = false): int|string|false
-    // Diff-aware upsert keyed by $where — writes only changed columns, returns the PK.
-    // $add_import stamps import_date; $add_sync flags sync_enabled=1; $modified reports a
-    // real column change — an $add_sync-only touch on an up-to-date row leaves it false.
-sync_update(int|string $id, array $data, bool $timestamp = true, ?array $row = null, int $default_count = 0): bool
-    // Diff-aware update; pass the current $row to skip no-op writes.
-sync_update_enabled(int|string|null $id, int $status): bool  // set sync_enabled flag ($id null = all rows)
-sync_commit_enabled(): bool  // enabled = sync_enabled, deleted binarized from it (0 vs nonzero) — commit a sync pass; sync_enabled may exceed 1 for multi-stage progress
-```
+`sync_update_insert()` (diff-aware upsert keyed by `$where`, returns the PK),
+`sync_update()`, `sync_update_enabled()` and `sync_commit_enabled()`;
+signatures and flags in `references/sync.md`.
 
-Both diff loops compare via loose `!=`, which breaks on TIMESTAMPTZ columns:
-Postgres/SQL-Server echo them back offset-suffixed (`...+00`) while the app
-writes naive strings, so an unchanged value still looks changed. Declare
-`protected array $sync_timestamp_columns = ['create_date', ...];` on a model
-that syncs any timestamp-shaped column — those keys are then diffed as
-instants (via `mgr_format_date_time_sql()`) instead of raw strings. Opt-in
-only; empty by default.
+Both diff loops compare via loose `!=`, so a TIMESTAMPTZ column, echoed back
+offset-suffixed (`...+00`) by PostgreSQL/SQL Server, always looks changed.
+Declare `protected array $sync_timestamp_columns = ['create_date', ...];` on
+a model that syncs one, and those keys are diffed as instants instead. Empty
+by default.
 
 ## Utilities
 
 ```php
-query(string $query, ?array $arguments = null): array|int|false  // last resort; ? placeholders; one statement per call. SELECT => rows, write => affected_rows
+query(string $query, ?array $arguments = null): array|int|false  // last resort; ? placeholders. SELECT => rows, write => affected_rows
 empty_row(?array $properties = null, bool $include_id = true): array   // blank row from table columns (for create forms)
 empty_object(...): object
 get_hash(int $length = 13): string
@@ -269,6 +247,11 @@ after `AS` is not quoted.
 Raw SQL is one statement per call. On the `pdo/*` drivers a second statement
 in the string fails (`false`, with the error logged), so send each statement
 as its own `query()` call; they share the handle's session.
+
+Bind every value with `?`. An `escape()`d value or a quoted literal in the
+same SQL as markers makes `compile_binds()` tell a `?` inside a string from a
+real marker; binding everything leaves it nothing to get wrong.
+`build_column()` output is safe there: it is an identifier only.
 
 ## Dynamic queries — APP_Model_Dyn
 
@@ -361,6 +344,9 @@ $q = $this->db->query("SELECT * FROM invoice WHERE client_id = $id");
 // WRONG — string-concatenated dynamic SQL
 $sql = "SELECT * FROM invoice WHERE 1=1" . ($status ? " AND status = $status" : "");
 
+// WRONG — an escape()d value mixed with bind markers in one query (in a model)
+$this->query('SELECT * FROM invoice WHERE folio = ' . $this->my_db->escape($folio) . ' AND client_id = ?', [$client_id]);
+
 // WRONG — a returned primary key is typed by the driver's fetch mode, so
 // this is true on one driver and false on another
 if ($this->invoice->insert($data) === '135') { ... }
@@ -372,6 +358,8 @@ if ($this->invoice->count_all(['folio' => $folio]) > 0) { ... }
 // RIGHT
 $this->load->model('billing/invoice');
 $rows = $this->invoice->get_all(where: ['status' => $status]);
+
+$this->query('SELECT * FROM invoice WHERE folio = ? AND client_id = ?', [$folio, $client_id]); // in a model
 
 $id = $this->invoice->insert($data);
 if ((string) $id === (string) $expected_id) { ... }
