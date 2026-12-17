@@ -52,32 +52,69 @@ behaves exactly as it did before this file existed.
 otherwise disable a feature silently, which is the publisher's mistake to see,
 not the installer's to debug.
 
-¹ Required of a third-party module. A first-party module inherits `version` and
-`manager` from the framework release and declares neither — see §2.1.
+¹ Required of every module. There is no shorter field list: a first-party module
+is a Composer package with its own release cadence — see §2.1.
 
 ## 2.1 — First-party and third-party modules
 
-The split is not a matter of taste: it decides which fields the manifest
-declares, whether the module may touch `system/`, and how the module reaches a
-project.
+The split is about ownership, not about rules. Both kinds are packages published
+as `ixaya-manager-module`, both declare the same fields, and neither may touch
+`system/`. What differs is who publishes it and where the source lives.
+
+A first-party module is written in the monorepo
+[Ixaya/manager-modules](https://github.com/Ixaya/manager-modules), in
+`packages/<name>/`, and its own repository `Ixaya/manager-module-<name>` is a
+**generated mirror** of that directory, produced by `git subtree split` — read it,
+never write it. The contract does not change because of it: the manifest and the
+rules of this document are the same for a module written in the monorepo and one
+written anywhere else.
 
 | | First-party | Third-party |
 |---|---|---|
-| Who owns it | this repository, or the framework's own package module | somebody else; we do not host it |
-| Where it lives | `modules/` at the repository root, which ships as `vendor/ixaya/manager/modules/`; the framework's own `manager` module lives in `system/package/modules/` | its own repository, linked from the project; the project's `application/modules/` holds it once installed |
-| `version` | not declared — the module's version is the framework's | required, the module's own `MAJOR.MINOR.PATCH` |
-| `manager` | not declared — inherited from the release tag | required, the framework release the module needs |
+| Who owns it | Ixaya: written in `Ixaya/manager-modules` under `packages/<name>/`; `Ixaya/manager-module-<name>` is a generated mirror | somebody else; we do not host it |
+| Where it lives | `packages/<name>/` of the monorepo; the mirror is published on Packagist as an `ixaya-manager-module` package, and `composer require` puts it in `vendor/` | the same |
+| `version` | required — the module's own `MAJOR.MINOR.PATCH` | required — the module's own `MAJOR.MINOR.PATCH` |
+| `manager` | required — the framework release the module needs | required — the framework release the module needs |
 | `requires`/`provides`/`tables`/`entrypoint` | optional, as documented above | optional, as documented above |
-| May modify `system/` | yes, with the price below | no |
-| Release cadence | the framework's | the publisher's |
-| Who resolves a name collision | the project can shadow it from `application/modules/` | the project's copy wins over any package |
+| May modify `system/` | no | no |
+| Release cadence | the module's own | the module's own |
+| Who resolves a name collision | the project's copy in `application/modules/` wins over any package | the same |
 
-Both kinds are held to the same five rules and the same field checks; only the
-two version fields and the `system/` boundary differ. `modules verify` decides
-which rules apply from the location it found the module in, so a first-party
-module is never reported for the fields it inherits. In a checkout that does not
-define `MGR_VERSION`, the framework version is unknown and the check reports
-itself instead of failing — a tagged release answers it:
+### Where a module lives, and how it is distributed
+
+There is no `modules/` directory at the root of this repository, and there will
+not be one: whatever is committed here reaches the disk of every consumer of
+`Ixaya/Manager` on `composer update`, registered or not. A module arrives only
+when a project asks for it by name:
+
+```
+composer require ixaya/manager-module-<name>
+```
+
+The package is `"type": "ixaya-manager-module"` and stays where Composer put it —
+`vendor/<vendor>/<package>/` — with no `composer/installers` and no plugin of
+ours: Composer 2.1 answers both questions the registry asks, through its public
+API.
+
+- what is installed — `Composer\InstalledVersions::getInstalledPackagesByType('ixaya-manager-module')`
+- where it is — `Composer\InstalledVersions::getInstallPath($name)`
+
+The registry therefore resolves a path instead of assuming one, which keeps
+`--prefer-source`, `path` repositories and mirrors working. There are two origins
+for a module, and only two:
+
+| origin | how it is discovered | who versions it |
+|---|---|---|
+| the project's own | a scan of `application/modules/` | the project's repository |
+| acquired | `getInstalledPackagesByType` + `getInstallPath` | the project's `composer.lock` |
+
+`system/package/modules/` holds the framework's own `manager` module. It is not an
+origin for user modules, and nothing is copied into it.
+
+A module is present if and only if it is in the project's `composer.lock`, so a
+clean install reproduces it exactly. `modules verify` covers both origins. In a
+checkout that does not define `MGR_VERSION`, the framework version is unknown and
+the check reports itself instead of failing — a tagged release answers it:
 
 ```
 $ bin/cli_run.sh manager/tools modules verify
