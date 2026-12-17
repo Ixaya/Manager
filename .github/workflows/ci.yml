@@ -1,0 +1,164 @@
+name: ci
+
+# ixaya2 orchestrates; it does not compile. Every gate of this repo runs here.
+#
+# The agents' host has 8 GB and 20 bots: a build there is an outage, and a
+# host run was never a valid test anyway. The evidence for a change is the URL
+# of a green run of this workflow, not "I ran it locally".
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Disposable fixture database, recreated per job. No secrets in this file:
+  # nothing here is a credential and no step requires one.
+  DB_HOST: 127.0.0.1
+  DB_PORT: '5432'
+  DB_USER: manager
+  DB_PASS: manager
+  DB_NAME: manager_test
+  DB_DRIVER: postgre
+  DB_CHAR_SET: UTF8
+  DB_COLLATION: ''
+  DB_COLLATION_CI: ''
+  # PostgreSQL collation the case-insensitive columns bind to. Strength 2 is
+  # what folds case; the sample documents the same value in .env.sample.
+  DB_LOCALE_CI: und-u-ks-level2
+  CF_ENCRYPTION_CIPHER: aes-128
+  CF_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef'
+
+jobs:
+  static:
+    name: phpstan + cs-fixer (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The framework floor is ^8.3; the platform it is developed on is 8.4.
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: php ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+          restore-keys: |
+            composer-${{ runner.os }}-${{ matrix.php }}-
+
+      - name: composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: phpstan (system/, sample/application/, extras/)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: php-cs-fixer (dry run, must be clean)
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+  suite:
+    name: sample suite (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+
+    # The framework has no suite of its own: it is tested through the sample/
+    # scaffold, which is an integration suite that boots the whole framework
+    # against a real database. Schema = the framework's own migrations.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: manager
+          POSTGRES_PASSWORD: manager
+          POSTGRES_DB: manager_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U manager -d manager_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: php ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-project-${{ runner.os }}-${{ matrix.php }}-${{ hashFiles('composer.json', '.github/workflows/ci.yml') }}
+          restore-keys: |
+            composer-project-${{ runner.os }}-${{ matrix.php }}-
+
+      # The service healthcheck holds the steps, but a port that is open is not
+      # a database that answers: prove a connection before migrating.
+      - name: wait for postgres
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if php -r '$c = @pg_connect("host=127.0.0.1 port=5432 dbname=manager_test user=manager password=manager"); exit($c ? 0 : 1);'; then
+              echo "postgres answered after ${attempt} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "postgres did not accept a connection in 60s" >&2
+          exit 1
+
+      # A project that requires this checkout as a path repository, with the
+      # sample laid over it: the suite then runs against the code under test.
+      - name: build the sample project
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="$RUNNER_TEMP/project"
+          mkdir -p "$project"
+          cd "$project"
+          composer init --no-interaction --name=ixaya/framework-ci --require="php:^8.3" > /dev/null
+          composer config minimum-stability dev
+          composer config prefer-stable true
+          composer config allow-plugins false
+          composer config repositories.manager path "$GITHUB_WORKSPACE"
+          composer require --no-interaction --no-progress --prefer-dist "ixaya/manager:@dev"
+          composer require --dev --no-interaction --no-progress --prefer-dist "phpunit/phpunit:^12.0"
+          cp -a vendor/ixaya/manager/sample/. .
+          # bin/cli_run.sh ships placeholders (/usr/bin/php, /home/example/app/public).
+          sed -i "s|^php_bin=.*|php_bin=$(command -v php)|" bin/cli_run.sh
+          sed -i "s|^public_path=.*|public_path=$project/public|" bin/cli_run.sh
+          echo "sample project ready in $project"
+
+      - name: migrate
+        working-directory: ${{ runner.temp }}/project
+        run: bash bin/cli_run.sh manager/tools migrate
+
+      - name: phpunit (sample suite)
+        working-directory: ${{ runner.temp }}/project
+        run: vendor/bin/phpunit -c phpunit.xml --colors=never
