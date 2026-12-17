@@ -34,6 +34,9 @@ env:
   DB_LOCALE_CI: und-u-ks-level2
   CF_ENCRYPTION_CIPHER: aes-128
   CF_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef'
+  # Nothing here is a credential. A suite that needed one would be marked
+  # `if: env.CI_SECRETS` and skipped with a visible ::notice::.
+  CI_SECRETS: ''
 
 jobs:
   static:
@@ -162,3 +165,14 @@ jobs:
       - name: phpunit (sample suite)
         working-directory: ${{ runner.temp }}/project
         run: vendor/bin/phpunit -c phpunit.xml --colors=never
+
+      # The gate for a suite that would need a credential. Nothing in this
+      # repository needs one, so CI_SECRETS stays empty and this step says so in
+      # the log instead of skipping something silently.
+      - name: suites that need secrets
+        if: env.CI_SECRETS != ''
+        run: echo "::error::CI_SECRETS is set but no secret-gated suite is wired in this workflow"
+
+      - name: no secret-gated suite (visible skip)
+        if: env.CI_SECRETS == ''
+        run: echo "::notice::no suite in this repository needs a secret; the CI_SECRETS gate is empty and nothing is skipped behind it"
