@@ -9,6 +9,22 @@ if (file_exists(MGRPATH . 'config/hooks.php')) {
 
 /*
 | -----------------------------------------------------------------------
+| Authorization providers (MGR_Auth seam)
+| -----------------------------------------------------------------------
+| Registers what application/config/auth.php lists under `auth_providers`
+| (class => file) on the seam. Without an entry there, it does nothing and
+| every route keeps deciding on its own group/level gate.
+| -----------------------------------------------------------------------
+*/
+$hook['post_controller_constructor'][] = [
+	'class'    => 'MGR_Bootstrap',
+	'function' => 'auth',
+	'filename' => 'MGR_Bootstrap.php',
+	'filepath' => APPMGRPATH . 'hooks/',
+];
+
+/*
+| -----------------------------------------------------------------------
 | MGR Framework Bootstrap (optional)
 | -----------------------------------------------------------------------
 | Uncomment if you need to force-load MGR libraries into memory before

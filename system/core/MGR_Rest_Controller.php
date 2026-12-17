@@ -10,7 +10,7 @@ class MGR_Rest_Controller extends REST_Controller
 	protected $user_id = null;
 	/** @var string|null */
 	protected $time_zone = null;
-	/** @var array<string, array{level?: int, group?: mixed}> */
+	/** @var array<string, array{level?: int, group?: mixed, permission?: mixed}> */
 	protected array $group_methods = [];
 	public int $logged_in_level = 0;
 
@@ -203,7 +203,9 @@ class MGR_Rest_Controller extends REST_Controller
 	/**
 	 * Resolves the level/group gate configured for the called action in
 	 * $group_methods (falling back to the '*' wildcard), then responds 401
-	 * before the action runs if the caller doesn't satisfy it.
+	 * before the action runs if the caller doesn't satisfy it. An entry that
+	 * declares `permission` hands that decision to the MGR_Auth seam instead,
+	 * with its own group/level as the seam's legacy fallback.
 	 *
 	 * level=0 and group='none' are the "no gate on this axis" sentinels
 	 *
@@ -233,7 +235,17 @@ class MGR_Rest_Controller extends REST_Controller
 				$group = $this->group_methods['*']['group'];
 			}
 
-			if ($level > 0 || $group !== 'none') {
+			$permission = $this->group_methods[$controller_method]['permission'] ?? null;
+			if (!mgr_provided($permission)) {
+				$permission = $this->group_methods['*']['permission'] ?? null;
+			}
+
+			if (mgr_provided($permission)) {
+				// Opt-in slug: the seam decides, and this entry's group/level is the fallback it applies.
+				if (!$this->can_permission((string) $permission, (int) $level, $group)) {
+					$this->response(['status' => 0, 'message' => $this->lang->line('text_rest_user_unauthorized')], REST_Controller::HTTP_UNAUTHORIZED);
+				}
+			} elseif ($level > 0 || $group !== 'none') {
 				if ($level > 0 && $group !== 'none') {
 					if (!$this->validate_level($level) && !$this->validate_group($group)) {
 						$this->response(['status' => 0, 'message' => $this->lang->line('text_rest_user_unauthorized')], REST_Controller::HTTP_UNAUTHORIZED);
@@ -353,6 +365,25 @@ class MGR_Rest_Controller extends REST_Controller
 		}
 
 		return $this->rest_user_group->validate_group($this->user_id, $group, $url);
+	}
+
+	/**
+	 * Resolves whether the identified caller holds $slug, through the MGR_Auth seam.
+	 * $level and $group are the route's declared gate, which the seam applies only
+	 * when neither a provider nor the permission catalogue defines the slug.
+	 *
+	 * @param mixed $group Group name or list of names, as the route declares it.
+	 * @return bool
+	 */
+	protected function can_permission(string $slug, int $level, mixed $group): bool
+	{
+		$ci = &get_instance();
+		$ci->load->library('auth');
+
+		/** @var MGR_Auth $auth */
+		$auth = $ci->auth;
+
+		return $auth->can($this->user_id, $slug, ['group' => $group, 'level' => $level]);
 	}
 
 	/**
