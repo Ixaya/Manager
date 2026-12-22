@@ -1,0 +1,302 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title="Playground: try it before installing"
+	description="Replay the responses a real Manager instance returns, validate your module.json against contract v1, and generate a module skeleton — all in the browser."
+	path="/playground"
+>
+	<article class="playground" id="playground-root">
+		<h1>Playground</h1>
+
+		<p class="lead">
+			Three things you can try without installing anything. The API answers are replayed from a real
+			instance (the run published in <a href="/demo">Demo</a>, 2026-12-10); the manifest checker applies
+			the rules of <a href="/modules/contract">the module contract</a> to what you paste; the generator
+			writes the files a module starts with.
+		</p>
+
+		<p class="note">
+			<strong>What is real here.</strong> The captured responses are copied byte for byte from that run,
+			and the checker implements the contract's field rules. The generator writes a skeleton, not a
+			validated package: the authoritative check is
+			<code>bash bin/cli_run.sh manager/tools modules verify</code> on your machine.
+		</p>
+
+		<section id="api" class="panel">
+			<h2>1 · Ask a real instance</h2>
+			<p>
+				Pick a request. Each one was sent to a project created from the published package plus the
+				starter application, served with <code>sh bin/server.sh</code>.
+			</p>
+
+			<div class="choices" role="group" aria-label="Requests captured from a real instance">
+				<button type="button" class="choice" data-case="0" aria-pressed="true">
+					<span class="mono">GET /</span> the scaffold page
+				</button>
+				<button type="button" class="choice" data-case="1" aria-pressed="false">
+					<span class="mono">GET /manager/api/health_checks</span> the probe
+				</button>
+				<button type="button" class="choice" data-case="2" aria-pressed="false">
+					<span class="mono">GET /auth/api/login</span> a POST endpoint, asked with GET
+				</button>
+				<button type="button" class="choice" data-case="3" aria-pressed="false">
+					<span class="mono">GET /no-such-page</span> a route that does not exist
+				</button>
+			</div>
+
+			<p class="run">
+				<span class="prompt" aria-hidden="true">$</span>
+				<code id="api-command">curl -sS -i http://127.0.0.1:8940/</code>
+			</p>
+
+			<pre class="response" id="api-response" tabindex="0" aria-live="polite"></pre>
+
+			<p class="caption" id="api-caption"></p>
+		</section>
+
+		<section id="validate" class="panel">
+			<h2>2 · Validate a <code>module.json</code></h2>
+			<p>
+				Paste a manifest. The checker applies the contract's rules: the seven required fields, the
+				name pattern, the length limits, and the rule that an unknown field is an error rather than a
+				field quietly ignored.
+			</p>
+
+			<label class="field">
+				<span class="field-label">Manifest</span>
+				<textarea id="manifest" rows="16" spellcheck="false"></textarea>
+			</label>
+
+			<div class="actions">
+				<button type="button" class="primary" id="validate-btn">Validate manifest</button>
+				<button type="button" class="ghost" id="sample-btn">Load a valid example</button>
+				<button type="button" class="ghost" id="broken-btn">Load a broken example</button>
+			</div>
+
+			<div id="validate-out" class="result" aria-live="polite"></div>
+		</section>
+
+		<section id="generate" class="panel">
+			<h2>3 · Generate a module skeleton</h2>
+			<p>
+				Fill four fields and get the files a module starts with: a manifest that passes the rules
+				above, a controller with one route, a migration and its reverse, and the two language files.
+			</p>
+
+			<div class="grid">
+				<label class="field">
+					<span class="field-label">Module name <span class="hint">lowercase, underscores</span></span>
+					<input id="gen-name" type="text" value="notes" spellcheck="false" />
+				</label>
+				<label class="field">
+					<span class="field-label">Title <span class="hint">at most 60 characters</span></span>
+					<input id="gen-title" type="text" value="Notes" />
+				</label>
+				<label class="field">
+					<span class="field-label">One-sentence description <span class="hint">at most 160</span></span>
+					<input id="gen-description" type="text" value="A small notebook module used as a starting point." />
+				</label>
+				<label class="field">
+					<span class="field-label">License <span class="hint">SPDX identifier</span></span>
+					<input id="gen-license" type="text" value="MIT" spellcheck="false" />
+				</label>
+			</div>
+
+			<div class="actions">
+				<button type="button" class="primary" id="gen-btn">Generate</button>
+				<button type="button" class="ghost" id="gen-download" disabled>Download module.json</button>
+			</div>
+
+			<div class="tabs" id="gen-tabs" hidden></div>
+			<pre class="response" id="gen-out" tabindex="0" aria-live="polite"></pre>
+			<p class="caption" id="gen-caption"></p>
+		</section>
+	</article>
+</BaseLayout>
+
+<style>
+	.playground {
+		max-width: var(--measure);
+		margin: 0 auto;
+		padding: var(--space-6) var(--space-4) var(--space-8);
+	}
+	.note {
+		border-left: 3px solid var(--color-accent);
+		background: var(--color-paper-sunken);
+		padding: var(--space-3);
+		font-size: var(--text-sm);
+	}
+	.panel {
+		margin-top: var(--space-7);
+		border-top: 1px solid var(--color-line);
+		padding-top: var(--space-5);
+	}
+	.choices {
+		display: grid;
+		gap: var(--space-2);
+		margin: var(--space-3) 0;
+	}
+	.choice {
+		text-align: left;
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius);
+		background: transparent;
+		color: var(--color-ink);
+		cursor: pointer;
+		font: inherit;
+	}
+	.choice[aria-pressed='true'] {
+		border-color: var(--color-accent);
+		box-shadow: inset 0 0 0 1px var(--color-accent);
+	}
+	.choice:focus-visible,
+	.primary:focus-visible,
+	.ghost:focus-visible,
+	input:focus-visible,
+	textarea:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+	.mono,
+	code,
+	pre {
+		font-family: var(--font-mono);
+	}
+	.run {
+		display: flex;
+		gap: var(--space-2);
+		background: var(--color-code-surface);
+		color: var(--color-code-ink);
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius) var(--radius) 0 0;
+		margin-bottom: 0;
+		overflow-x: auto;
+	}
+	.prompt {
+		color: var(--color-accent);
+		user-select: none;
+	}
+	.response {
+		background: var(--color-code-surface);
+		color: var(--color-code-ink);
+		padding: var(--space-3);
+		border-radius: 0 0 var(--radius) var(--radius);
+		overflow-x: auto;
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		margin-top: 0;
+		min-height: 6rem;
+		white-space: pre-wrap;
+	}
+	.caption {
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+	.field {
+		display: block;
+		margin: var(--space-3) 0;
+	}
+	.field-label {
+		display: block;
+		font-weight: 600;
+		margin-bottom: var(--space-1);
+	}
+	.hint {
+		font-weight: 400;
+		color: var(--color-ink-soft);
+		font-size: var(--text-sm);
+	}
+	input[type='text'],
+	textarea {
+		width: 100%;
+		padding: var(--space-2);
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius);
+		background: var(--color-paper);
+		color: var(--color-ink);
+		font-size: var(--text-base);
+	}
+	textarea {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: 0 var(--space-4);
+	}
+	.actions {
+		display: flex;
+		gap: var(--space-2);
+		flex-wrap: wrap;
+		margin: var(--space-3) 0;
+	}
+	.primary,
+	.ghost {
+		font: inherit;
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--radius);
+		cursor: pointer;
+	}
+	.primary {
+		background: var(--color-accent);
+		color: var(--color-paper);
+		border: 1px solid var(--color-accent-strong);
+	}
+	.ghost {
+		background: transparent;
+		color: var(--color-ink);
+		border: 1px solid var(--color-line-strong);
+	}
+	.ghost[disabled] {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+	.result {
+		margin-top: var(--space-3);
+	}
+	.verdict {
+		font-weight: 700;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius);
+	}
+	.verdict.ok {
+		background: var(--color-paper-sunken);
+		border-left: 3px solid var(--color-accent);
+	}
+	.verdict.bad {
+		border-left: 3px solid var(--color-ink);
+		background: var(--color-paper-sunken);
+	}
+	.result ul {
+		margin: var(--space-2) 0;
+		padding-left: var(--space-4);
+	}
+	.tabs {
+		display: flex;
+		gap: var(--space-1);
+		flex-wrap: wrap;
+		margin-top: var(--space-3);
+	}
+	.tab {
+		font: inherit;
+		font-size: var(--text-sm);
+		padding: var(--space-1) var(--space-2);
+		border: 1px solid var(--color-line-strong);
+		border-bottom: none;
+		border-radius: var(--radius) var(--radius) 0 0;
+		background: transparent;
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+	.tab[aria-selected='true'] {
+		background: var(--color-code-surface);
+		color: var(--color-code-ink);
+		border-color: var(--color-code-surface);
+	}
+</style>
+
+<script is:inline src="/site/playground.js" defer></script>

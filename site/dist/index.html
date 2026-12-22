@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PHP 8.3 HMVC framework with API engines and agent skills built in. · Ixaya Manager</title><meta name="description" content="HMVC for PHP 8.3: server-rendered pages, REST controllers with an error contract, and 11 agent skills shipped in the package."><link rel="canonical" href="https://manager.ixaya.org/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="PHP 8.3 HMVC framework with API engines and agent skills built in."><meta property="og:description" content="HMVC for PHP 8.3: server-rendered pages, REST controllers with an error contract, and 11 agent skills shipped in the package."><meta property="og:url" content="https://manager.ixaya.org/"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="php-83-hmvc-framework-with-api-engines-and-agent-skills-built-in">PHP 8.3 HMVC framework with API engines and agent skills built in.</h1>
+<p>Manager is three things in one package: pages a module renders on the server, REST controllers that
+answer with a documented error contract, and eleven agent skills that ship with the code.</p>
+<p>It is a Composer package. A project requires it, scaffolds once from the starter application it ships,
+and upgrades with <code>composer update</code>. Framework code is never copied into the project.</p>
+<p>PHP 8.3 or newer · HMVC modules · REST controllers · 11 agent skills · Composer · MIT licensed</p>
+<p><a href="/start">Start</a> · <a href="/how-it-works">How it works</a></p>
+<h2 id="what-you-get">What you get<a class="heading-anchor" href="#what-you-get" aria-label="Link to this section: What you get"></a></h2>
+<h3 id="modules-that-render-on-the-server">Modules that render on the server<a class="heading-anchor" href="#modules-that-render-on-the-server" aria-label="Link to this section: Modules that render on the server"></a></h3>
+<p>A module is a directory with its own controllers, models, views, libraries, config and migrations.
+The router resolves <code>/{module}/{controller}/{method}</code> with no route table to maintain, and the same
+controller answers a page and a CLI command, so a view and a scheduled job share one code path.</p>
+<p>The loader is where a page is assembled: <code>system/core/MGR/Loader.php</code> extends the HMVC loader, adds
+the package as a fallback path behind the application’s own files, and lets a module’s <code>views/</code> render
+it. The typed base model and the per-module migration builder are what those models and tables are
+built from. <a href="/how-it-works">How it works</a> follows one request from the front controller to that view,
+then covers both.</p>
+<h3 id="rest-controllers-with-an-error-contract">REST controllers with an error contract<a class="heading-anchor" href="#rest-controllers-with-an-error-contract" aria-label="Link to this section: REST controllers with an error contract"></a></h3>
+<p>Controllers under <code>controllers/api/</code> extend <code>MGR_Rest_Controller</code>. They answer content-negotiated
+JSON, identify the caller with an API key that carries groups and levels, and send every uncaught
+error down one failure path: a JSON body with the matching HTTP status and CORS headers. In
+production that body is the same generic message for every 5xx, with no class name, file or line in
+it, and a failed query is not reported as a success.</p>
+<p>The code is <code>system/core/MGR_Rest_Controller.php</code>; the contract it implements, with the decisions
+behind it, is <code>framework/docs/design/05-rest-error-contract/</code>. The <a href="/docs/support">support matrix</a>
+lists what the authentication and REST layers implement, row by row, with the file each row comes
+from.</p>
+<h3 id="eleven-agent-skills-in-the-package">Eleven agent skills in the package<a class="heading-anchor" href="#eleven-agent-skills-in-the-package" aria-label="Link to this section: Eleven agent skills in the package"></a></h3>
+<p>The package carries eleven <code>SKILL.md</code> files under <code>system/skills/</code>, one per area: code style, models,
+REST controllers, authentication, web controllers and views, migrations, helpers and libraries, cache
+and websockets, CLI and modules, Docker operations, and live probes. Each one states the conventions
+that area follows and the files they live in.</p>
+<p>They travel with the code. The same <code>composer require</code> that installs the framework installs the
+skills, so an agent working in your project reads the conventions of the version you pinned instead
+of guessing at them. <a href="/start">Start</a> is that install; the documentation tree publishes the same files
+once a release is tagged.</p>
+<h2 id="four-lines-to-install">Four lines to install<a class="heading-anchor" href="#four-lines-to-install" aria-label="Link to this section: Four lines to install"></a></h2>
+<pre><code class="language-bash">composer require ixaya/manager
+cp -r vendor/ixaya/manager/sample/. .
+cp .env.sample .env.local
+./docker_manage.sh -e local build &amp;&amp; ./docker_manage.sh -e local --profile postgres up -d
+</code></pre>
+<p>The first three lines install the package, copy the starter application once, and place the base
+environment file. The fourth builds the containers and starts the stack: it expects the instance env files
+and secrets that <a href="/start">Start</a> creates in step 3, and it does not create your schema; migrations are the
+step after.</p>
+<blockquote>
+<p><strong>How far engine support goes.</strong> PostgreSQL, MariaDB and MySQL on <code>pdo/*</code> must work: a small change is
+checked on PostgreSQL, and all three are checked before a release. SQLite and SQL Server are supported
+through the same field and function enums, without a routine test pass; a gap that can be fixed without a
+live run is fixed, and recorded as unverified on that engine.</p>
+</blockquote>
+<h2 id="modules-you-can-install-today">Modules you can install today<a class="heading-anchor" href="#modules-you-can-install-today" aria-label="Link to this section: Modules you can install today"></a></h2>
+<p>The framework is not the only thing on the shelf. Every module below is published
+as its own package, with its own version and license, and each one installs with
+one command:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Version</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Demo</strong> — <code>ixaya/manager-module-demo</code></td>
+<td>0.1.5</td>
+<td>the worked example of the contract: a route, a migration with its reverse, a permission, ES/EN strings, and a removal that leaves nothing behind</td>
+</tr>
+<tr>
+<td><strong>Wiki</strong> — <code>ixaya/manager-module-wiki</code></td>
+<td>0.4.0</td>
+<td>hierarchical Markdown pages, append-only revisions with rollback and diff, full-text search on your own database engine, <code>[[wikilinks]]</code> with backlinks, per-page attachments</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong> — <code>ixaya/manager-module-rbac</code></td>
+<td>0.2.1</td>
+<td>permissions layered over the existing user, group and user_group tables: role grants and per-user allow/deny exceptions</td>
+</tr>
+<tr>
+<td><strong>Passkeys</strong> — <code>ixaya/manager-module-passkeys</code></td>
+<td>0.1.3</td>
+<td>register a passkey once, then sign in with it — with or without a username — as a second factor or as the primary login</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">composer require ixaya/manager-module-wiki
+bash bin/cli_run.sh manager/tools modules enable wiki
+</code></pre>
+<p>A module is present only if it is in your <code>composer.lock</code>: nothing is injected
+into your project behind your back, and nothing lands on disk that you did not
+declare. The <a href="/modules">catalogue</a> has the full list and the
+<a href="/modules/contract">contract</a> is what a module has to satisfy to get there.</p>
+<h2 id="maintained-by-ixaya">Maintained by Ixaya<a class="heading-anchor" href="#maintained-by-ixaya" aria-label="Link to this section: Maintained by Ixaya"></a></h2>
+<p>Manager is maintained by Ixaya. The source is at <a href="https://github.com/Ixaya/Manager">github.com/Ixaya/Manager</a>,
+releases are tagged, the package is MIT licensed, and the technical documentation ships inside the package
+under <code>system/docs/</code>, so the pages you read there describe the version you installed.</p>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 468" width="420" height="468" role="img" aria-labelledby="rl-title rl-desc">
+  <!-- Canvas 420 wide, drawing inset 18, type never below 14: at 375 px the plate renders at 0.82, so 14 px keeps the smallest label above 11 px. The paper the drawing sits on is part of the file, so it reads the same on a dark page. `site/scripts/check-build.mjs` fails if a colour is not a design token or a label goes under 11 px. -->
+  <title id="rl-title">The life of a request: from URL to response</title>
+  <desc id="rl-desc">Vertical flow of one request. The URL enters the router, which resolves it to a controller inside a module; the controller loads the model and the view, and the answer leaves as a response with status 200, a rendered view or JSON.</desc>
+  <rect x="0" y="0" width="420" height="468" rx="5" fill="#fcfbf8"/>
+  <rect x="18" y="18" width="384" height="64" rx="5" fill="#fcfbf8" stroke="#8f8a80" stroke-width="1"/>
+  <text x="32" y="45" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#11161b" text-anchor="start">URL</text>
+  <text x="32" y="68" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">GET /blog/posts/1</text>
+  <path d="M210 82 V102" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M210 110 L205.5 102 L214.5 102 Z" fill="#4c5560"/>
+  <rect x="18" y="110" width="384" height="64" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/>
+  <text x="32" y="137" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#11161b" text-anchor="start">Router</text>
+  <text x="32" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">MGR_Router</text>
+  <path d="M210 174 V194" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M210 202 L205.5 194 L214.5 194 Z" fill="#4c5560"/>
+  <rect x="18" y="202" width="384" height="64" rx="5" fill="#0e4a67" stroke="#0e4a67" stroke-width="1"/>
+  <text x="32" y="229" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#fcfbf8" text-anchor="start">Controller (HMVC)</text>
+  <text x="32" y="252" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#fcfbf8" text-anchor="start">modules/blog/controllers/api/Posts.php</text>
+  <path d="M210 266 V282 M111.0 282 H309.0" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M111.0 282 V286" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M111.0 294 L106.5 286 L115.5 286 Z" fill="#4c5560"/>
+  <path d="M309.0 282 V286" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M309.0 294 L304.5 286 L313.5 286 Z" fill="#4c5560"/>
+  <rect x="18" y="294" width="186" height="64" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/>
+  <text x="32" y="321" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#11161b" text-anchor="start">Model</text>
+  <text x="32" y="344" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">models/Post.php</text>
+  <rect x="216" y="294" width="186" height="64" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/>
+  <text x="230" y="321" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#11161b" text-anchor="start">View</text>
+  <text x="230" y="344" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">views/post.php</text>
+  <path d="M111.0 358 V366" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M111.0 374 L106.5 366 L115.5 366 Z" fill="#4c5560"/>
+  <path d="M309.0 358 V366" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M309.0 374 L304.5 366 L313.5 366 Z" fill="#4c5560"/>
+  <path d="M111.0 374 H309.0" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M210 374 V378" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M210 386 L205.5 378 L214.5 378 Z" fill="#4c5560"/>
+  <rect x="18" y="386" width="384" height="64" rx="5" fill="#fcfbf8" stroke="#8f8a80" stroke-width="1"/>
+  <text x="32" y="413" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#11161b" text-anchor="start">Response</text>
+  <text x="32" y="436" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">200 · view or JSON</text>
+</svg>

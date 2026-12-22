@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo: what a fresh project answers · Ixaya Manager</title><meta name="description" content="The page, the headers and the API answers a new Manager project returns before you write a line of code — captured on a real instance, nothing simulated."><link rel="canonical" href="https://manager.ixaya.org/demo"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Demo: what a fresh project answers"><meta property="og:description" content="The page, the headers and the API answers a new Manager project returns before you write a line of code — captured on a real instance, nothing simulated."><meta property="og:url" content="https://manager.ixaya.org/demo"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo" aria-current="page">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="what-a-fresh-project-answers">What a fresh project answers</h1>
+<p>A new Manager project is not a screenshot competition: it serves one page and an API. Both come from a
+real instance — a project created from the published package plus the starter application, served with
+<code>sh bin/server.sh</code>, on 2026-12-10. The response blocks below are copied from that run, and each one
+carries the command that produced it, so you can reproduce it before you install anything.</p>
+<h2 id="the-page">The page<a class="heading-anchor" href="#the-page" aria-label="Link to this section: The page"></a></h2>
+<p><img src="/demo/01-scaffold-home-1280x800@1x.png" alt="The scaffold’s landing page: a heading reading “Your project is running” and two paragraphs saying the page comes from the site module and where to edit it, rendered with no styling at all."></p>
+<p>That is the whole page: one heading, two paragraphs, and the layout’s empty header and footer. The
+scaffold ships <strong>no CSS and no theme</strong>, deliberately — a starting point you style, not a template you
+have to strip. It is <code>application/modules/site/controllers/Home.php</code> rendering
+<code>application/modules/site/views/home.php</code> inside <code>application/views/site/layout.php</code>: edit the view and
+the page changes.</p>
+<h2 id="the-response-behind-it">The response behind it<a class="heading-anchor" href="#the-response-behind-it" aria-label="Link to this section: The response behind it"></a></h2>
+<pre><code class="language-text">$ curl -sS -i http://127.0.0.1:8940/
+HTTP/1.1 200 OK
+Content-type: text/html; charset=UTF-8
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+	&lt;meta charset="utf-8"&gt;
+	&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+	&lt;title&gt;Your project is running&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;/header&gt;
+&lt;h1&gt;Your project is running&lt;/h1&gt;
+&lt;p&gt;This page comes from your project: the &lt;code&gt;site&lt;/code&gt; module, rendered inside the scaffold's layout.&lt;/p&gt;
+&lt;p&gt;Edit it at &lt;code&gt;application/modules/site/views/home.php&lt;/code&gt;.&lt;/p&gt;
+&lt;footer&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 id="the-api-is-what-the-framework-brings">The API is what the framework brings<a class="heading-anchor" href="#the-api-is-what-the-framework-brings" aria-label="Link to this section: The API is what the framework brings"></a></h2>
+<p>Pages are yours; the framework’s own surface is JSON. The health endpoint is what a probe should call,
+and it needs the schema — that is why the last install step is
+<code>bash bin/cli_run.sh manager/tools/migrate</code>:</p>
+<pre><code class="language-text">$ curl -sS -i http://127.0.0.1:8940/manager/api/health_checks
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"API running"}
+</code></pre>
+<p>Without the schema the same call answers <code>500</code> and names the missing table: <code>api_log</code> — on PostgreSQL,
+<code>relation "api_log" does not exist</code>.</p>
+<p>The shipped login endpoint is a <code>POST</code>; a <code>GET</code> is refused, which is also the fastest way to confirm the
+REST layer is wired:</p>
+<pre><code class="language-text">$ curl -sS -i http://127.0.0.1:8940/auth/api/login
+HTTP/1.1 405 Method Not Allowed
+Content-Type: application/json; charset=utf-8
+
+{"status":false,"error":"Unknown method"}
+</code></pre>
+<p>Anything else is the framework’s own JSON 404, not an HTML error page:</p>
+<pre><code class="language-text">$ curl -sS -i http://127.0.0.1:8940/no-such-page
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"status":0,"message":"The page you requested was not found.","error":{"heading":"404 Page Not Found"}}
+</code></pre>
+<h2 id="what-this-demo-is-not">What this demo is not<a class="heading-anchor" href="#what-this-demo-is-not" aria-label="Link to this section: What this demo is not"></a></h2>
+<p>No admin UI, no login screen, no theme, no sample data: a fresh project has none of those, and drawing
+them here would turn the page into a promise instead of a measurement. What you get minutes after
+<code>composer require</code> is the page above and a working REST surface. Everything else you write — and the
+module contract is how you plug it in. The five install steps are in <a href="/start">Start</a>.</p>
+<p>The administrative front end is a template you can swap. The <a href="/docs/templates">slot contract</a> is what
+keeps a module working when you do, and the two reference shells that prove it can be opened and used:
+<a href="/templates/reference-sidebar">sidebar</a> and <a href="/templates/reference-topbar">top bar</a>.</p>
+<h2 id="the-default-backoffice">The default backoffice<a class="heading-anchor" href="#the-default-backoffice" aria-label="Link to this section: The default backoffice"></a></h2>
+<p>The template that ships as the default is published, running, at
+<a href="/templates/admin/">/templates/admin/</a> — the same application a project serves, built over recorded
+answers from a real instance. Two modules are mounted there from the registry, and the bar at the bottom
+switches the account, the answer of the registry, the answer of a module’s API, and adds a module whose
+bundle is not the one its registry entry declares, so the refusal can be watched instead of believed.</p>
+<ul>
+<li><a href="/templates/admin/">Try it</a> — sign in, walk the two modules, force a route the second account may not
+open, and switch the registry to its loading, empty, error and refused answers.</li>
+<li><a href="/docs/admin-template">How it is built</a> — the registry it reads, the four things the host owes a
+third-party bundle, and the five refusals of its build.</li>
+</ul>
+<h2 id="public-site-and-customer-area">Public site and customer area<a class="heading-anchor" href="#public-site-and-customer-area" aria-label="Link to this section: Public site and customer area"></a></h2>
+<p>The two surfaces that are not the backoffice are their own templates, because they contradict each
+other: the public area is generated to HTML at build time and indexed; the customer area needs a
+session, is never cached and is never indexed. Both are published against one real API:</p>
+<ul>
+<li><a href="https://manager-templates-demo.pages.dev/site/">The public site</a> — its heading, its copy and the
+navigation the content module mounts arrive in the first response, before any JavaScript runs.
+<code>curl</code> it and look.</li>
+<li><a href="https://manager-templates-demo.pages.dev/portal/">The customer area</a> — sign in with one of the two
+example accounts printed on the screen. The invoices screen is contributed by a module; the second
+account also sees the activity log; the backoffice reports module never appears.</li>
+<li><a href="/docs/templates-site-portal">Both templates, and what each build refuses</a> — the two armazones, the
+measured weight of each build, and how a module ends up in the portal’s navigation.</li>
+</ul>
+<h2 id="module-interfaces">Module interfaces<a class="heading-anchor" href="#module-interfaces" aria-label="Link to this section: Module interfaces"></a></h2>
+<p>A module can bring its own interface, and the template does not have to know it: it declares the
+bundle in its <code>module.json</code> and a decoupled backoffice reads it from <code>GET /modules/api/registry</code>.</p>
+<ul>
+<li><a href="/registry">Registry playground</a> — six recorded answers from a real instance: a module mounted after
+the operator authorized its bundle, a module left out because the caller lacks its route
+permission, <code>401</code> without a session and <code>403</code> without the registry permission.</li>
+<li><a href="/docs/frontend-block">Module interfaces and the registry</a> — the <code>frontend</code> block, the three filters
+that run before a module reaches the answer, the opt-in that pins a bundle’s URL and digest, and
+the four things the host owes third-party JavaScript.</li>
+</ul>
+<h2 id="component-gallery">Component gallery<a class="heading-anchor" href="#component-gallery" aria-label="Link to this section: Component gallery"></a></h2>
+<p>The interface of Manager is published as a gallery you can walk: every component with all of its
+variants, light and dark from the same token file, the four states side by side, and the contrast pairs
+measured in the browser. It exists in both stacks — the same component names, the same props and the
+same stylesheet — so a team can build the same screens in Vue or in React.</p>
+<p>Vue 3:</p>
+<ul>
+<li><a href="https://manager-ui-vue.pages.dev">All components</a> — 27 components, two layers.</li>
+<li><a href="https://manager-ui-vue.pages.dev/#/manager/module-screen">A module screen, assembled</a> — the modules
+registry, a permission boundary and a list wired to the API shape, with no bespoke CSS.</li>
+<li><a href="https://manager-ui-vue.pages.dev/#/docs">Using the package</a> — install, permissions, and what the build
+refuses to ship.</li>
+</ul>
+<p>React 19:</p>
+<ul>
+<li><a href="https://manager-ui-react.pages.dev">All components</a> — the same 27, the same props, the same words.</li>
+<li><a href="https://manager-ui-react.pages.dev/#/compare">The form, both implementations</a> — the same form in
+both packages, side by side, with the computed style of 35 elements compared property by property:
+875 of 875 values identical, at 1440 px light and dark and at 375 px.</li>
+<li><a href="/manager-ui-react/">Docs for the React package</a> — install, parity, and what its build refuses.</li>
+</ul>
+<h2 id="design-tokens">Design tokens<a class="heading-anchor" href="#design-tokens" aria-label="Link to this section: Design tokens"></a></h2>
+<p>The reference the two component sets are drawn from: every token with its value in both themes, the
+contrast pairs measured in each theme, the type and space scales at their real size, and a light/dark switch
+that runs on the same stylesheet the packages ship.</p>
+<ul>
+<li><a href="https://manager-design-tokens.pages.dev/">Token reference</a> — the whole contract, generated from the JSON,
+with the measured contrast table and the theme switch.</li>
+<li><a href="/docs/design-tokens">The tokens in the documentation</a> — install, the CSS import, the TypeScript exports,
+and the same tables generated at build time.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

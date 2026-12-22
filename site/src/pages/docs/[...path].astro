@@ -1,0 +1,77 @@
+---
+import DocsIndex from '../../components/DocsIndex.astro';
+import { ui } from '../../i18n/index.mjs';
+import DocLayout from '../../layouts/DocLayout.astro';
+import { documentEntry } from '../../lib/pages';
+import { site } from '../../lib/manifest';
+
+const INDEX = '/docs';
+
+/**
+ * One route serves the whole documentation: `/docs` itself (the index, with the
+ * quickstart when a release provides one) and every document the manifest
+ * publishes under it. The index is published either way: the pages the site
+ * writes itself (`src/content/docs/**`) describe the framework as it is, and an
+ * unreleased tree still needs a door to them.
+ */
+export async function getStaticPaths() {
+	const pages = site.documents
+		.filter((document) => document.route.startsWith('/docs/'))
+		.map((document) => ({
+			params: { path: document.route.slice('/docs/'.length) },
+			props: { id: document.id },
+		}));
+	// Astro compiles `getStaticPaths` into its own chunk, so `INDEX` above is not in
+	// scope here: the literal is the only thing that renders.
+	return [{ params: { path: undefined }, props: { id: '/docs' } }, ...pages];
+}
+
+const { id } = Astro.props as { id: string };
+const strings = ui();
+const isIndex = id === INDEX;
+const doc = isIndex ? null : await documentEntry(id);
+const entry = doc?.entry.data;
+const Content = doc?.Content;
+const toc = doc ? doc.headings.filter((heading) => heading.depth === 2) : [];
+const section = site.docs.find((item) => item.route === entry?.route);
+const labels: Record<string, string> = strings.docs.sections;
+---
+
+{
+	isIndex ? (
+		<DocLayout
+			title={site.version ? `Documentation ${site.version.label}` : 'Documentation'}
+			description={site.quickstart.length > 0 ? strings.docs.indexLead : strings.docs.indexLeadBare}
+			path={INDEX}
+		>
+			<DocsIndex />
+		</DocLayout>
+	) : (
+		<DocLayout title={entry!.title} description={entry!.description} path={entry!.route}>
+			<article class="prose">
+				<nav class="breadcrumb" aria-label={strings.breadcrumb} data-pagefind-ignore>
+					<ol>
+						<li>
+							<a href={INDEX}>{strings.nav.docs}</a>
+						</li>
+						{section && <li>{labels[section.section] ?? section.section}</li>}
+						<li aria-current="page">{entry!.label}</li>
+					</ol>
+				</nav>
+				{toc.length > 1 && (
+					<nav class="toc" aria-label={strings.toc.label} data-pagefind-ignore>
+						<p class="meta">{strings.docs.onThisPage}</p>
+						<ul>
+							{toc.map((heading) => (
+								<li>
+									<a href={`#${heading.slug}`}>{heading.text}</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				)}
+				{Content && <Content />}
+			</article>
+		</DocLayout>
+	)
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manager UI for Vue 3 · Ixaya Manager</title><meta name="description" content="The components of Ixaya Manager in Vue 3 — module slots, permissions, the four states and the REST error envelope — with a live gallery."><link rel="canonical" href="https://manager.ixaya.org/manager-ui-vue"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Manager UI for Vue 3"><meta property="og:description" content="The components of Ixaya Manager in Vue 3 — module slots, permissions, the four states and the REST error envelope — with a live gallery."><meta property="og:url" content="https://manager.ixaya.org/manager-ui-vue"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue" aria-current="page">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="manager-ui-for-vue-3">Manager UI for Vue 3</h1>
+<p>The components a Manager frontend is built from, in Vue 3, with no UI dependencies: <code>vue</code> and
+<code>@ixaya/manager-design-tokens</code> are the only peers. Everything visual comes from a token; everything that
+is specific to Manager comes from this package.</p>
+<h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Link to this section: Install"></a></h2>
+<pre><code>npm install @ixaya/manager-ui-vue @ixaya/manager-design-tokens
+</code></pre>
+<pre><code class="language-ts">import { createApp } from 'vue';
+import '@ixaya/manager-design-tokens/css';
+import '@ixaya/manager-ui-vue/css';
+import ManagerUi from '@ixaya/manager-ui-vue';
+
+createApp(App).use(ManagerUi).mount('#app');
+</code></pre>
+<p>Both stylesheets are required. The tokens have their own release, so a host that already loads or themes
+them does not get a second copy of the variables.</p>
+<h2 id="what-is-in-it">What is in it<a class="heading-anchor" href="#what-is-in-it" aria-label="Link to this section: What is in it"></a></h2>
+<p>Two layers, and the upper one is the reason the package exists.</p>
+<p><strong>Manager layer</strong> — the concepts that only exist here:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it knows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MgrModuleSlot</code></td>
+<td><code>GET /modules/api/registry</code>. Mounts what the active modules declare for <code>admin.nav.secondary</code>, <code>admin.content.top</code> and the rest; the template never knows which module drew it.</td>
+</tr>
+<tr>
+<td><code>MgrPermissionGate</code></td>
+<td>The framework’s <code>can()</code>, provided once at the root. Fails closed: no wiring, no content. <code>fallback="state"</code> names the missing permission instead of leaving a hole.</td>
+</tr>
+<tr>
+<td><code>MgrState</code></td>
+<td><code>empty</code>, <code>loading</code>, <code>error</code>, <code>forbidden</code> — and the renderer for the REST error envelope: <code>message</code> is the sentence the server wrote, the diagnostics under <code>error</code> are shown once, and a suppressed 5xx still reads as a sentence.</td>
+</tr>
+<tr>
+<td><code>MgrDataTable</code></td>
+<td>The list shape <code>{ data, total, filtered }</code>, with server paging and a header that says «Showing 8 of 214» when the search narrowed the set.</td>
+</tr>
+<tr>
+<td><code>MgrModuleCard</code></td>
+<td>What the registry says about a module — <code>enabled</code>, <code>disabled</code>, <code>invalid</code> with the reason, <code>unchecked</code> — plus contract, version, licence, ports and permission.</td>
+</tr>
+<tr>
+<td><code>MgrSessionList</code></td>
+<td>Open sessions per device, with revocation. The session holding this browser is never revocable from the list.</td>
+</tr>
+<tr>
+<td><code>MgrLoginForm</code></td>
+<td><code>/auth/api/login</code>, a 401 rendered as the sentence the server wrote, and passkey/SSO only when the host declares them.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Substrate</strong> — the atoms and furniture those screens use: <code>MgrButton</code>, <code>MgrInput</code>, <code>MgrFormField</code>,
+<code>MgrSelect</code>, <code>MgrCombobox</code>, <code>MgrCheckbox</code>, <code>MgrRadioGroup</code>, <code>MgrTextarea</code>, <code>MgrUpload</code>, <code>MgrTable</code>,
+<code>MgrCard</code>, <code>MgrTabs</code>, <code>MgrPagination</code>, <code>MgrMenu</code>, <code>MgrBreadcrumbs</code>, <code>MgrModal</code>, <code>MgrDrawer</code>,
+<code>MgrBadge</code>, <code>MgrSpinner</code>.</p>
+<h2 id="wire-the-permissions-once">Wire the permissions once<a class="heading-anchor" href="#wire-the-permissions-once" aria-label="Link to this section: Wire the permissions once"></a></h2>
+<pre><code class="language-ts">providePermissions({ can: (permission) =&gt; session.permissions.includes(permission) });
+</code></pre>
+<p>Every <code>MgrPermissionGate</code> below it reads from there. A gate with no <code>can()</code> above it hides its content.</p>
+<h2 id="look-at-it">Look at it<a class="heading-anchor" href="#look-at-it" aria-label="Link to this section: Look at it"></a></h2>
+<ul>
+<li>Live gallery, both themes, every variant: <strong><a href="https://manager-ui-vue.pages.dev">https://manager-ui-vue.pages.dev</a></strong></li>
+<li>A full module screen assembled without component CSS: <strong><a href="https://manager-ui-vue.pages.dev/#/manager/module-screen">https://manager-ui-vue.pages.dev/#/manager/module-screen</a></strong></li>
+<li>Installation and usage inside the gallery: <strong><a href="https://manager-ui-vue.pages.dev/#/docs">https://manager-ui-vue.pages.dev/#/docs</a></strong></li>
+</ul>
+<h2 id="what-the-build-refuses">What the build refuses<a class="heading-anchor" href="#what-the-build-refuses" aria-label="Link to this section: What the build refuses"></a></h2>
+<p>A colour pair below WCAG AA in either mode; a colour, font stack, shadow, z-index or duration typed by
+hand; a <code>var(--mgr-*)</code> the token stylesheet does not define; a class typed in markup and defined in no
+stylesheet; and any component that mounts with an axe violation. The package ships 69 tests, one
+accessibility test per component.</p>
+<h2 id="licence-and-source">Licence and source<a class="heading-anchor" href="#licence-and-source" aria-label="Link to this section: Licence and source"></a></h2>
+<p>MIT. Repository: <code>Ixaya/manager-ui-vue</code>. Tokens: <code>Ixaya/manager-design-tokens</code>.</p>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-in frame in reference-topbar</title>
+<meta name="description" content="The same login screen framed by the reference-topbar reference shell: the template owns the frame, the host owns the form.">
+<style>
+:root {
+  /*
+   * Stand-in for @ixaya/manager-design-tokens, which is not published yet.
+   * Same token names and the same defaults the package will ship; a theme file
+   * in a template composes these, it never invents new ones. Delete this file
+   * from the demo the day the package is installable.
+   */
+  --mgr-paper: #ffffff;
+  --mgr-paper-sunken: #f3f5f7;
+  --mgr-ink: #16202a;
+  --mgr-ink-soft: #4d5a67;
+  --mgr-line: #d5dbe1;
+  --mgr-accent: #2e4e6a;
+  --mgr-accent-ink: #ffffff;
+  --mgr-chrome: #24384c;
+  --mgr-chrome-ink: #ffffff;
+  --mgr-radius-md: 6px;
+  --mgr-radius-lg: 8px;
+  --mgr-space-1: 0.25rem;
+  --mgr-space-2: 0.5rem;
+  --mgr-space-3: 0.75rem;
+  --mgr-space-4: 1rem;
+  --mgr-space-5: 1.5rem;
+  --mgr-space-6: 2rem;
+  --mgr-space-7: 3rem;
+  --mgr-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/*
+ * Demo chrome. This is NOT part of a template: it is the frame the demo puts
+ * around the shell to explain what the visitor is looking at, plus the
+ * `.slot` wrapper that the ui-vue <TemplateSlot> component will render.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--mgr-ink);
+  background: var(--mgr-paper);
+  font-family: var(--mgr-font);
+}
+
+.demo-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mgr-space-2) var(--mgr-space-4);
+  padding: var(--mgr-space-3) var(--mgr-space-5);
+  border-bottom: 1px solid var(--mgr-line);
+  background: var(--mgr-paper-sunken);
+  font-size: 0.875rem;
+}
+
+.demo-chrome__label {
+  margin: 0;
+  font-weight: 700;
+}
+
+.demo-chrome__note {
+  margin: 0;
+  color: var(--mgr-ink-soft);
+}
+
+.demo-chrome__toggle {
+  margin-inline-start: auto;
+}
+
+.demo-inspector {
+  display: none;
+}
+
+.demo-chrome:has(.demo-inspector:checked) ~ .shell .slot,
+body:has(.demo-inspector:checked) .slot {
+  outline: 2px dashed #7a4b00;
+  outline-offset: -2px;
+  background: rgba(255, 214, 102, 0.16);
+}
+
+.slot {
+  display: block;
+  min-width: 0;
+}
+
+.slot[data-empty="true"] {
+  display: none;
+}
+
+.demo-report {
+  padding: var(--mgr-space-4) var(--mgr-space-5);
+  border-top: 1px solid var(--mgr-line);
+  background: var(--mgr-paper-sunken);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.demo-report h2 {
+  margin: 0 0 var(--mgr-space-2);
+  font-size: 0.9375rem;
+}
+
+.demo-report ul {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+}
+
+.demo-report code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+}
+
+/* What the host itself puts in the slots. Not a module, not a template. */
+.host-badge {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--mgr-line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mgr-ink-soft);
+}
+
+.host-nav,
+.host-activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--mgr-space-1);
+}
+
+.host-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.host-nav a:focus-visible,
+.host-activity a:focus-visible {
+  outline: 2px solid var(--mgr-accent);
+  outline-offset: 2px;
+}
+
+.host-nav__title {
+  margin: 0 0 var(--mgr-space-1);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.host-activity {
+  font-size: 0.875rem;
+  color: var(--mgr-ink-soft);
+}
+
+.host-login__brand {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.host-login__note {
+  margin: var(--mgr-space-2) 0 0;
+  color: var(--mgr-ink-soft);
+  font-size: 0.9375rem;
+  max-width: 34rem;
+}
+
+/*
+ * Theme of reference shell B. Same token names as shell A — different
+ * composition: a dark chrome, a wider radius, a looser density. Swapping this
+ * file is the whole visual identity swap; no component is touched.
+ */
+:root {
+  --mgr-accent: #2e4e6a;
+  --mgr-accent-ink: #ffffff;
+  --mgr-chrome: #1e3548;
+  --mgr-chrome-ink: #ffffff;
+  --mgr-radius-md: 4px;
+  --mgr-radius-lg: 12px;
+  --mgr-space-6: 2.5rem;
+  --mgr-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Reference shell B: horizontal top bar, tabs for the second level. */
+.shell {
+  min-height: 100vh;
+  background: var(--mgr-paper);
+  color: var(--mgr-ink);
+  font-family: var(--mgr-font);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.shell--topbar {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+
+.shell__topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mgr-space-4);
+  padding: var(--mgr-space-3) var(--mgr-space-6);
+  background: var(--mgr-chrome);
+  color: var(--mgr-chrome-ink);
+}
+
+.shell__brand {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
+}
+
+.shell__who {
+  display: flex;
+  align-items: center;
+  gap: var(--mgr-space-3);
+  margin-inline-start: auto;
+}
+
+.shell__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mgr-space-2);
+  padding: var(--mgr-space-2) var(--mgr-space-6);
+  background: var(--mgr-paper-sunken);
+  border-bottom: 1px solid var(--mgr-line);
+}
+
+.shell__canvas {
+  display: grid;
+  align-content: start;
+  gap: var(--mgr-space-5);
+  width: min(100% - 2 * var(--mgr-space-5), 72rem);
+  margin-inline: auto;
+  padding-block: var(--mgr-space-6);
+  min-width: 0;
+}
+
+.shell__actions {
+  margin: 0;
+}
+
+.shell__title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.shell__lead {
+  margin: 0;
+  max-width: 52rem;
+  color: var(--mgr-ink-soft);
+}
+
+.shell--login {
+  display: grid;
+  place-items: center;
+  padding: var(--mgr-space-6);
+}
+
+.shell__card {
+  display: grid;
+  gap: var(--mgr-space-4);
+  width: min(100%, 26rem);
+  padding: var(--mgr-space-6);
+  border: 1px solid var(--mgr-line);
+  border-radius: var(--mgr-radius-lg);
+  background: var(--mgr-paper-sunken);
+}
+
+@media (max-width: 47.99rem) {
+  .shell__topbar,
+  .shell__tabs {
+    padding-inline: var(--mgr-space-4);
+  }
+
+  .shell__canvas {
+    width: min(100% - 2 * var(--mgr-space-4), 72rem);
+    padding-block: var(--mgr-space-4);
+  }
+
+  .shell__title {
+    font-size: 1.5rem;
+  }
+
+  .shell__topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mgr-space-2);
+  }
+
+  .shell__who {
+    margin-inline-start: 0;
+  }
+
+  .shell__topbar .host-nav__title {
+    display: none;
+  }
+}
+
+/* Layout of a region belongs to the template: a list mounted in the chrome is
+ * laid out horizontally, and it wraps instead of overflowing at 375 px. */
+.shell__topbar ul,
+.shell__tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mgr-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell__topbar .slot,
+.shell__tabs .slot {
+  min-width: 0;
+}
+
+
+/* The test module's own look. Loaded by the host next to the module bundle. */
+.hello-nav,
+.hello-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--mgr-space-1);
+}
+
+.hello-nav a,
+.hello-menu a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.hello-nav a[aria-current="page"] {
+  font-weight: 700;
+  border-bottom-color: var(--mgr-accent);
+}
+
+.hello-nav a:focus-visible,
+.hello-menu a:focus-visible {
+  outline: 2px solid var(--mgr-accent);
+  outline-offset: 2px;
+}
+
+.hello-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mgr-space-3);
+  justify-content: flex-end;
+}
+
+.hello-notice {
+  margin: 0;
+  padding: var(--mgr-space-2) var(--mgr-space-3);
+  border-inline-start: 3px solid var(--mgr-accent);
+  background: var(--mgr-paper-sunken);
+  font-size: 0.9375rem;
+}
+
+</style>
+</head>
+<body>
+<div class="demo-chrome">
+  <p class="demo-chrome__label">Contract demo · @ixaya/manager-template-reference-topbar</p>
+  <p class="demo-chrome__note">Same test module, different template. Nothing in <code>module.json</code> changed.</p>
+  <label class="demo-chrome__toggle"><input type="checkbox" class="demo-inspector"> Show the slot boundaries</label>
+</div>
+<div class="shell shell--topbar shell--login">
+  <div class="shell__card">
+    <div class="slot" data-slot="admin.login.aside">
+<p class="host-login__brand">Manager</p>
+<p class="host-login__note">Sign in with your company account. Sessions, passkeys and the audit log are in the user menu once you are in.</p>
+</div>
+    <h1 class="shell__title" data-host="page.title">Hello</h1>
+    <p class="shell__lead">The form is the host's; this shell frames it as a card in the middle.</p>
+    <Button variant="primary">Sign in</Button>
+  </div>
+</div>
+
+<section class="demo-report" aria-label="What the host did">
+  <h2>What the host did</h2>
+  <ul>
+    <li>Template offers 7 slot(s): <code>admin.shell.header</code>, <code>admin.nav.primary</code>, <code>admin.nav.secondary</code>, <code>admin.content.top</code>, <code>admin.content.bottom</code>, <code>admin.user.menu</code>, <code>admin.login.aside</code></li>
+    <li><code>hello</code> → <code>admin.nav.secondary</code> (module-hello/ui/nav.html)</li>
+    <li><code>hello</code> → <code>admin.content.top</code> (module-hello/ui/notice.html)</li>
+    <li><code>hello</code> → <code>admin.user.menu</code> (module-hello/ui/menu.html)</li>
+    <li><strong><code>rogue</code> refused:</strong> declares &quot;admin.nav.tertiary&quot;, which is not in contract v1 — the module is not loaded</li>
+
+    <li>Host filled 1 data key(s): <code>page.title</code></li>
+  </ul>
+</section>
+</body>
+</html>

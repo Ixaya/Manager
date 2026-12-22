@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Live probes · Ixaya Manager</title><meta name="description" content="Verify a behavioral change against a running instance with a throwaway controller in a gitignored module, called with a real API key."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/probes"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Live probes"><meta property="og:description" content="Verify a behavioral change against a running instance with a throwaway controller in a gitignored module, called with a real API key."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/probes"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes" aria-current="page">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Live probes</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="live-probes">Live probes</h1>
+<p>Reading a diff confirms the code looks right; it does not confirm it runs right against a real database, a
+real authenticated request and the live session driver. A probe is a disposable controller that runs one
+check against the running stack and answers in a response body: the named values it found, plus a message
+stating what passing looks like.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Probe when behavior changed: comparison semantics, a type or a cast, anything touching authentication, the
+database, session state, or SQL that has to run on more than one engine.</p>
+<p>Do not probe a string or comment change — a grep settles those. Do not keep a probe as a permanent check
+either: once a check must run every time, unconditionally, it belongs in the integration suite under
+<code>tests/unit/</code>, which boots the whole framework against the instance’s normal database.
+<code>sample/docs/development/testing.md</code> holds the suite’s conventions and base classes.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="1-confirm-the-probes-module-is-excluded-from-build-contexts">1. Confirm the probes module is excluded from build contexts<a class="heading-anchor" href="#1-confirm-the-probes-module-is-excluded-from-build-contexts" aria-label="Link to this section: 1. Confirm the probes module is excluded from build contexts"></a></h3>
+<p>The image build copies <code>application/</code>, and the build context is governed by <code>.dockerignore</code>, not version
+control. Without an exclusion line, every image built from the tree ships your probes, production included.
+The line must also come after the <code>!application/</code> allow rule, because the last match wins:</p>
+<pre><code class="language-bash">grep -qx 'application/modules/probes/' .dockerignore || cat &gt;&gt; .dockerignore &lt;&lt;'EOF'
+
+# Local-only probes module (gitignored) — must never enter a build context
+application/modules/probes/
+EOF
+</code></pre>
+<p>Run it from the directory that holds the <code>.dockerignore</code> — the project root; in the framework repository,
+<code>sample/</code>. The scaffold already carries the line, so it is a no-op there.</p>
+<h3 id="2-paste-the-shared-base-class-once-per-repository">2. Paste the shared base class once per repository<a class="heading-anchor" href="#2-paste-the-shared-base-class-once-per-repository" aria-label="Link to this section: 2. Paste the shared base class once per repository"></a></h3>
+<p><code>application/modules/probes/controllers/api/Test_probe.php</code> is an abstract class extending
+<code>APP_Rest_Controller</code>. It carries what every probe needs: <code>require_auth()</code>, which answers 401 unless real key
+authentication ran; <code>read_prop()</code> and <code>call_method()</code> for protected and private members; <code>method_source()</code>,
+which returns <code>file</code>, <code>lines</code> and <code>src</code> for a method as loaded at runtime; <code>capture_errors()</code>, which runs a
+callable and collects everything it emitted, including what <code>error_reporting</code> masks; and
+<code>make_test_user()</code>/<code>make_active_user()</code> for throwaway accounts.</p>
+<p>The base cannot live in the package: it extends the application-level controller, so it is pasted into the
+project and ignored by version control.</p>
+<h3 id="3-write-one-controller-per-area-one-method-per-check">3. Write one controller per area, one method per check<a class="heading-anchor" href="#3-write-one-controller-per-area-one-method-per-check" aria-label="Link to this section: 3. Write one controller per area, one method per check"></a></h3>
+<p>Name the controller after what you are verifying (<code>Auth_security</code>, <code>Billing_sync</code>) and the method after the
+specific check (<code>lockout_get()</code>, <code>soft_delete_get()</code>), so every check re-tests in isolation. An <code>all_get()</code>
+aggregator is fine, but a check that can die hard — <code>show_error()</code> or <code>exit()</code>, which no catch block sees —
+gets its own endpoint, so one fatal cannot block the rest.</p>
+<p>A probe may mix static checks (read the live source with <code>file_get_contents</code>/<code>preg_match</code>, reflect a class)
+with runtime checks (real queries, real library calls); the static half is what tells you the container holds
+your tree rather than a baked copy.</p>
+<p>Every controller file that extends the base needs its own require, because controller files in one module do
+not share an autoload path:</p>
+<pre><code class="language-php">require_once __DIR__ . '/Test_probe.php';
+</code></pre>
+<p>Nothing under <code>application/modules/probes/</code> is committed, so leave the controller in place; it is cheap to
+re-run when the same area changes again.</p>
+<h3 id="4-log-in-for-a-real-key-and-call-the-probe">4. Log in for a real key and call the probe<a class="heading-anchor" href="#4-log-in-for-a-real-key-and-call-the-probe" aria-label="Link to this section: 4. Log in for a real key and call the probe"></a></h3>
+<p>Do not set <code>$this-&gt;methods['*']['auth_override'] = 'none'</code> on a probe. That skips the exact machinery every
+real endpoint runs through — the key check in <code>MGR_Rest_Controller</code>, <code>process_api_user()</code> and the <code>_remap()</code>
+gate — so a bypassing probe can pass while the authenticated path is broken. Log in through the normal auth
+endpoint instead, and send the key:</p>
+<pre><code class="language-bash">BASE_URL="http://localhost:&lt;HTTP_PORT&gt;"
+
+KEY=$(curl -s -X POST "$BASE_URL/auth/api/login" \
+  -d "username=&lt;user&gt;&amp;password=&lt;pass&gt;" \
+  | python3 -c "import sys,json;print(json.load(sys.stdin)['response']['api_key'])")
+
+curl -s -H "X-API-KEY: $KEY" "$BASE_URL/probes/api/&lt;controller&gt;/&lt;item&gt;"
+</code></pre>
+<p>The login response carries the key at <code>response.api_key</code>. On a fresh database the first credential comes from
+<code>manager/tools/claim_admin</code>, run through <code>docker_manage.sh</code>; <code>/docs/guides/auth</code> has that sequence.</p>
+<p>Real authentication is also the only way to observe request-scoped state: the caller’s level, and the
+timezone side effects of <code>process_api_user()</code>.</p>
+<h3 id="5-confirm-the-keyless-request-is-refused">5. Confirm the keyless request is refused<a class="heading-anchor" href="#5-confirm-the-keyless-request-is-refused" aria-label="Link to this section: 5. Confirm the keyless request is refused"></a></h3>
+<pre><code class="language-bash">curl -s -o /dev/null -w "%{http_code}\n" "$BASE_URL/probes/api/&lt;controller&gt;/&lt;item&gt;"
+</code></pre>
+<p>That prints <code>401</code> or <code>403</code>. Any other status means the controller still bypasses the gate somewhere, and a
+passing keyed call proves nothing.</p>
+<h3 id="6-flip-a-switch-that-ships-off-then-revert-it">6. Flip a switch that ships off, then revert it<a class="heading-anchor" href="#6-flip-a-switch-that-ships-off-then-revert-it" aria-label="Link to this section: 6. Flip a switch that ships off, then revert it"></a></h3>
+<p>A class property that gates behavior — <code>$api_only</code> is one — has no per-request toggle and defaults off in
+every shipped project. To test the enabled path, change it in the tracked subclass that carries it
+(<code>application/core/MY_Exceptions.php</code> is an example), comment the change as temporary, run the probe, then
+revert and confirm <code>git diff</code> shows nothing. A leftover flip ships the wrong default to every project that
+copies the file.</p>
+<h3 id="7-keep-comparison-numbers-on-the-frameworks-own-api">7. Keep comparison numbers on the framework’s own API<a class="heading-anchor" href="#7-keep-comparison-numbers-on-the-frameworks-own-api" aria-label="Link to this section: 7. Keep comparison numbers on the framework's own API"></a></h3>
+<p>A probe that compares implementations, drivers or configurations, and whose numbers will be cited, has to
+drive the framework’s own layer — a model, a REST endpoint, a CLI command — never a raw client connection,
+which measures the client library instead. A raw call is fine for isolating why a number looks the way it
+does, in its own labeled section, never the same table. State which layer produced every number.</p>
+<h3 id="8-tear-down-with-every-profile-you-used">8. Tear down with every profile you used<a class="heading-anchor" href="#8-tear-down-with-every-profile-you-used" aria-label="Link to this section: 8. Tear down with every profile you used"></a></h3>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; -b [-m] --profile &lt;db&gt; down -v
+</code></pre>
+<p>A profile left off the command belongs to a different compose project, so its containers and volumes stay
+behind. Test once per group of changes, after all are written, and keep the stack up.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<ul>
+<li>The keyless request prints <code>401</code> or <code>403</code>; the keyed request returns a body.</li>
+<li>The probe’s <code>message</code> states what passing looks like, and the booleans next to it are the evidence.</li>
+<li>An empty <code>captured</code> array from <code>capture_errors()</code> means the callable raised nothing at all, deprecations
+included; a non-empty one names the message and its file.</li>
+<li><code>method_source()</code> returning your edited text proves the running container holds your tree; an empty result
+against a file you just edited means the bind did not take.</li>
+<li>If a login fails or a 500 appears that no probe explains, run <code>manager/tools/plan</code> and look in the
+application log for a missing table (<code>api_log</code> is the common one) before believing the probe result: a
+credential file still reads fine after the database beneath it was reset.</li>
+</ul>
+<!-- verify: no probe was executed for this page; this environment has no PHP and no Docker daemon. The
+response shapes above are read from the probe base class and from system/core/MGR_Rest_Controller.php, not
+captured from a run. -->
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Class "Test_probe" not found</code></td>
+<td>The controller extends the base without requiring the file first</td>
+<td>Add <code>require_once __DIR__ . '/Test_probe.php';</code></td>
+</tr>
+<tr>
+<td>The probe passes but the real endpoint fails</td>
+<td>Authentication was bypassed on the probe</td>
+<td>Log in for a real <code>X-API-KEY</code> and drop the override</td>
+</tr>
+<tr>
+<td>Later checks in the same request see corrupted state</td>
+<td>A probe mutated the loaded library instance, which one request shares</td>
+<td>Corrupt a fresh instance instead of the loaded one</td>
+</tr>
+<tr>
+<td>A probe answers 404</td>
+<td>The module is not on the bind mount, or the route names a file that is not there</td>
+<td><code>docker inspect &lt;instance&gt;-php-1 --format '{{json .Mounts}}'</code>, then check the path under <code>application/modules/probes/controllers/api/</code></td>
+</tr>
+<tr>
+<td>A login that used to work now fails</td>
+<td>The database was reset after the account was claimed</td>
+<td><code>manager/tools/plan</code>, then re-bootstrap the account</td>
+</tr>
+<tr>
+<td>A 500 with every log channel empty</td>
+<td>The failure precedes logger initialization, so nothing can record it</td>
+<td>Reproduce the path from a CLI script that reports true fatals through a shutdown handler</td>
+</tr>
+<tr>
+<td>Images built from the tree carry the probes</td>
+<td><code>.dockerignore</code> lost the exclusion line</td>
+<td>Re-run the guard command from step 1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<ul>
+<li><code>/docs/guides/auth</code> — the login, session and API-key flow a probe depends on.</li>
+<li><code>/docs/guides/rest-endpoints</code> — the response envelope and method conventions a probe imitates.</li>
+<li>Repository: <code>sample/docs/development/testing.md</code> for the suite’s base classes and conventions.</li>
+</ul>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/docker-and-ops" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Docker and operations</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/api-practices" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">API practices</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

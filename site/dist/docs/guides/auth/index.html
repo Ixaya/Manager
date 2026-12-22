@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Authentication, sessions and API keys · Ixaya Manager</title><meta name="description" content="Login, the first admin credential, sessionless sign-in that returns a key, password reset by single-use code, and the invariants a cleanup must not remove."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/auth"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Authentication, sessions and API keys"><meta property="og:description" content="Login, the first admin credential, sessionless sign-in that returns a key, password reset by single-use code, and the invariants a cleanup must not remove."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/auth"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth" aria-current="page">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Authentication</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="authentication-sessions-and-api-keys">Authentication, sessions and API keys</h1>
+<p>One library owns login, sessionless authentication, lockout, password recovery and group membership, and the only
+supported way to change its behaviour is a thin subclass in your project, never an edit to the files the package
+ships.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it when you need a login, a logout, an API key issued to a client, a password reset, a password change, group
+membership, or the first credential on a fresh install. Read it before end-to-end testing too: obtaining a
+credential and calling an endpoint with a real key both start here, and a request rejected for a missing key is
+the framework refusing an anonymous call, not evidence that authentication works.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="claim-the-first-admin-credential">Claim the first admin credential<a class="heading-anchor" href="#claim-the-first-admin-credential" aria-label="Link to this section: Claim the first admin credential"></a></h3>
+<p>A fresh database is seeded with one admin whose factory password is treated as unusable. The only sanctioned way
+to get a working credential is the one-shot command:</p>
+<pre><code class="language-bash">bin/cli_run.sh manager/tools/claim_admin
+</code></pre>
+<p>It prints an identity and a generated password <strong>once</strong>, and works only while the admin row still carries the
+exact factory hash. After the claim, or after any password change, that gate closes for good and the normal
+recovery flow applies. Put the result in a gitignored file.</p>
+<p>Never bootstrap by inserting into the user or key tables with raw SQL, and never copy the factory password’s
+plaintext into a document, a template or code.</p>
+<h3 id="choose-session-or-sessionless-login">Choose session or sessionless login<a class="heading-anchor" href="#choose-session-or-sessionless-login" aria-label="Link to this section: Choose session or sessionless login"></a></h3>
+<pre><code class="language-php">$this-&gt;ion_auth-&gt;disable_session();                 // sessionless: no session, no cookie
+$user = $this-&gt;ion_auth-&gt;login($username, $password);
+
+if ($user !== false) {
+    // sessionless: $user is the user object, password already stripped
+    // session mode: login() answered true and the session holds the identity
+}
+</code></pre>
+<p>Sessions are re-checked at call time, so <code>disable_session()</code> works per request and <code>disable_session(false)</code>
+restores them for the rest of it. In session mode <code>login()</code> returns <code>true</code>, stores the session and regenerates
+the session id; in sessionless mode it returns the sanitized user object and establishes nothing.</p>
+<p>An API endpoint needs the second form, then issues a key.</p>
+<h3 id="issue-an-api-key-after-a-successful-login">Issue an API key after a successful login<a class="heading-anchor" href="#issue-an-api-key-after-a-successful-login" aria-label="Link to this section: Issue an API key after a successful login"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;model('rest_key_model');
+$key = $this-&gt;rest_key_model-&gt;get_user_key($user_id, $device_uuid);   // newest usable key, or a new one
+
+if (empty($key)) {
+    $key = $this-&gt;rest_key_model-&gt;add_key(['user_id' =&gt; $user_id], $level, true, $device_uuid);
+}
+</code></pre>
+<p>Never write to the key table directly. The model also owns the rest of the lifecycle: <code>regenerate_key($old)</code>
+issues a new key to the same user and device at the old level and suspends the old one, <code>suspend_key()</code>,
+<code>set_key_level()</code>, <code>delete_key()</code> and <code>delete_user_key()</code> are the others.</p>
+<p>A key follows its user’s state the way a session does. It answers as unknown while its level is <code>0</code> or its
+activated column is <code>0</code>, while its user is deactivated, and once the user row is gone. Reactivating a user
+restores a key that was never deleted — which is also why cutting a user off means deactivating them, not
+suspending a key: the login flow issues a fresh one to anyone who can still sign in.</p>
+<h3 id="answer-every-login-failure-the-same-way">Answer every login failure the same way<a class="heading-anchor" href="#answer-every-login-failure-the-same-way" aria-label="Link to this section: Answer every login failure the same way"></a></h3>
+<p>The library sets distinct internal reasons — wrong password, locked out, already registered, unknown identity —
+and leaves the response to the endpoint. Keeping one response for all of them is what stops a login, a
+registration and a recovery form from becoming a username-enumeration surface. Differentiate only when you have
+decided what the difference discloses.</p>
+<h3 id="recover-a-password-with-a-single-use-code">Recover a password with a single-use code<a class="heading-anchor" href="#recover-a-password-with-a-single-use-code" aria-label="Link to this section: Recover a password with a single-use code"></a></h3>
+<pre><code class="language-php">$result = $this-&gt;ion_auth-&gt;forgotten_password($identity);
+// $result carries the plaintext selector.validator code, plus email and subject for the default mailer
+</code></pre>
+<p>Only the selector and the <strong>hashed</strong> validator are stored. The plaintext exists to be delivered and nothing else:
+never log it, never return it in a response.</p>
+<p>Build the delivered link with <code>secure_url()</code>, which produces an absolute <code>https://</code> URL from the configured host.
+Without that host the link comes out root-relative and cannot be opened from a mail client.</p>
+<p>Redemption is one call, and the identity comes from the code’s own user row, never from the request:</p>
+<pre><code class="language-php">$ok = $this-&gt;ion_auth-&gt;reset_password_with_code($code, $new_password);
+</code></pre>
+<p>It is single-use by construction: setting the password clears the stored code, and validation requires one. An
+expired code is cleared by the check itself. There is a raw <code>reset_password($identity, $new)</code> that does <strong>not</strong>
+validate a code — if you use it, <code>forgotten_password_check($code)</code> must succeed first and the identity must come
+from the returned user object. A reset path reachable with an identity alone is a takeover, not a shortcut.</p>
+<h3 id="change-a-signed-in-users-password">Change a signed-in user’s password<a class="heading-anchor" href="#change-a-signed-in-users-password" aria-label="Link to this section: Change a signed-in user's password"></a></h3>
+<pre><code class="language-php">$ok = $this-&gt;ion_auth-&gt;change_password($identity, $old_password, $new_password);
+</code></pre>
+<p>It verifies the current password, so a self-service endpoint must never pass <code>password</code> to <code>update()</code> instead — that
+path needs no proof of the old one. The shipped endpoint <code>/auth/api/profile/password</code> is the pattern: both fields
+required, else <code>400</code> with no attempt counted; the identity taken from the caller’s own row, never from the request;
+<code>is_max_login_attempts_exceeded()</code> checked first and answered <code>429</code> so nothing is hashed while locked out; a
+<code>false</code> counted with <code>increase_login_attempts()</code> and answered <code>403</code>; <code>clear_login_attempts()</code> on success.</p>
+<p><code>change_password()</code> neither checks nor counts attempts — the endpoint does. Declare the current-password field in
+the endpoint’s <code>log_protect</code>, so the request log keeps the name and drops the value.</p>
+<p>Setting a password clears the user’s remember and recovery codes. It does not revoke the API keys.</p>
+<h3 id="manage-groups-without-touching-the-join-table">Manage groups without touching the join table<a class="heading-anchor" href="#manage-groups-without-touching-the-join-table" aria-label="Link to this section: Manage groups without touching the join table"></a></h3>
+<pre><code class="language-php">$this-&gt;ion_auth-&gt;add_to_group($group_id, $user_id);        // validated id, existing group, no duplicate
+$this-&gt;ion_auth-&gt;add_to_group_by_name('admin', $user_id);  // 1 added, 0 when no group carries that name
+</code></pre>
+<p>Only ids that pass <code>mgr_validate_id()</code> and name an existing group are added, and a group the user already holds is
+skipped — a refusal logs at <code>error</code>, a skip at <code>debug</code>, and neither counts in the returned number. The database
+backs this with a unique key on the pair and foreign keys to both tables, so memberships are written through these
+methods and users and groups are deleted through <code>delete_user()</code> / <code>delete_group()</code>, which remove memberships
+first.</p>
+<p><code>register()</code> already puts a new user in the default group (<code>members</code>) when no groups are passed; adding <code>admin</code>
+afterwards leaves the user in both. To create a user in exactly one group, pass that group’s id to <code>register()</code>.</p>
+<p><code>register()</code> also drops the columns the model owns — the id, activation, recovery, remember and last-login
+columns — and stores any other key that matches a column. Build that extra data from the fields the endpoint
+chose, never from the request body whole.</p>
+<h3 id="configure-lockout-and-leave-it-on">Configure lockout, and leave it on<a class="heading-anchor" href="#configure-lockout-and-leave-it-on" aria-label="Link to this section: Configure lockout, and leave it on"></a></h3>
+<table>
+<thead>
+<tr>
+<th>Key (config <code>ion_auth.php</code>)</th>
+<th>Environment value</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trackLoginAttempts</code></td>
+<td><code>AUTH_TRACK_LOGIN_ATTEMPTS</code></td>
+<td><code>true</code></td>
+<td>record failed attempts, enable lockout</td>
+</tr>
+<tr>
+<td><code>trackLoginIpAddress</code></td>
+<td><code>AUTH_TRACK_LOGIN_IP</code></td>
+<td><code>true</code></td>
+<td>also require the same address</td>
+</tr>
+<tr>
+<td><code>maximumLoginAttempts</code></td>
+<td><code>AUTH_MAX_LOGIN_ATTEMPTS</code></td>
+<td><code>3</code></td>
+<td>attempts inside the window</td>
+</tr>
+<tr>
+<td><code>lockoutTime</code></td>
+<td><code>AUTH_LOCKOUT_TIME</code></td>
+<td><code>600</code></td>
+<td>window in seconds; the lockout expires on its own</td>
+</tr>
+</tbody>
+</table>
+<p>The address flag is not address-only tracking: attempts are always keyed on the identity, and the flag adds the
+address, which narrows a lockout rather than widening it. A shared office address cannot lock out a team, and an
+attacker can lock a username only per address. Lockout expires by itself; there is no call to make.</p>
+<h3 id="change-behaviour-by-subclassing-not-by-editing">Change behaviour by subclassing, not by editing<a class="heading-anchor" href="#change-behaviour-by-subclassing-not-by-editing" aria-label="Link to this section: Change behaviour by subclassing, not by editing"></a></h3>
+<p>The stack is layered so that package updates stay possible, and every file of it is managed by the package:
+<code>system/third_party/</code> holds the upstream-tracking base, <code>system/libraries/MGR_Ion_auth.php</code> and
+<code>system/models/MGR_Ion_auth_model.php</code> are the framework’s own subclasses, and <code>system/package/</code> holds the
+unprefixed aliases and the config.</p>
+<p>To change something in a project:</p>
+<ol>
+<li><strong>Configuration</strong> — copy <code>system/package/config/ion_auth.php</code> to <code>application/config/ion_auth.php</code> and edit the
+copy, or set the environment values, which cover most of the knobs.</li>
+<li><strong>Behaviour</strong> — edit the project’s own <code>application/libraries/Ion_auth.php</code> or
+<code>application/models/Ion_auth_model.php</code>, or create one that extends the <code>MGR_</code> class; the loader prefers the
+project copy.</li>
+</ol>
+<p>The seams meant for this are <code>login_select_columns()</code>, <code>users_groups_select_columns()</code>,
+<code>recheck_session_unset_keys()</code>, <code>set_session()</code>, <code>register_conflict()</code>, <code>update_conflict()</code> and
+<code>register_reserved_columns()</code>. Copying an upstream method body to change one line is how a security fix stops
+arriving.</p>
+<h3 id="multi-tenant-projects">Multi-tenant projects<a class="heading-anchor" href="#multi-tenant-projects" aria-label="Link to this section: Multi-tenant projects"></a></h3>
+<p>Add the tenant column to the identity extra columns and the library manages the session value end to end:</p>
+<pre><code>AUTH_IDENTITY_EXTRA_COLUMNS=first_name,last_name,image_url,client_id
+</code></pre>
+<p>The value is mirrored from the user row on login, readable with <code>$this-&gt;ion_auth-&gt;get_client_id()</code> — <code>null</code> in
+sessionless mode — and cleared on logout and when the periodic recheck finds the user deactivated. A selected but
+empty column purges a stale value; a column that was never selected leaves it alone, which keeps projects that
+write it themselves compatible.</p>
+<h3 id="do-not-regress-these-four-invariants">Do not regress these four invariants<a class="heading-anchor" href="#do-not-regress-these-four-invariants" aria-label="Link to this section: Do not regress these four invariants"></a></h3>
+<p>They are deliberate, and a “cleanup” that removes one is a vulnerability:</p>
+<ol>
+<li><strong>Uniform hash cost.</strong> Every user hashes at the same cost, so timing cannot reveal admin status. The
+admin-cost configuration keys exist only so enabling that flag does not fatal.</li>
+<li><strong>Hashed validators.</strong> Activation, recovery and remember-me codes store the validator hashed; the plaintext
+pair exists only in the cookie or the URL. Never store or log it, and never compare anything but the hashed
+check.</li>
+<li><strong>Session regeneration.</strong> Login regenerates the session id; logout destroys and regenerates. That is the
+fixation protection.</li>
+<li><strong>Exactly one key-derivation operation per failed login.</strong> An absent user costs one dummy hash, an existing
+user with a wrong password one verification, a locked-out account zero — the lockout is already disclosed by
+its own reason, and hashing there would be a CPU amplification vector. Do not add, move or “restore” a hash
+call in a failure path.</li>
+</ol>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<ol>
+<li><strong>The first credential.</strong> Run <code>manager/tools/claim_admin</code> on a fresh database: it must print an identity and a
+password, and refuse a second time. A second run failing is the gate working, not a defect.</li>
+<li><strong>The key you issue.</strong> Log in through the login endpoint, take the <code>api_key</code> from the response, and call an
+authenticated endpoint with it: <code>200</code>. Call the same endpoint without the header and the key check rejects it
+with <code>403</code> and <code>{"status":false,"error":"Invalid API key "}</code> — the trailing space is the empty key on the
+language line’s <code>%s</code>. A <code>401</code> here instead would mean the controller declares a group or level gate, since that
+gate answers <code>401</code> with <code>{"status":0,"message":"..."}</code>. Then deactivate the
+user and repeat — the same key must now be refused, because the key follows the user.</li>
+<li><strong>The lockout.</strong> Fail the password <code>AUTH_MAX_LOGIN_ATTEMPTS</code> times and confirm the next answer is the
+locked-out one; wait out <code>AUTH_LOCKOUT_TIME</code> and confirm login works again with no intervention.</li>
+<li><strong>The reset code.</strong> Request a reset, take the code from wherever your delivery channel put it, redeem it once —
+and confirm a second redemption of the same code fails.</li>
+<li><strong>The uniform failure.</strong> Ask for a login with an unknown identity and with a wrong password: the response must
+be the same shape and the same text.</li>
+</ol>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claim_admin</code> refuses to run</td>
+<td>the factory hash is already gone</td>
+<td>use the normal recovery flow; the gate does not reopen</td>
+</tr>
+<tr>
+<td>a login endpoint sets a cookie it should not</td>
+<td>sessions were never disabled</td>
+<td>call <code>disable_session()</code> before <code>login()</code></td>
+</tr>
+<tr>
+<td>login returns <code>true</code> and there is no user object</td>
+<td>session mode was left on</td>
+<td>disable the session for the sessionless path</td>
+</tr>
+<tr>
+<td>a valid key is refused after a key rotation</td>
+<td>the old key was suspended, not migrated</td>
+<td>hand the client the new key from <code>regenerate_key()</code></td>
+</tr>
+<tr>
+<td>a password reset works with an email and no code</td>
+<td>the raw reset call was used</td>
+<td>redeem with <code>reset_password_with_code()</code> only</td>
+</tr>
+<tr>
+<td>a recovery link cannot be opened from a mail client</td>
+<td>the host is unset, so the URL is root-relative</td>
+<td>configure the host used by <code>secure_url()</code></td>
+</tr>
+<tr>
+<td>a password change accepts the wrong current password</td>
+<td><code>password</code> was passed to <code>update()</code></td>
+<td>use <code>change_password()</code></td>
+</tr>
+<tr>
+<td>attempts are not counted on a change endpoint</td>
+<td>the library counts nothing there</td>
+<td>count <code>false</code> in the endpoint and check the limit first</td>
+</tr>
+<tr>
+<td>a suspended key comes back after <code>set_key_level()</code></td>
+<td>the activated flag is still <code>0</code></td>
+<td>reactivate, or issue a new key</td>
+</tr>
+<tr>
+<td>a project update silently reverted an auth fix</td>
+<td>a package file was edited</td>
+<td>move the change to the project subclass or the config copy</td>
+</tr>
+<tr>
+<td>a lockout hits an entire team</td>
+<td>the flag was read as address-only tracking</td>
+<td>leave <code>AUTH_TRACK_LOGIN_IP</code> on; attempts are keyed on the identity</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><a href="/docs/guides/rest-endpoints">REST endpoints</a> is where the key is checked and where the group gate lives.
+<a href="/docs/guides/api-practices">API practices</a> covers what an authenticated endpoint still must not expose, and
+<a href="/docs/use-cases/token-api">use case: an API with token authorization</a> assembles the whole flow. The library’s own
+seams are documented beside the code in <code>system/libraries/MGR_Ion_auth.php</code> and <code>system/models/MGR_Ion_auth_model.php</code>,
+with every configuration key in <code>system/package/config/ion_auth.php</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><span></span><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/models" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Models</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The default backoffice template · Ixaya Manager</title><meta name="description" content="Renders nothing from PHP: a static Vue app that learns its navigation, routes and screens from GET /modules/api/registry and mounts bundles behind an integrity check."><link rel="canonical" href="https://manager.ixaya.org/docs/admin-template"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="The default backoffice template"><meta property="og:description" content="Renders nothing from PHP: a static Vue app that learns its navigation, routes and screens from GET /modules/api/registry and mounts bundles behind an integrity check."><meta property="og:url" content="https://manager.ixaya.org/docs/admin-template"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template" aria-current="page">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Backoffice template</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#what-it-consumes">What it consumes</a></li><li><a href="#the-screens-it-owns-and-the-ones-it-does-not">The screens it owns, and the ones it does not</a></li><li><a href="#the-module-host">The module host</a></li><li><a href="#routing-and-why-there-is-no-permission-list-in-the-browser">Routing, and why there is no permission list in the browser</a></li><li><a href="#the-four-states">The four states</a></li><li><a href="#building-it">Building it</a></li><li><a href="#signing-out">Signing out</a></li><li><a href="#what-it-does-not-do">What it does not do</a></li><li><a href="#the-demonstration">The demonstration</a></li></ul></nav><h1 id="the-default-backoffice-template">The default backoffice template</h1>
+<p>The backoffice is <code>@ixaya/manager-template-admin</code>, and it renders nothing from PHP. It is a Vue 3
+application compiled to static files — served by any web server or CDN — that asks the API three
+questions at start-up: who is asking, which modules are active for them, and what does each module’s
+bundle look like. Everything on the screen after that is either the template’s own two screens or a
+bundle a module published.</p>
+<p>That is the point of the contract: <strong>adding a module does not touch this template</strong>, and turning one
+off does not either. The registry is the interface.</p>
+<h2 id="what-it-consumes">What it consumes<a class="heading-anchor" href="#what-it-consumes" aria-label="Link to this section: What it consumes"></a></h2>
+<p>Two endpoints, and nothing else:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /auth/api/login</code></td>
+<td><code>{status: 1, response: {profile, api_key}}</code> — form-encoded <code>username</code> and <code>password</code>; a failure is <code>401</code> with a sentence</td>
+</tr>
+<tr>
+<td><code>GET /auth/api/profile</code></td>
+<td>the same <code>profile</code>, for a tab that already holds a key</td>
+</tr>
+<tr>
+<td><code>GET /modules/api/registry</code></td>
+<td><code>{status: 1, response: {schema: 1, modules: [...]}}</code> — the modules this caller may mount</td>
+</tr>
+</tbody>
+</table>
+<p>The registry is documented in <a href="/docs/frontend-block">the module frontend block</a>, and it is narrower
+than a manifest on purpose: <code>name</code>, <code>version</code>, <code>contract</code> and the module’s <code>frontend</code> block. No tables,
+no configuration, no secrets — so a template cannot render a manifest it was not given.</p>
+<p>Three filters have already run before the answer arrives: a module whose <code>contract</code> is not 1, one whose
+<code>manager</code> constraint the installed framework does not satisfy, and one whose bundle fails its integrity
+declaration never appear. A fourth runs per caller: <strong>each route arrives only if the caller’s
+permissions open it</strong>, and a module whose every route is closed is left out of the answer entirely.</p>
+<h2 id="the-screens-it-owns-and-the-ones-it-does-not">The screens it owns, and the ones it does not<a class="heading-anchor" href="#the-screens-it-owns-and-the-ones-it-does-not" aria-label="Link to this section: The screens it owns, and the ones it does not"></a></h2>
+<p>The template owns two screens:</p>
+<ul>
+<li><strong>Sign in</strong> — <code>MgrLoginForm</code> posts the credentials; a failed attempt renders the envelope the server
+wrote, not a red banner;</li>
+<li><strong>Overview</strong> — what the registry answered: the active modules, the routes each one opened for this
+account, the bundle entry and the digest it was authorized with.</li>
+</ul>
+<p>Every other screen belongs to a module. The template’s router maps a path to the route the registry
+named; anything else is mounted from the bundle that claims it.</p>
+<h2 id="the-module-host">The module host<a class="heading-anchor" href="#the-module-host" aria-label="Link to this section: The module host"></a></h2>
+<p>A module publishes one ES module:</p>
+<pre><code class="language-js">export const contract = 1;
+
+export function mount({ element, host }) {
+  const controller = new AbortController();
+
+  host.state({ variant: 'loading', title: 'Loading invoices' });
+
+  host
+    .fetch('/invoices/api/invoices')
+    .then((payload) =&gt; {
+      if (payload.invoices.length === 0) {
+        host.state({ variant: 'empty', title: 'No invoices' });
+        return;
+      }
+      host.state(null);
+      render(element, payload.invoices);
+    })
+    .catch((error) =&gt; {
+      if (error.httpStatus === 403) {
+        host.state({ variant: 'forbidden', description: error.message, permission: 'invoices.read' });
+        return;
+      }
+      host.state({ variant: 'error', description: error.message, error: error.envelope });
+    });
+
+  return () =&gt; controller.abort();
+}
+</code></pre>
+<p>What the host does with those bytes is the contract:</p>
+<ol>
+<li><strong>The declared bytes, or nothing.</strong> The bundle is fetched with <code>credentials: 'omit'</code>, its digest is
+computed with <code>crypto.subtle</code> and compared against the <code>integrity</code> the registry declared, and the code
+that runs is the blob of the bytes that were hashed. Verifying and then re-fetching the URL would
+leave a window in which what runs is not what was checked. A mismatch is reported on the screen and
+nothing is executed — this is the check the demo below shows working, on a bundle that is deliberately
+not the one its registry entry declares.</li>
+<li><strong>A closed API.</strong> The bundle receives <code>{module, route, fetch, notify, navigate, state}</code>, frozen. <code>state</code>
+is how a module asks for one of the four states of the design system instead of drawing its own.</li>
+<li><strong>No session token, ever.</strong> The API key lives in the client’s closure. The host hands the module a
+bound function that adds it on the way out; there is no object, property or storage entry a bundle
+could read it from, and the template does not write it to <code>localStorage</code> or <code>sessionStorage</code>.</li>
+<li><strong>Its own API and no other.</strong> <code>host.fetch</code> accepts a path under <code>/{module}/</code> and refuses everything
+else before a request is made, so a bundle cannot call the auth endpoints or another module’s API with
+this person’s session.</li>
+</ol>
+<p>The deployment has to allow this in its CSP: <code>script-src</code> with the origins the module entries live on plus
+<code>blob:</code> (verified code runs from a blob URL), and <code>connect-src</code> with those origins so the bytes can be
+fetched and hashed. <code>eval</code> and string execution are outside the contract, and the host never uses them.</p>
+<h2 id="routing-and-why-there-is-no-permission-list-in-the-browser">Routing, and why there is no permission list in the browser<a class="heading-anchor" href="#routing-and-why-there-is-no-permission-list-in-the-browser" aria-label="Link to this section: Routing, and why there is no permission list in the browser"></a></h2>
+<p>A route exists for a person if, and only if, the registry named it. There is no second list of
+permissions in the browser that could drift from the server’s, because the route table <em>is</em> the answer
+the server gave.</p>
+<p>Two consequences worth stating:</p>
+<ul>
+<li><strong>Turning a module off empties its routes, not just its menu entry.</strong> Reload, and the path falls out of
+the router along with the navigation.</li>
+<li><strong>Forcing a closed route does not produce a 404.</strong> A path that reaches into a module the person can see,
+but into a route the server did not open, is mounted anyway — the module’s own request is the one that
+gets the <code>403</code>, and the screen renders that sentence with the permission it needed. The backend stays
+the only thing that answers what a person may see.</li>
+</ul>
+<h2 id="the-four-states">The four states<a class="heading-anchor" href="#the-four-states" aria-label="Link to this section: The four states"></a></h2>
+<p>Every screen the template draws, and every state a module asks for, is one of <code>loading</code>, <code>empty</code>, <code>error</code>
+or <code>forbidden</code> — components from <code>@ixaya/manager-ui-vue</code>, not a page-local banner. <code>error</code> renders the
+framework’s envelope: the specific sentence the server wrote, its diagnostics once, and the HTTP class.
+A suppressed 5xx — which arrives as <code>{status: 0, message: 'An unexpected error occurred.'}</code> and nothing
+else — still reads as a sentence.</p>
+<h2 id="building-it">Building it<a class="heading-anchor" href="#building-it" aria-label="Link to this section: Building it"></a></h2>
+<pre><code class="language-bash">npm run validate    # the slot contract: 7 admin slots offered, 0 errors
+npm run test        # 48 tests: registry, router, host, client, session
+npm run typecheck
+npm run build       # the static backoffice, with its weight report
+npm run build:demo  # the same application over recorded answers
+</code></pre>
+<p><code>npm run build</code> is not a wrapper around <code>vite build</code>: it refuses the output when the container of the
+published HTML is not empty, when <code>noindex</code> is missing, when the asset paths do not carry the mount
+point, when the module host and its view are not loaded on demand, or when a byte of the demonstration
+is in the product. It then prints what it publishes, per chunk, with gzip.</p>
+<p>The current build: entry <code>108.9 kB</code> (gzip 40.3), styles <code>66.3 kB</code> (gzip 8.3), the module view and the
+host as two separate chunks totalling <code>5.5 kB</code> that only a navigation downloads, and an HTML file of
+<code>1.1 kB</code> whose container is empty.</p>
+<p>The template declares the whole <code>admin</code> surface — the seven slots of the <a href="/docs/templates">slot contract</a>,
+<code>admin.shell.header</code>, <code>admin.nav.primary</code>, <code>admin.nav.secondary</code>, <code>admin.content.top</code>,
+<code>admin.content.bottom</code>, <code>admin.user.menu</code> and <code>admin.login.aside</code> — and fills them with what the registry
+says, which is why a module written for this template works in another one that offers the same slots.</p>
+<h2 id="signing-out">Signing out<a class="heading-anchor" href="#signing-out" aria-label="Link to this section: Signing out"></a></h2>
+<p>Signing out drops the key in that tab and unmounts every module. Revoking it on the server is one
+declaration — <code>SESSION_REVOCATION</code> in <code>src/config.ts</code> — and it is <code>null</code> today because the module that
+publishes that endpoint (<code>manager-module-sessions</code>) is not released. Until then the key expires by its
+own TTL, and the template says so rather than pretending a revocation it did not make.</p>
+<h2 id="what-it-does-not-do">What it does not do<a class="heading-anchor" href="#what-it-does-not-do" aria-label="Link to this section: What it does not do"></a></h2>
+<p>No server render, no service worker, no second theme (the tokens are the theme), and no rendering of
+anything from PHP. It also does not carry a module’s code: the modules are fetched at run time, from
+wherever their registry entry says, and the build refuses an output that has them compiled in.</p>
+<h2 id="the-demonstration">The demonstration<a class="heading-anchor" href="#the-demonstration" aria-label="Link to this section: The demonstration"></a></h2>
+<p><a href="/templates/admin/">/templates/admin/</a> is this template built with recorded answers from a running
+instance — the same application, the same router, the same host, the same checks. The bar at the bottom
+switches the account (one holding <code>invoices.audit</code>, one not), the answer of the
+registry, the answer of a module’s API, and adds a module whose bundle is not the one its registry entry
+declares, so the refusal can be watched instead of believed.</p>
+<p>The same demonstration is the way to see a module being turned off. <code>DEMO_DEACTIVATED=invoices npm run build:demo</code> builds it with that module absent from the registry answer — exactly what <code>modules disable invoices</code> leaves behind — and neither the navigation nor the route table keeps it: the band loses the
+entry, and the module’s address becomes “This page does not exist” because no live route claims it. Not a
+line of the template changes between the two builds.</p>
+<p>That build is published next to the first one, so the difference can be looked at instead of taken on
+trust: <a href="/templates/admin-deactivated/">/templates/admin-deactivated/</a> is the same code with one module
+fewer in the recorded answer. It is a second <code>build:demo</code> of the same commit, nothing else.</p>
+<p>The package is not on the public npm registry yet, and its repository is not published yet either: until
+both exist, a project consumes the source tree of the template and builds it.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/templates" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Templates</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/templates-site-portal" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Site and portal</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

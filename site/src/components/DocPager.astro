@@ -1,0 +1,44 @@
+---
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+import { site } from '../lib/manifest';
+
+interface Props {
+  current: string;
+  locale?: string;
+}
+
+const { current, locale = SITE.defaultLocale } = Astro.props as Props;
+const strings = ui(locale);
+
+// Derived from the reading order, never written per page: the foot of every
+// page knows the page before and after it because the manifest knows the order.
+const index = site.docs.findIndex((entry) => entry.route === current);
+const previous = index > 0 ? site.docs[index - 1] : null;
+const next = index >= 0 && index < site.docs.length - 1 ? site.docs[index + 1] : null;
+const sections: Record<string, string> = strings.docs.sections;
+const sectionOf = (entry: { section: string }) => sections[entry.section] ?? entry.section;
+---
+
+{
+	(previous || next) && (
+		<nav class="doc-pager" aria-label={strings.docs.pager}>
+			{previous ? (
+				<a class="doc-pager__link" href={previous.route} rel="prev">
+					<span class="meta">{strings.docs.previous}</span>
+					<span class="doc-pager__section">{sectionOf(previous)}</span>
+					<span class="doc-pager__label">{previous.label}</span>
+				</a>
+			) : (
+				<span />
+			)}
+			{next && (
+				<a class="doc-pager__link doc-pager__link--next" href={next.route} rel="next">
+					<span class="meta">{strings.docs.next}</span>
+					<span class="doc-pager__section">{sectionOf(next)}</span>
+					<span class="doc-pager__label">{next.label}</span>
+				</a>
+			)}
+		</nav>
+	)
+}

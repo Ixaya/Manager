@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Up and running: serve your first page · Ixaya Manager</title><meta name="description" content="Get a project built on ixaya/manager answering HTTP on your own machine, in five steps. - PHP 8.3 or newer, with the PDO driver of the database you will…"><link rel="canonical" href="https://manager.ixaya.org/tutorials/01-first-page"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Up and running: serve your first page"><meta property="og:description" content="Get a project built on ixaya/manager answering HTTP on your own machine, in five steps. - PHP 8.3 or newer, with the PDO driver of the database you will…"><meta property="og:url" content="https://manager.ixaya.org/tutorials/01-first-page"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials" aria-current="page">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/tutorials">Tutorials</a></li><li aria-current="page">01-first-page</li></ol></nav><h1 id="up-and-running-serve-your-first-page">Up and running: serve your first page</h1>
+<p>Get a project built on <code>ixaya/manager</code> answering HTTP on your own machine, in
+five steps.</p>
+<h2 id="before-you-start">Before you start<a class="heading-anchor" href="#before-you-start" aria-label="Link to this section: Before you start"></a></h2>
+<ul>
+<li>PHP 8.3 or newer, with the PDO driver of the database you will use.</li>
+<li>Composer.</li>
+<li>A database you can reach: PostgreSQL by default; MySQL and MariaDB are
+supported. The comment above the database block in <code>.env.sample</code> has the
+values for each engine, and this tutorial fills in the PostgreSQL row.</li>
+</ul>
+<p>Run every command from your project’s root directory — the one that will hold
+<code>application/</code>. Docker is not needed for any of it: the full stack (web
+server, PHP service, bundled database, test and analysis tools) is what
+<code>system/docs/setup.md</code> in the package sets up, and this tutorial stops long
+before that.</p>
+<h2 id="1-install-the-package">1. Install the package<a class="heading-anchor" href="#1-install-the-package" aria-label="Link to this section: 1. Install the package"></a></h2>
+<pre><code class="language-bash">composer require ixaya/manager
+</code></pre>
+<p>Composer creates <code>composer.json</code>, locks the package, and installs it:</p>
+<pre><code class="language-text">./composer.json has been created
+Running composer update ixaya/manager
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 2 installs, 0 updates, 0 removals
+  - Locking ixaya/manager (2.4.3)
+...
+Using version ^2.4 for ixaya/manager
+</code></pre>
+<h2 id="2-scaffold-your-project">2. Scaffold your project<a class="heading-anchor" href="#2-scaffold-your-project" aria-label="Link to this section: 2. Scaffold your project"></a></h2>
+<pre><code class="language-bash">cp -r vendor/ixaya/manager/sample/. .
+</code></pre>
+<pre><code class="language-text">$ ls -1
+AGENTS.md
+application
+bin
+composer.json
+composer.json.sample
+composer.lock
+docker
+docker_manage.sh
+docs
+phpstan-bootstrap.php
+phpstan.neon
+phpunit.xml
+private
+public
+tests
+vendor
+</code></pre>
+<p>That is a whole project: <code>application/</code> is where your code goes, <code>public/</code> is
+the entry point and the static files, <code>bin/</code> holds the command-line wrappers,
+<code>docs/</code> is this documentation set, and <code>docker/</code> is the stack. The package’s
+<code>composer.json.sample</code> arrives as a template, so the copy never overwrites the
+<code>composer.json</code> step 1 created.</p>
+<h2 id="3-point-the-command-line-wrapper-at-your-project">3. Point the command-line wrapper at your project<a class="heading-anchor" href="#3-point-the-command-line-wrapper-at-your-project" aria-label="Link to this section: 3. Point the command-line wrapper at your project"></a></h2>
+<p><code>bin/cli_run.sh</code> ships with the paths of the deployment it was written for.
+Set the two variables at the top of the file to your own:</p>
+<pre><code class="language-text">php_bin="$(command -v php)"
+public_path=public
+</code></pre>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/health_checks
+</code></pre>
+<pre><code class="language-text">running
+</code></pre>
+<p><code>public_path</code> is relative on purpose: the wrapper is run from the project
+root, which is where every command in this documentation set is run from.
+Call the scripts as <code>bash bin/cli_run.sh ...</code> — a Composer install that
+extracts archives without the executable bit leaves them non-executable, and
+<code>bash</code> sidesteps that.</p>
+<h2 id="4-configure-the-environment">4. Configure the environment<a class="heading-anchor" href="#4-configure-the-environment" aria-label="Link to this section: 4. Configure the environment"></a></h2>
+<pre><code class="language-bash">cp .env.sample .env
+cp .env.sample.priv .env.priv
+</code></pre>
+<p>In <code>.env</code>, set <code>APP_ENV=local</code> (it shows error detail in the response; never
+use it on an instance other people can reach) and fill the <code>DB_*</code> block with
+your connection:</p>
+<pre><code class="language-text">APP_ENV=local
+DB_HOST=127.0.0.1
+DB_PORT=&lt;your database port&gt;
+DB_NAME=&lt;your database name&gt;
+DB_USER=&lt;your database user&gt;
+</code></pre>
+<p>Leave the engine keys as they are for PostgreSQL. For MySQL or MariaDB, copy
+the whole engine row from the <code>.env.sample</code> comment instead — the character
+set keys differ per engine and the wrong one fails on the first migration.</p>
+<p>In <code>.env.priv</code>, set <code>DB_PASS</code> to that user’s password and <code>CF_ENCRYPTION_KEY</code>
+to 32 hex characters (the length <code>aes-128</code>, the cipher <code>.env</code> ships, needs).
+The framework generates one:</p>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/generate_enc_key
+</code></pre>
+<pre><code class="language-text">&lt;32 hex characters&gt;
+</code></pre>
+<p>Both files hold credentials, and neither is versioned: the scaffold’s
+<code>.gitignore</code> ignores <code>.env*</code> except the <code>.sample</code> templates. Only the key
+names are shown here, never a value:</p>
+<pre><code class="language-text">$ grep -oE "^[A-Z_]+" .env.priv
+CF_ENCRYPTION_KEY
+DB_PASS
+</code></pre>
+<h2 id="5-create-the-schema-and-serve-it">5. Create the schema and serve it<a class="heading-anchor" href="#5-create-the-schema-and-serve-it" aria-label="Link to this section: 5. Create the schema and serve it"></a></h2>
+<p>The framework stores REST request logs and sessions in the database, so an
+empty schema answers the first request with a database error. Create it, then
+start the server:</p>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migrate
+</code></pre>
+<pre><code class="language-text">[ ok ] vendor:ixaya:manager:system:package:modules:manager:default -&gt; 20261118120000
+</code></pre>
+<pre><code class="language-bash">sh bin/server.sh
+</code></pre>
+<pre><code class="language-text">[Wed Dec  9 07:46:35 2026] PHP 8.5.8 Development Server (http://127.0.0.1:8000) started
+</code></pre>
+<p>It listens on <code>127.0.0.1:8000</code> by default; <code>sh bin/server.sh 127.0.0.1:8080</code>
+moves it, and the PHP version in the banner is whichever one you installed.
+Leave it running — <code>Ctrl+C</code> stops it — and open a second terminal:</p>
+<pre><code class="language-bash">curl -sS -i http://127.0.0.1:8000/
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 07:46:38 GMT
+Connection: close
+X-Powered-By: PHP/8.5.8
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"API running"}
+</code></pre>
+<p>A 200 with a body from your own project, routed through the framework: the
+scaffold’s home route is an unauthenticated health endpoint, which is exactly
+what a first check needs. Your own page is the next tutorial.</p>
+<h2 id="what-you-just-learned">What you just learned<a class="heading-anchor" href="#what-you-just-learned" aria-label="Link to this section: What you just learned"></a></h2>
+<ul>
+<li>A project is a Composer package plus a one-time copy of the package’s
+<code>sample/</code> — framework code stays in <code>vendor/</code> and upgrades with it.</li>
+<li>Configuration is environment files (<code>.env</code> and <code>.env.priv</code>), not code: the
+application reads every value through the <code>mgr_env*()</code> helpers, so the same
+files work on a laptop and in a container.</li>
+<li>The framework needs its schema before it needs anything else; <code>migrate</code> is
+how it gets created and how it stays current.</li>
+<li><code>bin/server.sh</code> is the shortest way to a running instance on a host;
+<code>bin/cli_run.sh</code> is the shortest way to run one of its commands.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><strong>Your first module</strong> — <code>02-first-module.md</code>: a controller and a view of your
+own, reachable over HTTP and from the command line.</p>
+<h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to this section: Reference"></a></h2>
+<ul>
+<li>The package’s <code>system/docs/setup.md</code> — the complete path, Docker stack
+included.</li>
+<li><code>docs/architecture/environment.md</code> — where each configuration value comes
+from and which source wins.</li>
+<li><code>docs/development/database.md</code> — the per-engine values and what changes
+when you switch engines.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

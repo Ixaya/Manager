@@ -1,0 +1,288 @@
+/*
+ * @ixaya/manager-design-tokens — generated from tokens/tokens.json. Do not edit by hand.
+ *
+ * Light is the default. Dark comes from the token, three ways, and no component
+ * ever asks which one is on:
+ *   - the OS preference, when the page sets no attribute
+ *   - data-theme="dark" / data-theme="light" on <html> or any subtree (a host can
+ *     theme one region without forking the components)
+ */
+:root {
+  color-scheme: light;
+  --mgr-font-family-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mgr-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --mgr-font-size-xs: 0.75rem;
+  --mgr-font-size-sm: 0.8125rem;
+  --mgr-font-size-md: 0.875rem;
+  --mgr-font-size-lg: 1rem;
+  --mgr-font-size-xl: 1.1875rem;
+  --mgr-font-size-2xl: 1.5rem;
+  --mgr-font-size-3xl: 1.875rem;
+  --mgr-font-weight-regular: 400;
+  --mgr-font-weight-medium: 500;
+  --mgr-font-weight-semibold: 600;
+  --mgr-line-height-tight: 1.25;
+  --mgr-line-height-snug: 1.4;
+  --mgr-line-height-normal: 1.5;
+  --mgr-line-height-relaxed: 1.65;
+  --mgr-tracking-tight: -0.011em;
+  --mgr-tracking-normal: 0;
+  --mgr-tracking-wide: 0.02em;
+  --mgr-duration-instant: 1ms;
+  --mgr-duration-fast: 90ms;
+  --mgr-duration-base: 140ms;
+  --mgr-duration-slow: 220ms;
+  --mgr-duration-spin: 760ms;
+  --mgr-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --mgr-easing-enter: cubic-bezier(0.2, 0, 0, 1);
+  --mgr-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --mgr-space-0: 0px;
+  --mgr-space-1: 1px;
+  --mgr-space-2: 2px;
+  --mgr-space-4: 4px;
+  --mgr-space-6: 6px;
+  --mgr-space-8: 8px;
+  --mgr-space-12: 12px;
+  --mgr-space-16: 16px;
+  --mgr-space-20: 20px;
+  --mgr-space-24: 24px;
+  --mgr-space-32: 32px;
+  --mgr-space-40: 40px;
+  --mgr-space-48: 48px;
+  --mgr-space-64: 64px;
+  --mgr-radius-none: 0;
+  --mgr-radius-sm: 3px;
+  --mgr-radius-md: 6px;
+  --mgr-radius-lg: 10px;
+  --mgr-radius-pill: 999px;
+  --mgr-breakpoint-sm: 480px;
+  --mgr-breakpoint-md: 768px;
+  --mgr-breakpoint-lg: 1024px;
+  --mgr-breakpoint-xl: 1280px;
+  --mgr-breakpoint-2xl: 1440px;
+  --mgr-size-control-sm: 26px;
+  --mgr-size-control-md: 32px;
+  --mgr-size-control-lg: 40px;
+  --mgr-size-icon-sm: 14px;
+  --mgr-size-icon-md: 16px;
+  --mgr-size-icon-lg: 20px;
+  --mgr-size-border: 1px;
+  --mgr-size-focus-ring: 2px;
+  --mgr-size-focus-offset: 2px;
+  --mgr-size-row: 42px;
+  --mgr-size-row-compact: 34px;
+  --mgr-size-badge: 20px;
+  --mgr-size-sidebar: 264px;
+  --mgr-size-drawer: 420px;
+  --mgr-size-drawer-sm: 320px;
+  --mgr-size-drawer-lg: 560px;
+  --mgr-size-modal-sm: 400px;
+  --mgr-size-modal-md: 560px;
+  --mgr-size-modal-lg: 760px;
+  --mgr-size-measure: 68ch;
+  --mgr-size-container: 1440px;
+  --mgr-z-base: 0;
+  --mgr-z-sticky: 10;
+  --mgr-z-dropdown: 100;
+  --mgr-z-overlay: 1000;
+  --mgr-z-modal: 1010;
+  --mgr-z-toast: 1100;
+  --mgr-color-surface-base: #fcfbf8;
+  --mgr-color-surface-sunken: #f3f1ec;
+  --mgr-color-surface-raised: #ffffff;
+  --mgr-color-surface-hover: #f0ede6;
+  --mgr-color-surface-selected: #e6eef2;
+  --mgr-color-surface-overlay: rgba(9, 14, 18, 0.56);
+  --mgr-color-text-primary: #11161b;
+  --mgr-color-text-secondary: #4c5560;
+  --mgr-color-text-tertiary: #5c6874;
+  --mgr-color-text-disabled: #959ca3;
+  --mgr-color-text-on-accent: #ffffff;
+  --mgr-color-text-on-solid: #ffffff;
+  --mgr-color-border-subtle: #d6d2ca;
+  --mgr-color-border-control: #7d838a;
+  --mgr-color-border-strong: #8f8a80;
+  --mgr-color-border-focus: #0e4a67;
+  --mgr-color-accent-base: #0e4a67;
+  --mgr-color-accent-hover: #0b3c54;
+  --mgr-color-accent-active: #093449;
+  --mgr-color-accent-subtle: #e6eef2;
+  --mgr-color-accent-on-subtle: #093449;
+  --mgr-color-status-success-ink: #15603d;
+  --mgr-color-status-success-surface: #e9f4ee;
+  --mgr-color-status-success-border: #a5c9b7;
+  --mgr-color-status-success-solid: #15603d;
+  --mgr-color-status-warning-ink: #7a4a00;
+  --mgr-color-status-warning-surface: #fdf3e2;
+  --mgr-color-status-warning-border: #dcc39a;
+  --mgr-color-status-warning-solid: #7a4a00;
+  --mgr-color-status-danger-ink: #9c2118;
+  --mgr-color-status-danger-surface: #fbeceb;
+  --mgr-color-status-danger-border: #dfb3ae;
+  --mgr-color-status-danger-solid: #9c2118;
+  --mgr-color-status-danger-solid-hover: #821b13;
+  --mgr-color-status-danger-solid-active: #6b150f;
+  --mgr-color-status-info-ink: #0e4a67;
+  --mgr-color-status-info-surface: #e6eef2;
+  --mgr-color-status-info-border: #a9c2cf;
+  --mgr-color-status-info-solid: #0e4a67;
+  --mgr-shadow-xs: 0 1px 2px rgba(17, 22, 27, 0.06);
+  --mgr-shadow-sm: 0 2px 6px rgba(17, 22, 27, 0.08);
+  --mgr-shadow-md: 0 10px 28px -10px rgba(17, 22, 27, 0.22);
+  --mgr-shadow-lg: 0 28px 56px -20px rgba(17, 22, 27, 0.28);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --mgr-color-surface-base: #fcfbf8;
+  --mgr-color-surface-sunken: #f3f1ec;
+  --mgr-color-surface-raised: #ffffff;
+  --mgr-color-surface-hover: #f0ede6;
+  --mgr-color-surface-selected: #e6eef2;
+  --mgr-color-surface-overlay: rgba(9, 14, 18, 0.56);
+  --mgr-color-text-primary: #11161b;
+  --mgr-color-text-secondary: #4c5560;
+  --mgr-color-text-tertiary: #5c6874;
+  --mgr-color-text-disabled: #959ca3;
+  --mgr-color-text-on-accent: #ffffff;
+  --mgr-color-text-on-solid: #ffffff;
+  --mgr-color-border-subtle: #d6d2ca;
+  --mgr-color-border-control: #7d838a;
+  --mgr-color-border-strong: #8f8a80;
+  --mgr-color-border-focus: #0e4a67;
+  --mgr-color-accent-base: #0e4a67;
+  --mgr-color-accent-hover: #0b3c54;
+  --mgr-color-accent-active: #093449;
+  --mgr-color-accent-subtle: #e6eef2;
+  --mgr-color-accent-on-subtle: #093449;
+  --mgr-color-status-success-ink: #15603d;
+  --mgr-color-status-success-surface: #e9f4ee;
+  --mgr-color-status-success-border: #a5c9b7;
+  --mgr-color-status-success-solid: #15603d;
+  --mgr-color-status-warning-ink: #7a4a00;
+  --mgr-color-status-warning-surface: #fdf3e2;
+  --mgr-color-status-warning-border: #dcc39a;
+  --mgr-color-status-warning-solid: #7a4a00;
+  --mgr-color-status-danger-ink: #9c2118;
+  --mgr-color-status-danger-surface: #fbeceb;
+  --mgr-color-status-danger-border: #dfb3ae;
+  --mgr-color-status-danger-solid: #9c2118;
+  --mgr-color-status-danger-solid-hover: #821b13;
+  --mgr-color-status-danger-solid-active: #6b150f;
+  --mgr-color-status-info-ink: #0e4a67;
+  --mgr-color-status-info-surface: #e6eef2;
+  --mgr-color-status-info-border: #a9c2cf;
+  --mgr-color-status-info-solid: #0e4a67;
+  --mgr-shadow-xs: 0 1px 2px rgba(17, 22, 27, 0.06);
+  --mgr-shadow-sm: 0 2px 6px rgba(17, 22, 27, 0.08);
+  --mgr-shadow-md: 0 10px 28px -10px rgba(17, 22, 27, 0.22);
+  --mgr-shadow-lg: 0 28px 56px -20px rgba(17, 22, 27, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --mgr-color-surface-base: #0e1216;
+    --mgr-color-surface-sunken: #090c0f;
+    --mgr-color-surface-raised: #171d24;
+    --mgr-color-surface-hover: #1c232b;
+    --mgr-color-surface-selected: #16262f;
+    --mgr-color-surface-overlay: rgba(2, 4, 6, 0.68);
+    --mgr-color-text-primary: #eef1f4;
+    --mgr-color-text-secondary: #b9c2cb;
+    --mgr-color-text-tertiary: #939da7;
+    --mgr-color-text-disabled: #636d77;
+    --mgr-color-text-on-accent: #06131a;
+    --mgr-color-text-on-solid: #06131a;
+    --mgr-color-border-subtle: #2a333c;
+    --mgr-color-border-control: #6f7d8a;
+    --mgr-color-border-strong: #6f7d8a;
+    --mgr-color-border-focus: #6fb8dd;
+    --mgr-color-accent-base: #6fb8dd;
+    --mgr-color-accent-hover: #8cc8e6;
+    --mgr-color-accent-active: #a6d4ec;
+    --mgr-color-accent-subtle: #14262f;
+    --mgr-color-accent-on-subtle: #bfe0f2;
+    --mgr-color-status-success-ink: #6fd3a0;
+    --mgr-color-status-success-surface: #0f2419;
+    --mgr-color-status-success-border: #2c5642;
+    --mgr-color-status-success-solid: #6fd3a0;
+    --mgr-color-status-warning-ink: #e3b062;
+    --mgr-color-status-warning-surface: #241c0c;
+    --mgr-color-status-warning-border: #5c4a22;
+    --mgr-color-status-warning-solid: #e3b062;
+    --mgr-color-status-danger-ink: #f0968c;
+    --mgr-color-status-danger-surface: #241413;
+    --mgr-color-status-danger-border: #66302b;
+    --mgr-color-status-danger-solid: #f0968c;
+    --mgr-color-status-danger-solid-hover: #f6b3ab;
+    --mgr-color-status-danger-solid-active: #f9c9c3;
+    --mgr-color-status-info-ink: #7cc4e4;
+    --mgr-color-status-info-surface: #10262e;
+    --mgr-color-status-info-border: #2b525f;
+    --mgr-color-status-info-solid: #7cc4e4;
+    --mgr-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --mgr-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.55);
+    --mgr-shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.72);
+    --mgr-shadow-lg: 0 32px 64px -24px rgba(0, 0, 0, 0.82);
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --mgr-color-surface-base: #0e1216;
+  --mgr-color-surface-sunken: #090c0f;
+  --mgr-color-surface-raised: #171d24;
+  --mgr-color-surface-hover: #1c232b;
+  --mgr-color-surface-selected: #16262f;
+  --mgr-color-surface-overlay: rgba(2, 4, 6, 0.68);
+  --mgr-color-text-primary: #eef1f4;
+  --mgr-color-text-secondary: #b9c2cb;
+  --mgr-color-text-tertiary: #939da7;
+  --mgr-color-text-disabled: #636d77;
+  --mgr-color-text-on-accent: #06131a;
+  --mgr-color-text-on-solid: #06131a;
+  --mgr-color-border-subtle: #2a333c;
+  --mgr-color-border-control: #6f7d8a;
+  --mgr-color-border-strong: #6f7d8a;
+  --mgr-color-border-focus: #6fb8dd;
+  --mgr-color-accent-base: #6fb8dd;
+  --mgr-color-accent-hover: #8cc8e6;
+  --mgr-color-accent-active: #a6d4ec;
+  --mgr-color-accent-subtle: #14262f;
+  --mgr-color-accent-on-subtle: #bfe0f2;
+  --mgr-color-status-success-ink: #6fd3a0;
+  --mgr-color-status-success-surface: #0f2419;
+  --mgr-color-status-success-border: #2c5642;
+  --mgr-color-status-success-solid: #6fd3a0;
+  --mgr-color-status-warning-ink: #e3b062;
+  --mgr-color-status-warning-surface: #241c0c;
+  --mgr-color-status-warning-border: #5c4a22;
+  --mgr-color-status-warning-solid: #e3b062;
+  --mgr-color-status-danger-ink: #f0968c;
+  --mgr-color-status-danger-surface: #241413;
+  --mgr-color-status-danger-border: #66302b;
+  --mgr-color-status-danger-solid: #f0968c;
+  --mgr-color-status-danger-solid-hover: #f6b3ab;
+  --mgr-color-status-danger-solid-active: #f9c9c3;
+  --mgr-color-status-info-ink: #7cc4e4;
+  --mgr-color-status-info-surface: #10262e;
+  --mgr-color-status-info-border: #2b525f;
+  --mgr-color-status-info-solid: #7cc4e4;
+  --mgr-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --mgr-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.55);
+  --mgr-shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.72);
+  --mgr-shadow-lg: 0 32px 64px -24px rgba(0, 0, 0, 0.82);
+}
+
+/* Movement is a token too: one block turns every duration down to 1 ms (not 0,
+   so transitionend still fires) instead of every component asking again. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mgr-duration-instant: 1ms;
+    --mgr-duration-fast: 1ms;
+    --mgr-duration-base: 1ms;
+    --mgr-duration-slow: 1ms;
+    --mgr-duration-spin: 1ms;
+  }
+}

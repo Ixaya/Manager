@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Modules · Ixaya Manager</title><meta name="description" content="What a module is in Manager, how a module package is installed and enabled, what the module contract guarantees, and which modules ship in the package today."><link rel="canonical" href="https://manager.ixaya.org/modules"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Modules"><meta property="og:description" content="What a module is in Manager, how a module package is installed and enabled, what the module contract guarantees, and which modules ship in the package today."><meta property="og:url" content="https://manager.ixaya.org/modules"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules" aria-current="page">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="modules">Modules</h1>
+<p>A module is the unit of code organisation in Manager. It is also the unit that can be published and
+installed separately, provided it follows the module contract.</p>
+<h2 id="what-a-module-is">What a module is<a class="heading-anchor" href="#what-a-module-is" aria-label="Link to this section: What a module is"></a></h2>
+<p>A module is a directory under a module location: <code>application/modules/{name}/</code> in your project, or the
+package’s own modules directory. It holds the directories it needs and nothing more: <code>controllers/</code>, with a
+nested <code>controllers/api/</code> for endpoints that answer JSON; <code>models/</code>, <code>views/</code>, <code>libraries/</code>, <code>helpers/</code>,
+<code>language/</code>, <code>config/</code>; and <code>migrations/{connection}/</code> when it owns tables.</p>
+<figure class="diagram" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 485" width="420" height="485" role="img" aria-labelledby="ma-title ma-desc"> <!-- Canvas 420 wide, drawing inset 18, type never below 14: at 375 px the plate renders at 0.82, so 14 px keeps the smallest label above 11 px. The paper the drawing sits on is part of the file, so it reads the same on a dark page. `site/scripts/check-build.mjs` fails if a colour is not a design token or a label goes under 11 px. --> <title id="ma-title">The anatomy of a module</title> <desc id="ma-desc">A module directory, modules/blog, holding controllers with a nested api directory for JSON, models, views, libraries, helpers, language and config, and migrations when it owns tables. module.json belongs to contract v1. A module is first party when it ships with Manager, or third party when it is installed with Composer and enabled in the project's module config.</desc> <rect x="0" y="0" width="420" height="485" rx="5" fill="#fcfbf8"/> <rect x="18" y="18" width="384" height="288" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/> <text x="32" y="48" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="600" fill="#11161b" text-anchor="start">application/modules/blog/</text> <text x="32" y="78" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── controllers/</text> <text x="388" y="78" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="end">routes</text> <text x="32" y="108" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── controllers/api/</text> <text x="388" y="108" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="end">JSON</text> <text x="32" y="138" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── models/</text> <text x="32" y="168" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── views/</text> <text x="32" y="198" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── libraries/ helpers/</text> <text x="32" y="228" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── language/ config/</text> <text x="32" y="258" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">├── migrations/default/</text> <text x="388" y="258" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="end">when it owns tables</text> <text x="32" y="288" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">└── module.json</text> <text x="388" y="288" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="end">contract v1</text> <text x="18" y="340" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#11161b" text-anchor="start">Where a module comes from</text> <rect x="18" y="362" width="16" height="16" rx="3" fill="#0e4a67" stroke="#0e4a67" stroke-width="1"/> <text x="44" y="375" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">First party — ships with Manager</text> <text x="44" y="397" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">system/package/modules/manager/</text> <rect x="18" y="428" width="16" height="16" rx="3" fill="#f3f1ec" stroke="#8f8a80" stroke-width="1"/> <text x="44" y="441" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Third party — installed with Composer</text> <text x="44" y="463" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">application/config/modules.php</text> </svg><figcaption>A module takes the directories it needs. <code>module.json</code> is what contract v1 adds when it is packaged: first-party modules ship with Manager, third-party ones are installed with Composer and enabled in the project's module config.</figcaption></figure>
+<p>Routing comes from the path: <code>/{module}/{controller}/{method}</code>, and the <code>api</code> segment is inserted for
+controllers under <code>controllers/api/</code>. One module loads another’s classes by prefixing the module name:
+<code>$this-&gt;load-&gt;model('admin/user')</code>, <code>$this-&gt;load-&gt;library('reports/report_lib')</code>. A module never needs a
+global registry to find its neighbours.</p>
+<h2 id="install-a-module-package">Install a module package<a class="heading-anchor" href="#install-a-module-package" aria-label="Link to this section: Install a module package"></a></h2>
+<p>A module package is installed like any Composer package, and then enabled in one place:</p>
+<pre><code class="language-bash">composer require example/hello-module      # placeholder name: use the package you install
+</code></pre>
+<pre><code class="language-php">// application/config/modules.php
+$config['modules'] = [
+    'hello' =&gt; ['enabled' =&gt; true],
+];
+</code></pre>
+<p>Installing is not enabling. A module whose directory is present but which is not listed here does not route
+and does not migrate; the registry is off by default, so an installed package cannot start serving paths on
+its own.</p>
+<h2 id="the-contract">The contract<a class="heading-anchor" href="#the-contract" aria-label="Link to this section: The contract"></a></h2>
+<p>The contract is what a module may depend on and what it may touch: a manifest read without executing code,
+declared versions for both the module and the framework line it needs, declared table prefixes, and a
+stable surface that a package can use without being broken by a minor release.</p>
+<p><a href="/modules/contract">Read the module contract v1</a></p>
+<h2 id="design-tokens">Design tokens<a class="heading-anchor" href="#design-tokens" aria-label="Link to this section: Design tokens"></a></h2>
+<p>The values both front ends read, published as a package with no dependencies: one JSON file generates the
+CSS custom properties and the TypeScript, so a colour changes once instead of twice.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>License</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ixaya/manager-design-tokens</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install github:Ixaya/manager-design-tokens</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>the visual contract shared by the Vue and the React UI</em> — the tables of this contract, and the contrast
+pairs measured in both themes: <a href="/docs/design-tokens">Design tokens</a>.</p>
+<h2 id="templates">Templates<a class="heading-anchor" href="#templates" aria-label="Link to this section: Templates"></a></h2>
+<p>The front end is installed and swapped the same way, as an npm package rather than a Composer one.
+A template declares the slots it offers, a module declares the slots it fills, and
+<code>validate-template</code> stops a template’s build when one of the seven required slots is missing — so a
+module written for the default template does not go dark in the second one.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>License</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ixaya/manager-template-contract</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install --save-dev @ixaya/manager-template-contract</code></td>
+</tr>
+<tr>
+<td><code>@ixaya/manager-template-admin</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install @ixaya/manager-template-admin</code></td>
+</tr>
+<tr>
+<td><code>@ixaya/manager-template-site</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install @ixaya/manager-template-site</code></td>
+</tr>
+<tr>
+<td><code>@ixaya/manager-template-portal</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install @ixaya/manager-template-portal</code></td>
+</tr>
+</tbody>
+</table>
+<p>The catalogue of slots, how a template declares them and how to write a new one:
+<a href="/docs/templates">Templates and the slot contract</a>. The default backoffice — what it asks the registry,
+what it owes a module bundle, and what its build refuses:
+<a href="/docs/admin-template">the default backoffice template</a>, running at
+<a href="/templates/admin/">/templates/admin/</a>. The two surfaces that are not the backoffice, why
+they are separate packages and what each build refuses:
+<a href="/docs/templates-site-portal">the public site and the customer area</a>.</p>
+<h2 id="component-set">Component set<a class="heading-anchor" href="#component-set" aria-label="Link to this section: Component set"></a></h2>
+<p>The component set those screens are drawn with, published as an npm package like the template
+contract. It exists in Vue 3 and in React 19: the same component names, the same props and the same
+stylesheet, generated from the same tokens.</p>
+<table>
+<thead>
+<tr>
+<th>Component set</th>
+<th>Version</th>
+<th>License</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ixaya/manager-ui-vue</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install @ixaya/manager-ui-vue @ixaya/manager-design-tokens</code></td>
+</tr>
+<tr>
+<td><code>@ixaya/manager-ui-react</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install @ixaya/manager-ui-react @ixaya/manager-design-tokens</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Source: <code>Ixaya/manager-ui-vue</code> and <code>Ixaya/manager-ui-react</code></li>
+<li>Tokens, shared by both: <code>@ixaya/manager-design-tokens</code> 0.1.0 (MIT)</li>
+<li>Vue documentation: <a href="https://manager-ui-vue.pages.dev/#/docs">https://manager-ui-vue.pages.dev/#/docs</a> · React documentation: <a href="/manager-ui-react/">/manager-ui-react/</a></li>
+<li>Vue gallery: <a href="https://manager-ui-vue.pages.dev">https://manager-ui-vue.pages.dev</a> · React gallery: <a href="https://manager-ui-react.pages.dev">https://manager-ui-react.pages.dev</a></li>
+<li>Example screen: <a href="https://manager-ui-vue.pages.dev/#/manager/module-screen">https://manager-ui-vue.pages.dev/#/manager/module-screen</a> · <a href="https://manager-ui-react.pages.dev/#/manager">https://manager-ui-react.pages.dev/#/manager</a></li>
+<li>Parity, measured: <a href="https://manager-ui-react.pages.dev/#/compare">https://manager-ui-react.pages.dev/#/compare</a></li>
+</ul>
+<h2 id="catalogue">Catalogue<a class="heading-anchor" href="#catalogue" aria-label="Link to this section: Catalogue"></a></h2>
+<p>Every published module is installable today. Each row is read from the package
+on Packagist, so the version and the license are the ones its manifest declares.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Version</th>
+<th>License</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ixaya/manager</code></td>
+<td>see <a href="/docs">the release</a></td>
+<td>MIT</td>
+<td>the framework itself: command line, migration runner, health checks, WebSocket service</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-demo</code></td>
+<td><strong>0.1.5</strong></td>
+<td>MIT</td>
+<td>the worked example of the contract: one route, one migration with its reverse, one permission, ES/EN strings, clean removal</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-wiki</code></td>
+<td><strong>0.4.0</strong></td>
+<td>MIT</td>
+<td>a wiki: hierarchical Markdown pages, append-only revisions with rollback and diff, full-text search on the database engine, <code>[[wikilinks]]</code> with backlinks, per-page attachments</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-rbac</code></td>
+<td><strong>0.2.1</strong></td>
+<td>MIT</td>
+<td>permissions layered over the existing user, group and user_group tables: role grants and per-user allow/deny exceptions</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-passkeys</code></td>
+<td><strong>0.1.3</strong></td>
+<td>MIT</td>
+<td>register a passkey once, then sign in with it — with or without a username — as a second factor or as the primary login</td>
+</tr>
+</tbody>
+</table>
+<p>Install the one you want, then activate it:</p>
+<pre><code>composer require ixaya/manager-module-wiki
+bash bin/cli_run.sh manager/tools modules list
+bash bin/cli_run.sh manager/tools modules enable wiki
+</code></pre>
+<p>The modules are installed as ordinary Composer packages. They declare
+<code>"type": "ixaya-manager-module"</code>, which is the key the registry uses to find
+them — <code>packagist.org/packages/list.json?type=ixaya-manager-module</code> returns
+every published module of that type — and they stay in <code>vendor/</code> with no
+installer plugin, so nothing rewrites the tree.</p>
+<p>After installing, activate one:</p>
+<pre><code>bash bin/cli_run.sh manager/tools modules list
+bash bin/cli_run.sh manager/tools modules enable wiki
+</code></pre>
+<p>The full catalogue, with where each module lives and what it carries, is
+<a href="/docs/modules">in the documentation</a>. To build your own from scratch, the
+<a href="/modules/contract">module contract</a> is the file you have to satisfy, and
+<a href="/tutorials/02-first-module">tutorial 2</a> walks through one end to end.</p>
+<aside class="card"><h2>Module contract v1</h2><p>What contract v1 adds: a module.json read without executing code, declared versions, declared table prefixes, and a stable surface for packages.</p><p><a href="/modules/contract">Module contract v1</a></p></aside></article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

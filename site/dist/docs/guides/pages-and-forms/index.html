@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pages, views and forms · Ixaya Manager</title><meta name="description" content="Web controllers, the layout every page renders inside, the four views the scaffold ships, and how a submitted form answers without losing the user's input."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/pages-and-forms"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Pages, views and forms"><meta property="og:description" content="Web controllers, the layout every page renders inside, the four views the scaffold ships, and how a submitted form answers without losing the user's input."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/pages-and-forms"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms" aria-current="page">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Pages and forms</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="pages-views-and-forms">Pages, views and forms</h1>
+<p>A web page here is a controller that declares its theme with properties and renders its content view inside a
+layout, so every page of a site area shares one header, footer and asset list without repeating them.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it for anything a browser renders as a page: a public site, a dashboard, a printable report. The alternative
+is not “a simpler controller” — a page controller that calls the view loader directly loses layout and theme
+resolution, and one that returns JSON belongs in <a href="/docs/guides/rest-endpoints">REST endpoints</a> however small it
+is.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="extend-the-right-base-class">Extend the right base class<a class="heading-anchor" href="#extend-the-right-base-class" aria-label="Link to this section: Extend the right base class"></a></h3>
+<pre><code class="language-php">class Dashboard extends MY_Controller
+{
+    protected ?string $_container = 'admin';
+    protected ?string $_theme     = 'default';
+
+    public function index(): void
+    {
+        $this-&gt;load_view('dashboard', ['title' =&gt; 'Dashboard']);
+    }
+}
+</code></pre>
+<p><code>MY_Controller</code> is the plain web base. Extend <code>APP_Site_Controller</code> instead when the page needs the
+<code>?language=</code> switch or the HTML-error guard described below; it is a shipped subclass in
+<code>sample/application/core/APP_Site_Controller.php</code> and a good template for a project’s own base. Do not extend
+<code>MGR_Site_Controller</code> directly: unlike the files in <code>application/core/</code>, it is not autoloaded, and a controller
+that names it needs its own <code>require</code> — the exact line the shipped subclass already carries.</p>
+<h3 id="declare-the-theme-with-three-properties">Declare the theme with three properties<a class="heading-anchor" href="#declare-the-theme-with-three-properties" aria-label="Link to this section: Declare the theme with three properties"></a></h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$_container</code></td>
+<td>first layout path segment, usually the site area or module</td>
+</tr>
+<tr>
+<td><code>$_theme</code></td>
+<td>second segment; also handed to the views as <code>$module</code></td>
+</tr>
+<tr>
+<td><code>$_layout</code></td>
+<td>layout view name, <code>layout</code> by default</td>
+</tr>
+<tr>
+<td><code>$session_enabled</code></td>
+<td><code>true</code> loads the session library</td>
+</tr>
+<tr>
+<td><code>$language_enabled</code></td>
+<td><code>true</code> loads the controller’s own language file, named by <code>$language_file</code> or the lowercased class name</td>
+</tr>
+</tbody>
+</table>
+<p>Set them before <code>parent::__construct()</code> — the constructor resolves the layout once, from
+<code>{container}/{theme}/{layout}</code>, and stores it. A missing language file is an error, so enable the language only
+where the file exists.</p>
+<p>When several controllers share a theme, put the properties in one base controller instead of repeating them.
+That is the whole point of the split: a theme is a property, not a config file.</p>
+<h3 id="render-through-load_view">Render through <code>load_view()</code><a class="heading-anchor" href="#render-through-load_view" aria-label="Link to this section: Render through load_view()"></a></h3>
+<pre><code class="language-php">$this-&gt;load_view($page, $data);                    // inside the resolved layout
+$this-&gt;load_clean_view($page, $data);              // inside the `layout_clean` layout
+$this-&gt;load_view($page, $data, 'print/invoice');   // explicit layout override
+</code></pre>
+<p>The layout receives your <code>$data</code> plus <code>$page</code>, the content view to render, and <code>$module</code>, the theme. That is why
+<code>layout.php</code> only has to include <code>$page</code> where the page body belongs.</p>
+<p><code>$page</code> and the layout path are names the server chooses. A page selected by a request value — a slug, a
+template code — goes through a lookup or an allow-list first; a name carrying a <code>..</code> segment throws
+<code>InvalidArgumentException</code>.</p>
+<p>The scaffold ships the view split to copy: <code>layout.php</code>, <code>header.php</code>, <code>footer.php</code> and <code>content.php</code> under
+<code>sample/application/views/site/</code>, with no CSS and no JavaScript. Assets are the project’s choice: the integration
+points are <code>header.php</code> for styles and <code>footer.php</code> for body-end scripts.</p>
+<h3 id="read-the-submitted-fields">Read the submitted fields<a class="heading-anchor" href="#read-the-submitted-fields" aria-label="Link to this section: Read the submitted fields"></a></h3>
+<p>A form posts to an action on the same controller. Read the fields through the input class rather than the raw
+superglobals, and treat every field as absent until proven otherwise:</p>
+<pre><code class="language-php">public function save(): void
+{
+    $title  = (string) $this-&gt;input-&gt;post('title', true);
+    $amount = (string) $this-&gt;input-&gt;post('amount', true);
+
+    if ($title === '') {
+        // re-render the form with what the user typed, never a blank one
+        $this-&gt;load_view('invoice_form', ['title' =&gt; $title, 'amount' =&gt; $amount, 'error' =&gt; 'A title is required.']);
+
+        return;
+    }
+}
+</code></pre>
+<p><code>empty_row()</code> on the model produces a blank row shaped like its table
+(<code>$this-&gt;invoice-&gt;empty_row()</code>), which is what a create form renders when it has no stored values yet. On a
+re-render, pass the submitted values back: a form that answers a validation failure with an empty body is how
+users lose their work.</p>
+<p>Cross-site request forgery protection is <strong>off in the shipped configuration</strong>
+(<code>$config['csrf_protection'] = false</code> in <code>application/config/config.php</code>). Turn it on for a project with
+cookie-based sessions, and list the endpoints that cannot carry a token — an API consumed by a device, or an
+inbound webhook — in <code>csrf_exclude_uris</code>. Everything else on that page — the token field in the form, the keys
+that name it — is the project’s to wire; the framework only owns the switch.</p>
+<p>Uploads from a page use the controller’s own proxies, <code>$this-&gt;upload_file()</code> and <code>$this-&gt;upload_image()</code>, which
+wrap the framework’s upload library and return the stored path or an error message instead of a PHP error.</p>
+<h3 id="answer-a-json-caller-without-making-it-a-second-controller">Answer a JSON caller without making it a second controller<a class="heading-anchor" href="#answer-a-json-caller-without-making-it-a-second-controller" aria-label="Link to this section: Answer a JSON caller without making it a second controller"></a></h3>
+<p><code>json_response($data)</code> emits a JSON body and stops. It exists for small in-page endpoints that a rendered page
+already has, and pages that use it keep working. A new JSON endpoint — anything another client will call — is a
+controller under <code>controllers/api/</code>, not this.</p>
+<h3 id="serve-two-languages-from-one-page">Serve two languages from one page<a class="heading-anchor" href="#serve-two-languages-from-one-page" aria-label="Link to this section: Serve two languages from one page"></a></h3>
+<p>The request language is resolved once in the controller constructor, before any language file loads, and only
+names listed in <code>MGR_LANGUAGES</code> (an environment value, <code>english</code> and <code>spanish</code> by default) are accepted.</p>
+<table>
+<thead>
+<tr>
+<th>Base class</th>
+<th>Where the language comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MY_Controller</code></td>
+<td>the <code>X-Language</code> request header</td>
+</tr>
+<tr>
+<td><code>APP_Site_Controller</code></td>
+<td><code>?language=</code> when <code>$language_enabled</code> is on, then the session value, then the header</td>
+</tr>
+</tbody>
+</table>
+<p>The framework never writes the session value; a language picker in the project does. Header negotiation
+(<code>Accept-Language</code>) is not part of the resolution: a project that wants it overrides <code>language_candidates()</code>
+and appends its own candidates to the parent’s list.</p>
+<h3 id="make-errors-readable-in-a-browser">Make errors readable in a browser<a class="heading-anchor" href="#make-errors-readable-in-a-browser" aria-label="Link to this section: Make errors readable in a browser"></a></h3>
+<p><code>MGR_Exceptions::$api_only</code> defaults to <code>true</code>, which forces every error to JSON — correct for an API, poor for
+a person. Setting <code>$api_only = false</code> in the project’s <code>application/core/MY_Exceptions.php</code> gives a <code>text/html</code>
+request the HTML error views in <code>application/views/errors/html/</code>, with a generic message for a suppressed 5xx in
+production.</p>
+<p>There is one trap worth knowing before it bites: an uncaught exception inside a plain <code>MY_Controller</code> action
+answers a body-less HTTP 500 in production, though it is logged. Nothing catches it there, and the framework’s
+handler runs later than the base’s own error gate. Extending <code>APP_Site_Controller</code> is the fix — it carries the
+dispatch guard — and it does not cover an exception thrown in a constructor, nor a controller that defines its
+own <code>_remap()</code>, which replaces the guard silently.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Request the page and read the HTML your browser receives: the layout’s header and footer wrap the content view,
+and the content part appears exactly where <code>layout.php</code> includes <code>$page</code>. Then check the three things that are
+easy to get wrong:</p>
+<ol>
+<li>The layout path. Ask for the page with a deliberately wrong <code>$_theme</code> and confirm the failure names the view
+it could not find under <code>{container}/{theme}/</code> — that message shows which path was resolved.</li>
+<li>The error path. Throw an exception in an action and confirm what the browser gets: JSON while <code>$api_only</code> is
+<code>true</code>, an HTML page once the project’s <code>MY_Exceptions</code> sets it to <code>false</code>.</li>
+<li>The language. With two locales in <code>MGR_LANGUAGES</code>, request the same page with <code>?language=spanish</code> on a site
+controller and confirm the rendered strings change; on a plain <code>MY_Controller</code> the query parameter must have
+no effect, which is the difference between the two bases showing.</li>
+</ol>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the page renders without header or footer</td>
+<td>the action called the view loader directly</td>
+<td>render through <code>load_view()</code></td>
+</tr>
+<tr>
+<td>the layout is never found</td>
+<td><code>$_theme</code> or <code>$_container</code> set after <code>parent::__construct()</code></td>
+<td>set both before the parent call</td>
+</tr>
+<tr>
+<td><code>InvalidArgumentException</code> about a view name</td>
+<td>the name came from request input and carries <code>..</code></td>
+<td>resolve the name through a lookup first</td>
+</tr>
+<tr>
+<td>a language file cannot be loaded</td>
+<td><code>$language_enabled</code> is on and the file does not exist</td>
+<td>name the file with <code>$language_file</code>, or turn the switch off</td>
+</tr>
+<tr>
+<td><code>?language=spanish</code> changes nothing</td>
+<td>the controller extends <code>MY_Controller</code></td>
+<td>extend <code>APP_Site_Controller</code></td>
+</tr>
+<tr>
+<td>the browser gets JSON for a broken page</td>
+<td><code>$api_only</code> is still <code>true</code></td>
+<td>set it to <code>false</code> in the project’s <code>MY_Exceptions</code></td>
+</tr>
+<tr>
+<td>a body-less 500 with nothing in the browser</td>
+<td>an exception in a plain <code>MY_Controller</code> action</td>
+<td>extend <code>APP_Site_Controller</code></td>
+</tr>
+<tr>
+<td>a form submission is rejected by the site’s own rules</td>
+<td>CSRF protection was switched on without the token in the form</td>
+<td>add the token field, or list the URI in <code>csrf_exclude_uris</code></td>
+</tr>
+<tr>
+<td>a validation failure returns a blank form</td>
+<td>the submitted values were not passed back</td>
+<td>re-render with the received values</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><a href="/docs/guides/rest-endpoints">REST endpoints</a> is the JSON half of the same module, and
+<a href="/docs/use-cases/site-with-forms">use case: a site with pages and forms</a> walks the whole frontend in order. The
+theming contract in full — every property, the resolution rules and domain-driven theme selection — is documented
+beside the controller base in <code>system/core/MGR/Controller.php</code>, with the scaffold’s walkthrough in
+<code>sample/docs/development/frontend-theming.md</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/rest-endpoints" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">REST endpoints</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/helpers-and-libraries" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Helpers and libraries</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,67 @@
+---
+import { ui } from '../i18n/index.mjs';
+import { groupDocs } from '../lib/docs';
+import { site } from '../lib/manifest';
+import DocSearch from './DocSearch.astro';
+
+interface Props {
+  current: string;
+  locale?: string;
+}
+
+const { current, locale } = Astro.props as Props;
+const strings = ui(locale);
+
+// Groups in reading order. A section the manifest has no page for is not drawn,
+// so a campaign that has not landed yet leaves no empty heading behind.
+const groups = groupDocs(strings.docs.sections);
+const versions = site.versions;
+---
+
+<details class="doc-panel" open data-doc-panel data-pagefind-ignore>
+	<summary class="doc-panel__summary">
+		<span class="doc-panel__title">{strings.docs.label}</span>
+		{site.version && <span class="doc-panel__version">{site.version.label}</span>}
+	</summary>
+	<div class="doc-panel__body">
+		{
+			versions.length > 0 && (
+				<details class="doc-versions">
+					<summary class="doc-versions__summary">
+						<span class="meta">{strings.docs.version}</span> <strong>{site.version?.label}</strong>
+						<span class="doc-versions__badge">{strings.docs.latest}</span>
+					</summary>
+					<ul class="doc-versions__list">
+						{versions.map((version) => (
+							<li>
+								<a href={version.root} aria-current={version.current ? 'true' : undefined}>
+									{version.label}
+								</a>
+							</li>
+						))}
+					</ul>
+					{versions.length === 1 && <p class="doc-versions__note meta">{strings.docs.onlyVersion}</p>}
+				</details>
+			)
+		}
+		<DocSearch locale={locale} />
+		<nav class="doc-nav" aria-label={`${strings.docs.label} ${site.version?.label ?? ''}`.trim()}>
+			{
+				groups.map((group) => (
+					<div class="doc-nav__section">
+						<p class="doc-nav__group">{group.label}</p>
+						<ul>
+							{group.entries.map((item) => (
+								<li>
+									<a href={item.route} aria-current={item.route === current ? 'page' : undefined}>
+										{item.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</nav>
+	</div>
+</details>

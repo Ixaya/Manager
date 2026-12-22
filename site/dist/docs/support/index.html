@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Support matrix · Ixaya Manager</title><meta name="description" content="The database engines, authentication methods and runtime requirements this framework implements, with the file and line each row comes from."><link rel="canonical" href="https://manager.ixaya.org/docs/support"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Support matrix"><meta property="og:description" content="The database engines, authentication methods and runtime requirements this framework implements, with the file and line each row comes from."><meta property="og:url" content="https://manager.ixaya.org/docs/support"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support" aria-current="page">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Support</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#database-engines">Database engines</a></li><li><a href="#authentication">Authentication</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#how-to-check-a-row-yourself">How to check a row yourself</a></li></ul></nav><h1 id="support-matrix">Support matrix</h1>
+<p>Every row on this page was read from the repository at <code>master</code> (<code>1f5e1cc</code>), and
+each one carries the file and line it comes from. Nothing here is listed because
+it is desirable or because a competing product has it: if a value does not appear
+in the code, it is not on this page.</p>
+<p>Two different questions get two different columns below, because they are not the
+same question:</p>
+<ul>
+<li><strong>Accepted</strong> — the code turns a configuration value into that engine or method.</li>
+<li><strong>Exercised</strong> — the project’s own test pass actually runs it.</li>
+</ul>
+<p>A page that collapses both into “supported” is advertising, not documentation.</p>
+<h2 id="database-engines">Database engines<a class="heading-anchor" href="#database-engines" aria-label="Link to this section: Database engines"></a></h2>
+<p>The normalisation lives in one file: <code>MgrDriver::fromCI()</code> turns the driver string
+a connection is configured with into a five-case enum.</p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Driver values that resolve to it</th>
+<th>Exercised by the suite</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL</td>
+<td><code>postgre</code> · <code>pgsql</code></td>
+<td>Yes — every release, on <code>pdo/pgsql</code> and on native <code>postgre</code></td>
+<td><code>system/package/helpers/manager_db_driver_helper.php:48</code> and <code>:58</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>mysqli</code> · <code>mysql</code> · <code>mariadb</code> (folded into MySQL by default)</td>
+<td>Yes — every release, on <code>pdo/mysql</code> and on native <code>mysqli</code></td>
+<td><code>system/package/helpers/manager_db_driver_helper.php:47</code> and <code>:56</code></td>
+</tr>
+<tr>
+<td>MariaDB</td>
+<td><code>mariadb</code> (only when not folded — <code>unifyMysql: false</code>)</td>
+<td>Yes — every release, as <code>pdo/mysql</code></td>
+<td><code>system/package/helpers/manager_db_driver_helper.php:57</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>sqlsrv</code> · <code>mssql</code> · <code>dblib</code></td>
+<td><strong>No routine pass.</strong> Accepted by the enums; not exercised by the suite</td>
+<td><code>system/package/helpers/manager_db_driver_helper.php:49</code> and <code>:59</code></td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td><code>sqlite3</code> · <code>sqlite</code></td>
+<td><strong>No routine pass.</strong> Accepted by the enums; not exercised by the suite</td>
+<td><code>system/package/helpers/manager_db_driver_helper.php:50</code> and <code>:60</code></td>
+</tr>
+</tbody>
+</table>
+<p>The enum cases themselves: <code>system/package/helpers/manager_db_driver_helper.php:17-23</code>.</p>
+<h3 id="how-a-driver-value-is-resolved">How a driver value is resolved<a class="heading-anchor" href="#how-a-driver-value-is-resolved" aria-label="Link to this section: How a driver value is resolved"></a></h3>
+<p><code>fromCI()</code> takes the connection’s <code>dbdriver</code>, plus two optional arguments
+(<code>system/package/helpers/manager_db_driver_helper.php:39-43</code>):</p>
+<ol>
+<li><strong>PDO connections are resolved through the subdriver.</strong> A PDO connection
+reports <code>pdo</code> as its <code>dbdriver</code> and the real engine as its <code>subdriver</code>; the
+helper swaps the latter in before matching, at
+<code>system/package/helpers/manager_db_driver_helper.php:41-43</code>. So the value a
+project sets is <code>pdo/pgsql</code>, <code>pdo/mysql</code> or <code>pdo/sqlite</code>, and native
+connections set <code>postgre</code> or <code>mysqli</code>
+(<code>sample/docs/development/database.md:19-21</code>).</li>
+<li><strong>MariaDB folding is on by default.</strong> With <code>unifyMysql</code> at its default <code>true</code>,
+<code>mariadb</code> resolves to the MySQL case, because the two share virtually all SQL
+syntax (<code>system/package/helpers/manager_db_driver_helper.php:31-33</code>, <code>:45-52</code>).
+Pass <code>false</code> only when a difference between them matters
+(<code>:55-62</code>).</li>
+</ol>
+<p>Executed against the repository’s own helper, with the two folding modes side by
+side:</p>
+<pre><code class="language-text">raw CI dbdriver   | unified  | not unified
+'mysqli'          | mysqli   | mysqli
+'mysql'           | mysqli   | mysqli
+'mariadb'         | mysqli   | mariadb
+'postgre'         | postgre  | postgre
+'pgsql'           | postgre  | postgre
+'sqlsrv'          | sqlsrv   | sqlsrv
+'mssql'           | sqlsrv   | sqlsrv
+'dblib'           | sqlsrv   | sqlsrv
+'sqlite3'         | sqlite3  | sqlite3
+'sqlite'          | sqlite3  | sqlite3
+</code></pre>
+<p>Two behaviours that table cannot show, and that a <code>DB_DRIVER</code> typo runs into:</p>
+<ul>
+<li><strong><code>postgres</code> is not a recognised value.</strong> Only <code>postgre</code> and <code>pgsql</code> are
+(<code>system/package/helpers/manager_db_driver_helper.php:48</code>). <code>postgres</code> falls
+into the catch-all <code>default</code> arm.</li>
+<li><strong>The catch-all is MySQL, not an error.</strong> An unknown or empty driver string
+resolves to MySQL silently (<code>system/package/helpers/manager_db_driver_helper.php:51</code>
+and <code>:61</code>). A misspelled engine does not fail loudly; it connects as MySQL —
+or fails to connect while claiming to be MySQL.</li>
+</ul>
+<h3 id="what-the-repository-claims-and-what-the-suite-covers">What the repository claims, and what the suite covers<a class="heading-anchor" href="#what-the-repository-claims-and-what-the-suite-covers" aria-label="Link to this section: What the repository claims, and what the suite covers"></a></h3>
+<p>The package description advertises more than the test pass verifies, and both
+statements are in the repository:</p>
+<ul>
+<li>The feature list claims “MySQL/MariaDB, PostgreSQL, SQL Server, SQLite, or any
+database supported by CodeIgniter 3” (<code>README.md:16</code>), and that one migration
+runs on all four (<code>README.md:20</code>).</li>
+<li>The engine tiers the project actually works to
+(<code>AGENTS.md:121-131</code>): PostgreSQL, MariaDB and MySQL on PDO <strong>must work</strong> and are
+verified before a release, both on PDO and on their native drivers; <strong>SQLite and
+SQL Server are “supported through those same enums, without a routine test
+pass”</strong>, and a gap there is fixed when its fix can be derived without a live run
+and recorded as unverified on that engine (<code>AGENTS.md:129-131</code>).</li>
+<li>The routine pass is run by hand, per engine, with a Docker profile:
+<code>--profile postgres</code>, <code>--profile mariadb</code>, <code>--profile mysql</code>
+(<code>framework/docs/development/framework-workflow.md:222-230</code>). The matrix is one
+run per <em>engine</em>, not per driver — native drivers get their own pass at release
+(<code>framework/docs/development/framework-workflow.md:232-242</code>). There is no CI
+workflow in the repository that runs it: <code>.github/</code> carries <code>SECURITY.md</code> only.</li>
+<li>The compose stack ships those three engines and nothing else
+(<code>sample/docker/docker-compose.yml:387</code>, <code>sample/docker/docker-compose.yml:440</code>,
+<code>sample/docker/docker-compose.yml:506</code>), and the image installs
+<code>pdo_mysql</code> and <code>pdo_pgsql</code> only — no SQLite and no SQL Server subdriver
+(<code>sample/docker/Dockerfile:47</code>). SQL Server is excluded deliberately, because the
+only buildable subdriver cannot complete the framework’s own migrations
+(<code>framework/docs/development/database.md:10-25</code>), and its compose profile was
+removed. SQLite reaches the code through <code>pdo/sqlite</code> where that extension is
+present (<code>sample/docs/development/database.md:245-253</code>) — it is not in the
+shipped image.</li>
+<li>The suite is written for more than one engine and says so: individual tests
+branch on the resolved driver, and three <code>tests/unit/migrations</code> cases explicitly
+skip an assertion on SQLite and SQL Server — two on both engines, the third on
+SQL Server alone
+(<code>sample/tests/unit/migrations/NullabilityDefaultTest.php:101</code>,
+<code>sample/tests/unit/migrations/ApiLogKeyColumnTest.php:19</code>,
+<code>sample/tests/unit/migrations/CaseInsensitiveColumnsTest.php:33</code>).</li>
+</ul>
+<p><strong>Read the table above with that in mind.</strong> SQL Server and SQLite resolve through
+the same enum and the suite carries their branch, but they are simply not part of
+the pass that runs before a release. If your project runs on either of them, you
+are the routine pass.</p>
+<h2 id="authentication">Authentication<a class="heading-anchor" href="#authentication" aria-label="Link to this section: Authentication"></a></h2>
+<p>The stack is Ion Auth 4.0.3 (<code>system/package/config/ion_auth.php:8</code>) backported to
+CodeIgniter 3, with the upstream files kept as the <code>BE_</code> fork and all Manager
+behaviour in thin <code>MGR_</code> subclasses, so upstream merges stay clean
+(<code>system/skills/mgr-auth/SKILL.md:18-25</code>). Configuration is one file,
+<code>system/package/config/ion_auth.php</code>, and most knobs are overridable from the
+environment with an <code>AUTH_*</code> key.</p>
+<p>Defaults in the table are what the code produces when the variable is unset —
+verified by loading the config file itself, not by reading its comments. A row
+whose switch reads <code>none</code> has no enable/disable key: the capability is
+unconditional, and the row records the setting that governs it instead.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Switch</th>
+<th>Default</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Login / logout, session mode</td>
+<td>config <code>identity</code> — the <code>user</code> column the login matches</td>
+<td><code>username</code></td>
+<td><code>system/package/config/ion_auth.php:55</code>; <code>system/third_party/BE/Ion_auth.php:314</code></td>
+</tr>
+<tr>
+<td>Sessionless login, for API clients</td>
+<td>none — <code>disable_session()</code> per request</td>
+<td>sessions on</td>
+<td><code>system/models/MGR_Ion_auth_model.php:30</code>; <code>system/third_party/BE/Ion_auth.php:68</code></td>
+</tr>
+<tr>
+<td>Per-request API key</td>
+<td>config <code>rest_enable_keys</code>, header <code>rest_key_name</code></td>
+<td><code>true</code>, <code>X-API-KEY</code></td>
+<td><code>system/package/config/rest.php:295</code>, <code>system/package/config/rest.php:347</code></td>
+</tr>
+<tr>
+<td>Track failed logins</td>
+<td><code>AUTH_TRACK_LOGIN_ATTEMPTS</code></td>
+<td><code>true</code></td>
+<td><code>system/package/config/ion_auth.php:67</code></td>
+</tr>
+<tr>
+<td>Lockout scope: identity + IP pair</td>
+<td><code>AUTH_TRACK_LOGIN_IP</code></td>
+<td><code>true</code></td>
+<td><code>system/package/config/ion_auth.php:68</code></td>
+</tr>
+<tr>
+<td>Failed attempts before lockout</td>
+<td><code>AUTH_MAX_LOGIN_ATTEMPTS</code></td>
+<td><code>3</code></td>
+<td><code>system/package/config/ion_auth.php:69</code></td>
+</tr>
+<tr>
+<td>Lockout window, seconds</td>
+<td><code>AUTH_LOCKOUT_TIME</code></td>
+<td><code>600</code> (minimum 60)</td>
+<td><code>system/package/config/ion_auth.php:70</code></td>
+</tr>
+<tr>
+<td>Password-reset code lifetime, seconds</td>
+<td><code>AUTH_FORGOT_PASSWORD_EXPIRATION</code></td>
+<td><code>1800</code></td>
+<td><code>system/package/config/ion_auth.php:74</code></td>
+</tr>
+<tr>
+<td>Remember-me / auto-login</td>
+<td>config <code>rememberUsers</code> — no env key</td>
+<td><code>false</code></td>
+<td><code>system/package/config/ion_auth.php:62</code></td>
+</tr>
+<tr>
+<td>Remember-me cookie lifetime, seconds</td>
+<td>config <code>userExpire</code></td>
+<td><code>1</code></td>
+<td><code>system/package/config/ion_auth.php:63</code></td>
+</tr>
+<tr>
+<td>Remember-me cookie name</td>
+<td>config <code>rememberCookieName</code></td>
+<td><code>remember_code</code></td>
+<td><code>system/package/config/ion_auth.php:85</code></td>
+</tr>
+<tr>
+<td>Registration needs e-mail activation</td>
+<td><code>AUTH_EMAIL_ACTIVATION</code></td>
+<td><code>false</code></td>
+<td><code>system/package/config/ion_auth.php:60</code></td>
+</tr>
+<tr>
+<td>Registration needs manual activation</td>
+<td><code>AUTH_MANUAL_ACTIVATION</code></td>
+<td><code>true</code></td>
+<td><code>system/package/config/ion_auth.php:61</code></td>
+</tr>
+<tr>
+<td>Default group for a new user</td>
+<td>config <code>defaultGroup</code></td>
+<td><code>members</code></td>
+<td><code>system/package/config/ion_auth.php:53</code></td>
+</tr>
+<tr>
+<td>Administrator group</td>
+<td>config <code>adminGroup</code></td>
+<td><code>admin</code></td>
+<td><code>system/package/config/ion_auth.php:54</code></td>
+</tr>
+<tr>
+<td>Session recheck against the database, seconds</td>
+<td><code>AUTH_RECHECK_TIMER</code></td>
+<td><code>0</code> (off)</td>
+<td><code>system/package/config/ion_auth.php:78</code></td>
+</tr>
+<tr>
+<td>Tenant scope</td>
+<td><code>AUTH_IDENTITY_EXTRA_COLUMNS</code> must include <code>client_id</code></td>
+<td><code>first_name,last_name,image_url</code></td>
+<td><code>system/package/config/ion_auth.php:57</code></td>
+</tr>
+<tr>
+<td>Password hash algorithm</td>
+<td><code>AUTH_HASH_METHOD</code></td>
+<td><code>argon2id</code></td>
+<td><code>system/package/config/ion_auth.php:153</code></td>
+</tr>
+<tr>
+<td>bcrypt cost</td>
+<td><code>AUTH_BCRYPT_COST</code></td>
+<td><code>12</code></td>
+<td><code>system/package/config/ion_auth.php:156</code></td>
+</tr>
+<tr>
+<td>Argon2 parameters</td>
+<td><code>AUTH_ARGON2_MEMORY_COST</code>, <code>AUTH_ARGON2_TIME_COST</code>, <code>AUTH_ARGON2_THREADS</code></td>
+<td><code>65536</code> KiB, <code>2</code>, <code>1</code></td>
+<td><code>system/package/config/ion_auth.php:159-163</code></td>
+</tr>
+<tr>
+<td>Separate connection group for the auth tables</td>
+<td><code>AUTH_DB_CONNECTION</code></td>
+<td>unset → the default group</td>
+<td><code>system/package/config/ion_auth.php:56</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="session-and-sessionless-are-one-switch-read-per-call">Session and sessionless are one switch, read per call<a class="heading-anchor" href="#session-and-sessionless-are-one-switch-read-per-call" aria-label="Link to this section: Session and sessionless are one switch, read per call"></a></h3>
+<p>Session availability is re-checked at call time, not frozen in a constructor
+(<code>system/third_party/BE/Ion_auth.php:68-73</code>), and <code>disable_session()</code> can be
+turned off again within the same request
+(<code>system/models/MGR_Ion_auth_model.php:30</code>). The consequence is visible in the
+return type of <code>login()</code>: with sessions it answers <code>true</code> and stores the session;
+without them it answers the sanitised user object and establishes no session and no
+cookie (<code>system/third_party/BE/Ion_auth_model.php:861</code>).</p>
+<p>That is the shape of the shipped API login endpoint — sessionless login, then an
+API key for the client: <code>disable_session()</code> and <code>login()</code> at
+<code>sample/application/modules/auth/controllers/api/Login.php:39-40</code>, the key handed
+out at <code>:136-145</code>.</p>
+<h3 id="lockout">Lockout<a class="heading-anchor" href="#lockout" aria-label="Link to this section: Lockout"></a></h3>
+<p>Attempts are always keyed on the identity; <code>trackLoginIpAddress</code> <em>additionally</em>
+requires the same IP, so it only narrows lockout — a shared office IP cannot lock
+out a team (<code>system/package/config/ion_auth.php:68</code>). The check runs before the
+credentials query, so a locked-out attempt costs no password hash
+(<code>system/third_party/BE/Ion_auth_model.php:870-882</code>), and the lockout expires on
+its own after <code>lockoutTime</code>; there is no cleanup call to make
+(<code>system/package/config/ion_auth.php:70</code>). Implementation:
+<code>is_max_login_attempts_exceeded()</code> and <code>increase_login_attempts()</code> at
+<code>system/third_party/BE/Ion_auth_model.php:1045</code> and <code>:1152</code>.</p>
+<h3 id="password-reset-and-password-change">Password reset and password change<a class="heading-anchor" href="#password-reset-and-password-change" aria-label="Link to this section: Password reset and password change"></a></h3>
+<p>A reset is issued as a one-time code and redeemed by
+<code>reset_password_with_code()</code> (<code>system/libraries/MGR_Ion_auth.php:96</code>), which
+validates the code and then reads the identity from the code’s own user row — never
+from request input. Issuance: <code>system/third_party/BE/Ion_auth_model.php:700</code>; the
+code’s lifetime is <code>AUTH_FORGOT_PASSWORD_EXPIRATION</code>
+(<code>system/package/config/ion_auth.php:74</code>).</p>
+<p>A signed-in user changes their own password with <code>change_password()</code>, which
+verifies the current password (<code>system/third_party/BE/Ion_auth_model.php:559</code>);
+<code>update()</code> does not.</p>
+<h3 id="remember-me-is-off-and-it-is-not-an-env-key">Remember-me is off, and it is not an env key<a class="heading-anchor" href="#remember-me-is-off-and-it-is-not-an-env-key" aria-label="Link to this section: Remember-me is off, and it is not an env key"></a></h3>
+<p><code>rememberUsers</code> is a plain <code>false</code> in the config file with no environment
+override, and <code>userExpire</code> is <code>1</code> second — the comment in the file calls that
+“semi-disabled” (<code>system/package/config/ion_auth.php:62-64</code>). Auto-login is only
+attempted when the flag is on (<code>system/third_party/BE/Ion_auth_model.php:911</code>). To
+enable it, copy the config into the project and edit the copy; setting an
+environment variable will not do it.</p>
+<h3 id="user-groups-carry-a-level">User groups carry a level<a class="heading-anchor" href="#user-groups-carry-a-level" aria-label="Link to this section: User groups carry a level"></a></h3>
+<p>Four tables, renamed from Ion Auth’s defaults to the framework’s singular names:
+<code>user</code>, <code>group</code>, <code>user_group</code>, <code>login_attempt</code>
+(<code>system/package/config/ion_auth.php:32-35</code>). Migrations seed two groups, <code>admin</code>
+at level <code>10</code> and <code>members</code> at level <code>1</code>
+(<code>system/package/modules/manager/migrations/default/20240827221946_Manager_ion_auth.php:95-106</code>),
+and the REST layer turns the highest level of the caller’s groups into
+<code>logged_in_level</code> (<code>system/core/MGR_Rest_Controller.php:100-106</code>). Group writes go
+through <code>add_to_group()</code> / <code>add_to_group_by_name()</code>, never raw inserts
+(<code>system/libraries/MGR_Ion_auth.php:30</code>, <code>:47</code>).</p>
+<h3 id="multi-tenant-scope-client_id">Multi-tenant scope: <code>client_id</code><a class="heading-anchor" href="#multi-tenant-scope-client_id" aria-label="Link to this section: Multi-tenant scope: client_id"></a></h3>
+<p>Tenancy is opt-in and it is one column away: add <code>client_id</code> to
+<code>AUTH_IDENTITY_EXTRA_COLUMNS</code> (<code>system/package/config/ion_auth.php:57</code>). On login
+the model mirrors the user row into the session (<code>set_session()</code>,
+<code>system/models/MGR_Ion_auth_model.php:56</code>), the library reads it back with
+<code>get_client_id()</code> — <code>null</code> in sessionless mode
+(<code>system/libraries/MGR_Ion_auth.php:67-75</code>) — and logout and the deactivation
+recheck clear it (<code>system/models/MGR_Ion_auth_model.php:142</code>). It is not a
+tenant isolation layer by itself: it is a session value the application scopes its
+queries with.</p>
+<h3 id="the-first-credential-is-a-one-shot-cli-not-a-sql-insert">The first credential is a one-shot CLI, not a SQL insert<a class="heading-anchor" href="#the-first-credential-is-a-one-shot-cli-not-a-sql-insert" aria-label="Link to this section: The first credential is a one-shot CLI, not a SQL insert"></a></h3>
+<p>Migrations seed one admin user whose factory password is unusable. The only way to
+claim it is <code>manager/tools/claim_admin</code>
+(<code>system/package/modules/manager/controllers/Tools.php:44</code> for its registration,
+<code>system/package/modules/manager/controllers/Tools.php:488</code> for the command), which
+prints the identity and a generated password once and refuses once the row no
+longer carries the exact factory hash
+(<code>system/package/modules/manager/controllers/Tools.php:488-530</code>). It takes no
+password argument on purpose, so nothing lands in shell history or a process list.
+The seeded row is in
+<code>system/package/modules/manager/migrations/default/20240827221946_Manager_ion_auth.php:113-133</code>.</p>
+<h3 id="api-keys">API keys<a class="heading-anchor" href="#api-keys" aria-label="Link to this section: API keys"></a></h3>
+<p>A key is a 40-character value in a <code>user_key</code> row
+(<code>system/package/config/rest.php:334</code>, <code>:270</code>;
+<code>system/package/modules/manager/migrations/default/20200131201522_Manager_user_key.php:14</code>),
+generated from the system CSPRNG
+(<code>system/models/MGR_Rest_key_model.php:94-103</code>). <code>get_user_key()</code> returns the
+user’s newest usable key or issues one at level <code>1</code>
+(<code>system/models/MGR_Rest_key_model.php:67-87</code>), and every access is re-validated
+against the key row and the user on each request: a suspended key (level 0), a
+deactivated key, or an inactive user is treated as an unknown key
+(<code>system/core/MGR_Rest_Controller.php:47-68</code>). The key travels in <code>X-API-KEY</code>
+(<code>system/package/config/rest.php:347</code>) and never in a log line
+(<code>system/core/MGR_Rest_Controller.php:127-130</code>).</p>
+<p>Note what is <em>not</em> enabled: the REST layer’s own basic/digest/session login ships
+off (<code>rest_auth</code> at <code>system/package/config/rest.php:113</code>), so key-based
+identification is the API path, not HTTP Basic.</p>
+<h3 id="tokens-for-the-websocket-channel">Tokens for the WebSocket channel<a class="heading-anchor" href="#tokens-for-the-websocket-channel" aria-label="Link to this section: Tokens for the WebSocket channel"></a></h3>
+<p>The real-time channel authenticates with a short-lived signed JWT: the link is
+built per channel and carries the token
+(<code>system/libraries/MGR_Websocket_lib.php:69-89</code>), signed with
+<code>LIB_JWT_DEFAULT_SECRET</code> (algorithm <code>HS256</code>, expiry <code>600</code> seconds) from
+<code>system/config/lib_jwt.php:8-10</code>.</p>
+<h3 id="not-in-this-stack">Not in this stack<a class="heading-anchor" href="#not-in-this-stack" aria-label="Link to this section: Not in this stack"></a></h3>
+<p>Grepped for and absent from <code>system/</code>, <code>sample/</code> and <code>sample/tests/</code>, outside the
+vendored REST controller: TOTP or any second factor, OAuth2/OIDC providers, SAML,
+WebAuthn/passkeys, magic-link login and social sign-in. None of these are listed
+above, because none of them are implemented.</p>
+<p><strong>LDAP is the one method that is in the code but not usable as shipped.</strong> The
+vendored REST controller implements it
+(<code>system/third_party/REST_Controller.php:1655</code>), selected through <code>rest_auth</code> and
+<code>auth_source</code> (<code>system/package/config/rest.php:123</code> and
+<code>system/package/config/rest.php:129</code>, which ship as <code>false</code> and <code>'ldap'</code>). Turning
+it on needs three things this package does not provide by default: a configuration
+group the controller loads by name and the package does not ship
+(<code>system/third_party/REST_Controller.php:1664</code>), PHP’s <code>ldap</code> extension, which the
+image does not install (<code>sample/docker/Dockerfile:47</code>), and a <code>rest_auth</code> mode
+other than the shipped <code>false</code> (<code>system/package/config/rest.php:113</code>). Manager’s
+own API path does not go through it: it identifies callers by API key.</p>
+<h2 id="requirements">Requirements<a class="heading-anchor" href="#requirements" aria-label="Link to this section: Requirements"></a></h2>
+<p><strong>PHP 8.3 or newer.</strong> The package requires <code>"php": "^8.3"</code> alongside its
+CodeIgniter base package (<code>composer.json:21-22</code>), and 8.3 is the floor the code is
+written for: 8.4- and 8.5-only features are explicitly out
+(<code>AGENTS.md:119-120</code>). The shipped image builds on PHP 8.5
+(<code>sample/docker/Dockerfile:20</code>); the constraint in <code>composer.json</code> is the contract,
+the image is one implementation of it.</p>
+<p><strong>Composer</strong> for the initial install (<code>README.md:37-38</code>). After scaffolding,
+Composer and the test tools run inside the Docker stack
+(<code>system/docs/setup.md:16-19</code>), so no PHP extension has to exist on the host.</p>
+<p><strong>PHP extensions.</strong> <code>composer.json</code> declares no <code>ext-*</code> requirement — the require
+block is PHP and one package (<code>composer.json:20-23</code>). What the supported runtime
+actually installs is in the image: <code>mysqli</code>, <code>pgsql</code>, <code>pdo_mysql</code>, <code>pdo_pgsql</code>,
+<code>pcntl</code>, <code>sockets</code>, <code>gd</code>, <code>exif</code>, <code>mbstring</code>, <code>zip</code>
+(<code>sample/docker/Dockerfile:47</code>), <code>opcache</code> on PHP 8.5+
+(<code>sample/docker/Dockerfile:48</code>), plus <code>redis</code> and <code>msgpack</code> installed through PIE
+(<code>sample/docker/Dockerfile:58-59</code>). Two consequences worth stating plainly:</p>
+<ul>
+<li>There is <strong>no <code>pdo_sqlite</code> and no SQL Server subdriver</strong> in that list, which is
+the same fact the engine table above reports from the other side
+(<code>sample/docker/Dockerfile:47</code>).</li>
+<li>A host of your own needs at least the PDO subdriver for the engine you chose;
+everything else in that list is for the features that use it (images, zip,
+WebSockets, cache).</li>
+</ul>
+<p><strong>A database you can reach</strong>, and a schema in it. Create it with the framework’s
+own migration command, run through the project’s Docker wrapper as the setup guide
+documents it (<code>system/docs/setup.md:361-365</code>):</p>
+<pre><code class="language-bash">./docker_manage.sh -e local run --rm cli -c \
+  "bash /var/www/html/bin/cli_run.sh manager/tools/migrate"
+</code></pre>
+<p>The command itself is the framework’s CLI tool: <code>migrate</code> with an optional version
+and module key, <code>migrate_database</code> for a single connection
+(<code>system/package/modules/manager/controllers/Tools.php:35-36</code>, <code>:189</code>, <code>:208</code>).
+Skipping it is not a broken install: the framework keeps REST request logs and
+sessions in the database, and an unmigrated schema answers the first REST call with
+a database error — the documented symptom is a bare <code>500</code> with an empty body
+(<code>system/docs/setup.md:367-370</code>).</p>
+<p>Then claim the seeded admin account, once
+(<code>system/docs/setup.md:382-393</code>, <code>system/package/modules/manager/controllers/Tools.php:488</code>).</p>
+<h2 id="how-to-check-a-row-yourself">How to check a row yourself<a class="heading-anchor" href="#how-to-check-a-row-yourself" aria-label="Link to this section: How to check a row yourself"></a></h2>
+<p>Each citation is a repo-relative <code>path:line</code> on <code>master</code>. To re-run the two things
+that could drift silently — the driver mapping and the auth defaults — load the
+repository’s own files: the helper is a plain enum behind a <code>BASEPATH</code> guard, and
+<code>ion_auth.php</code> resolves its values through <code>mgr_env*()</code> helpers, so both can be
+executed against a stub environment layer without booting the framework. The
+tables above were produced that way, not transcribed from the comments.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/frontend-block" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Module registry</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

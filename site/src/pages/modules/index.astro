@@ -1,0 +1,23 @@
+---
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import { editorial } from '../../lib/pages';
+import { site } from '../../lib/manifest';
+
+const { entry, Content } = await editorial('/modules');
+const contract = site.pages.find((page) => page.route === '/modules/contract');
+---
+
+<EditorialLayout title={entry.data.title} description={entry.data.description} path="/modules">
+	<Content />
+	{
+		site.contract && contract && (
+			<aside class="card">
+				<h2>{contract.title}</h2>
+				<p>{contract.description}</p>
+				<p>
+					<a href="/modules/contract">{contract.title}</a>
+				</p>
+			</aside>
+		)
+	}
+</EditorialLayout>

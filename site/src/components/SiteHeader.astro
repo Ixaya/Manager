@@ -1,0 +1,35 @@
+---
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+import { site } from '../lib/manifest';
+
+interface Props {
+  path: string;
+  locale?: string;
+}
+
+const { path, locale = SITE.defaultLocale } = Astro.props as Props;
+const strings = ui(locale);
+---
+
+<header class="site-header" data-pagefind-ignore>
+	<div class="shell site-header__inner">
+		<a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">{SITE.product}</a>
+		<nav class="site-nav" aria-label={strings.nav.label}>
+			<ul>
+				{
+					site.nav.map((item) => {
+						const current = item.route === path || path.startsWith(item.route);
+						return (
+							<li>
+								<a href={item.route} aria-current={current ? 'page' : undefined}>
+									{item.label}
+								</a>
+							</li>
+						);
+					})
+				}
+			</ul>
+		</nav>
+	</div>
+</header>

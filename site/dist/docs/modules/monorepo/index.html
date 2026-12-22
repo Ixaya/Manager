@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Where a module is written · Ixaya Manager</title><meta name="description" content="How a first-party module is added to the Ixaya/manager-modules monorepo, gated, released with a tag, and mirrored to its own package repository by the split."><link rel="canonical" href="https://manager.ixaya.org/docs/modules/monorepo"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Where a module is written"><meta property="og:description" content="How a first-party module is added to the Ixaya/manager-modules monorepo, gated, released with a tag, and mirrored to its own package repository by the split."><meta property="og:url" content="https://manager.ixaya.org/docs/modules/monorepo"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo" aria-current="page">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Adding a module</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#1-add-the-package-directory">1. Add the package directory</a></li><li><a href="#2-pass-the-gate">2. Pass the gate</a></li><li><a href="#3-commit-to-main">3. Commit to main</a></li><li><a href="#4-release-a-tag">4. Release: a tag</a></li><li><a href="#5-what-the-split-produces">5. What the split produces</a></li><li><a href="#what-a-commit-cannot-do">What a commit cannot do</a></li></ul></nav><h1 id="where-a-module-is-written">Where a module is written</h1>
+<p>A first-party module is written in one repository,
+<a href="https://github.com/Ixaya/manager-modules">Ixaya/manager-modules</a>, in
+<code>packages/&lt;name&gt;/</code>. The directory name <strong>is</strong> the module name: the gate refuses a
+manifest whose <code>name</code> does not match its directory. <code>packages/demo</code> is the
+shortest working reference of the contract — one route, one migration with its
+reverse, one permission and two language files.</p>
+<p><code>Ixaya/manager-module-&lt;name&gt;</code> is not where you write. It is a <strong>generated
+mirror</strong>, rebuilt by the split from <code>packages/&lt;name&gt;/</code>; a commit made there is
+lost on the next split. Read it, never write it.</p>
+<h2 id="1-add-the-package-directory">1. Add the package directory<a class="heading-anchor" href="#1-add-the-package-directory" aria-label="Link to this section: 1. Add the package directory"></a></h2>
+<pre><code class="language-bash">mkdir -p packages/&lt;name&gt;
+</code></pre>
+<p><code>packages/&lt;name&gt;/</code> carries:</p>
+<ul>
+<li><code>module.json</code> — the manifest, contract v1. The fields and their rules are
+<a href="/modules/contract">the module contract</a>.</li>
+<li><code>composer.json</code> — the package, with <code>"type": "ixaya-manager-module"</code> and the
+<code>homepage</code> and <code>support</code> fields pointing at <code>Ixaya/manager-module-&lt;name&gt;</code>.</li>
+<li><code>README.md</code> — what the module is, for the person who installs it.</li>
+<li>The module’s own directories, whichever it uses: <code>controllers/</code>, with a nested
+<code>controllers/api/</code> for endpoints that answer JSON; <code>models/</code>, <code>views/</code>,
+<code>libraries/</code>, <code>helpers/</code>, <code>language/</code>, <code>config/</code>; and
+<code>migrations/&lt;connection&gt;/</code> when it owns tables.</li>
+<li><code>tests/</code> and <code>phpunit.xml</code> — the suite, when the module ships one.</li>
+<li><code>phpstan.neon</code> — the static-analysis config, when the module ships one.</li>
+</ul>
+<h2 id="2-pass-the-gate">2. Pass the gate<a class="heading-anchor" href="#2-pass-the-gate" aria-label="Link to this section: 2. Pass the gate"></a></h2>
+<pre><code class="language-bash">php tools/validate-modules.php
+</code></pre>
+<p>It prints one line per problem — <code>module: field: reason</code> — and closes with
+<code>0 error(s) over &lt;n&gt; module(s)</code> when the tree is clean (today:
+<code>0 error(s) over 4 module(s)</code>); the exit code is 1 otherwise.
+<code>php tools/self-test.php</code> is the reason to trust it: it runs the gate against a
+scratch copy and asserts both directions — an untouched tree and a brand-new
+module without <code>migrations/</code> must pass, and one broken manifest per rule must
+fail naming the module and the field.</p>
+<h2 id="3-commit-to-main">3. Commit to <code>main</code><a class="heading-anchor" href="#3-commit-to-main" aria-label="Link to this section: 3. Commit to main"></a></h2>
+<p>The <code>ci</code> workflow runs on every push to <code>main</code> and on every pull request, in four
+jobs:</p>
+<ul>
+<li><strong><code>contract v1 gate</code></strong> — <code>php tools/validate-modules.php</code>, and
+<code>php tools/self-test.php</code> on top of it.</li>
+<li><strong><code>php syntax</code></strong> — <code>php -l</code> over every file under <code>packages/</code>.</li>
+<li><strong><code>phpstan</code></strong> — every module that ships a <code>phpstan.neon</code>, inside a consumer
+project built with <code>bash tools/ci-consumer-project.sh</code>.</li>
+<li><strong><code>phpunit suites</code></strong> — every module that ships a <code>phpunit.xml</code>, against a
+PostgreSQL service, once the framework’s migrations and the module’s own have
+created the schema. A module with no <code>phpunit.xml</code> is reported as a notice:
+neither a pass nor a failure.</li>
+</ul>
+<h2 id="4-release-a-tag">4. Release: a tag<a class="heading-anchor" href="#4-release-a-tag" aria-label="Link to this section: 4. Release: a tag"></a></h2>
+<p>The version lives in the manifest and the tag repeats it.</p>
+<pre><code class="language-bash"># 1. the version in the manifest, e.g. packages/wiki/module.json: "0.4.0" → "0.4.1"
+# 2. the changelog entry, for the person consuming the package
+git commit -am "Release 0.4.1: …"
+git tag -a wiki-v0.4.1 -m "manager-module-wiki 0.4.1"
+git push origin main refs/tags/wiki-v0.4.1
+</code></pre>
+<p>Tags are <code>&lt;module&gt;-v&lt;MAJOR.MINOR.PATCH&gt;</code>. A plain <code>0.4.1</code> tag is not a release: it
+names a version without naming the module, and every module here shares one tag
+namespace. On a tag push, <code>ci</code> runs
+<code>php tools/validate-modules.php --tag=&lt;module&gt;-v&lt;X.Y.Z&gt;</code> and refuses the release
+when the manifest does not say that same version.</p>
+<h2 id="5-what-the-split-produces">5. What the split produces<a class="heading-anchor" href="#5-what-the-split-produces" aria-label="Link to this section: 5. What the split produces"></a></h2>
+<p>The <code>split</code> workflow runs on the same push, and with no other step:</p>
+<ul>
+<li><strong>The default branch</strong> of <code>Ixaya/manager-module-&lt;name&gt;</code> (<code>main</code>) is set to
+<code>git subtree split -P packages/&lt;name&gt; main</code> and <strong>force-pushed</strong> on every push
+to <code>main</code> here. It is a mirror, and a commit made there is lost on the next
+split.</li>
+<li><strong>The tag</strong> <code>&lt;X.Y.Z&gt;</code> is the released version, pushed <strong>without</strong> <code>--force</code>. If
+that tag already exists in the package repository the split fails, on purpose:
+bump the version.</li>
+<li><strong>Packagist</strong> is told by the repository’s webhook, indexes <code>&lt;X.Y.Z&gt;</code>, and
+<code>composer require ixaya/manager-module-&lt;name&gt;</code> sees it.</li>
+</ul>
+<p>The mirror’s history is the history of that directory, including the commits from
+before the module moved into this monorepo, because the subtree kept them.</p>
+<h2 id="what-a-commit-cannot-do">What a commit cannot do<a class="heading-anchor" href="#what-a-commit-cannot-do" aria-label="Link to this section: What a commit cannot do"></a></h2>
+<p>Three things are per module and happen once, outside a commit:</p>
+<ul>
+<li>
+<p><strong>Create the package repository and its deploy key.</strong> It is platform work: the
+split pushes to a repository that has to exist, with a key that has to be in the
+<code>SPLIT_DEPLOY_KEYS</code> secret — a JSON map <code>{module: private key}</code>, one key per
+repository, because GitHub refuses to reuse a key in two.</p>
+<pre><code class="language-bash">GITHUB_TOKEN=… IXAYA_MODULE_KEYS=~/.ixaya/module-deploy-keys tools/new-module.sh &lt;name&gt;
+</code></pre>
+<p>It creates <code>Ixaya/manager-module-&lt;name&gt;</code>, generates that repository’s deploy
+key, adds it with write access and rebuilds the secret whole (a secret cannot be
+read back). It is idempotent, prints no key material, and refuses to run when a
+module already in <code>packages/</code> has no key in <code>IXAYA_MODULE_KEYS</code> — rather than
+ship a map that would break that module’s split.</p>
+</li>
+<li>
+<p><strong>Put the package on Packagist.</strong> It needs a browser session:
+<a href="https://packagist.org/packages/submit">https://packagist.org/packages/submit</a>. That single submission also installs
+the GitHub service hook (<code>push</code> and <code>repository_advisory</code>), so nothing else has
+to be added by hand.</p>
+</li>
+<li>
+<p><strong>Shorten a manifest the gate rejects.</strong> The wording is the module owner’s: a
+<code>description</code> over the contract’s 160 characters stops the module at the gate
+until someone rewrites it.</p>
+</li>
+</ul>
+<p>A green check is not proof that the mirror moved: <code>ci</code> proves the manifest, the
+syntax, the static analysis and the suites, and <code>split</code> — a separate workflow that
+needs the deploy keys — is what publishes.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/modules" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Module catalogue</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/templates" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Templates</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

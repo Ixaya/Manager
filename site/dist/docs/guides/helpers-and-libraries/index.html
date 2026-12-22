@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Helpers and libraries · Ixaya Manager</title><meta name="description" content="The utility functions and libraries the framework already ships, how to load them by name, and how to override one for a project."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/helpers-and-libraries"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Helpers and libraries"><meta property="og:description" content="The utility functions and libraries the framework already ships, how to load them by name, and how to override one for a project."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/helpers-and-libraries"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries" aria-current="page">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Helpers and libraries</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="helpers-and-libraries">Helpers and libraries</h1>
+<p>Before writing a formatting rule, an environment lookup, a file path or an upload handler, check what the package
+already ships: helpers are global <code>mgr_*</code> functions, libraries are classes loaded by an unprefixed name, and both
+resolve exactly like project code. Most of the utility work in an application is a call to something that exists.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use this when a value comes from the environment, when a date or a time zone has to be normalized, when a file is
+stored, served or detected, when a request value has to become a record id, when a query needs a function that works
+on more than one database engine, or when an upload, a token, an email or a background command is on the path.</p>
+<p>Use it also when a shipped library has to behave differently for one project or one module — that is an override, and
+there is one sanctioned shape per scope.</p>
+<p>Do not reach for it when the logic belongs to one model or one controller: a rule that reads two columns of the same
+row is the model’s. A helper is for something the whole application would otherwise duplicate.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="1-look-in-the-map-before-writing-the-function">1. Look in the map before writing the function<a class="heading-anchor" href="#1-look-in-the-map-before-writing-the-function" aria-label="Link to this section: 1. Look in the map before writing the function"></a></h3>
+<p>Helpers live in <code>system/package/helpers/manager_{name}_helper.php</code>. The name in the middle is what you load.</p>
+<table>
+<thead>
+<tr>
+<th>Helper</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manager_helper</code></td>
+<td><code>mgr_provided()</code>, <code>mgr_generate_hash()</code>, <code>mgr_validate_id()</code>, <code>mgr_build_limit_page()</code>, <code>mgr_build_order_by()</code>, <code>mgr_cache_key()</code>, <code>mgr_process_exception()</code></td>
+</tr>
+<tr>
+<td><code>manager_env_helper</code></td>
+<td><code>mgr_env()</code> and the typed readers <code>mgr_env_bool/int/float/array/json</code></td>
+</tr>
+<tr>
+<td><code>manager_time_helper</code></td>
+<td><code>mgr_create_date_time()</code>, <code>mgr_format_date_time_iso()</code>, <code>mgr_format_date_time_sql()</code>, <code>mgr_to_unix()</code>, <code>mgr_get_date_option()</code></td>
+</tr>
+<tr>
+<td><code>manager_timezone_helper</code></td>
+<td><code>mgr_date_default_timezone_set()</code>, <code>mgr_get_now_date_time()</code>, <code>mgr_get_now_date_time_sql_format()</code>, <code>mgr_get_time_zone_offset()</code></td>
+</tr>
+<tr>
+<td><code>manager_file_helper</code></td>
+<td><code>mgr_file_path()</code>, <code>mgr_private_file_path()</code>, <code>mgr_version_suffix()</code>, <code>mgr_is_s3_path()</code>, <code>mgr_is_allowed_file_name()</code></td>
+</tr>
+<tr>
+<td><code>manager_mime_helper</code></td>
+<td><code>mgr_file_extension()</code>, <code>mgr_detect_mime_from_file()</code>, <code>mgr_detect_mime_from_data()</code></td>
+</tr>
+<tr>
+<td><code>manager_db_driver</code></td>
+<td><code>MgrDriver</code> and its <code>fromCI()</code>, <code>isMysqlFamily()</code>, <code>supportsUnsigned()</code></td>
+</tr>
+<tr>
+<td><code>manager_db_function</code></td>
+<td><code>MgrFunctionType</code>, <code>mgr_build_function()</code>, <code>mgr_build_field_select()</code>, <code>mgr_is_sql_identifier()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-load-only-what-is-not-autoloaded">2. Load only what is not autoloaded<a class="heading-anchor" href="#2-load-only-what-is-not-autoloaded" aria-label="Link to this section: 2. Load only what is not autoloaded"></a></h3>
+<p><code>sample/application/config/autoload.php</code> loads <code>manager_helper</code>, <code>manager_file_helper</code>, <code>manager_mime_helper</code>,
+<code>manager_timezone_helper</code>, <code>manager_db_driver</code> and <code>manager_db_function</code> on every request; <code>manager_env_helper</code> is
+required at boot by <code>public/index.php</code>. The rest are loaded by the name in the middle:</p>
+<pre><code class="language-php">$this-&gt;load-&gt;helper('manager_time');
+</code></pre>
+<p>The package resolves as a package path — <code>$autoload['packages'] = [MGRPATH . 'package']</code> in the same file — which is
+why a shipped helper loads like one of the application’s own.</p>
+<h3 id="3-read-configuration-through-mgr_env">3. Read configuration through <code>mgr_env()</code><a class="heading-anchor" href="#3-read-configuration-through-mgr_env" aria-label="Link to this section: 3. Read configuration through mgr_env()"></a></h3>
+<pre><code class="language-php">$adapter = mgr_env('CACHE_ADAPTER', 'file');   // mgr_env($key, $default, $strict = true)
+$debug   = mgr_env_bool('APP_DEBUG', false);
+</code></pre>
+<p><code>mgr_env()</code> and its typed siblings are the only way configuration reaches code: never <code>getenv()</code> and never <code>$_ENV</code>.
+Files under <code>system/package/config/</code> come in two shapes and the override differs. An array file such as <code>cache.php</code>
+layers — put only the keys you change in a same-named file under <code>application/config/</code>, and the project wins per key.
+A loose-variable file such as <code>lib_jwt.php</code> is included whole with no per-key merge, so the project file starts with
+<code>include MGRPATH . 'config/lib_jwt.php';</code> and then sets only its own fields; <code>sample/application/config/lib_jwt.php</code>
+is that shape.</p>
+<h3 id="4-take-request-values-through-the-shared-checks">4. Take request values through the shared checks<a class="heading-anchor" href="#4-take-request-values-through-the-shared-checks" aria-label="Link to this section: 4. Take request values through the shared checks"></a></h3>
+<pre><code class="language-php">$id = mgr_validate_id($this-&gt;input-&gt;get('id'));   // int &gt;= 1, or null
+if ($id === null) {
+    $this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'Invalid id.'], REST_Controller::HTTP_BAD_REQUEST);
+}
+
+[$limit, $offset] = mgr_build_limit_page($limit, $page);
+$order_by = mgr_build_order_by($column, $direction, ['name', 'created_on']);
+if ($order_by === null) {
+    $this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'Unsupported order.'], REST_Controller::HTTP_BAD_REQUEST);
+}
+</code></pre>
+<p><code>mgr_provided()</code> is the “has a usable value” test for a parameter: <code>null</code>, <code>''</code> and <code>[]</code> are absent, while <code>0</code>, <code>'0'</code>
+and <code>false</code> are values the caller meant to send, which <code>empty()</code> would swallow. <code>mgr_validate_order_by()</code> is the same
+allowed-column check on its own, for validating before the query is built.</p>
+<h3 id="5-keep-dates-paths-and-identifiers-on-the-helper">5. Keep dates, paths and identifiers on the helper<a class="heading-anchor" href="#5-keep-dates-paths-and-identifiers-on-the-helper" aria-label="Link to this section: 5. Keep dates, paths and identifiers on the helper"></a></h3>
+<pre><code class="language-php">mgr_date_default_timezone_set('America/Mexico_City');
+$now = mgr_get_now_date_time_sql_format('America/Mexico_City');   // 'Y-m-d H:i:s'
+$key = mgr_generate_hash(32);
+</code></pre>
+<p>After boot, <code>mgr_date_default_timezone_set()</code> is the time zone call: it also re-sends the new offset to the cached
+database handles, and a string that is not a zone identifier is logged and ignored rather than applied. Storage paths
+come from <code>mgr_file_path()</code> and <code>mgr_private_file_path()</code>; <code>mgr_version_suffix()</code> returns <code>?v=&lt;hex time&gt;</code> for a link
+to a file stored under a fixed name; <code>mgr_is_s3_path()</code> answers true only when <code>s3/</code> is the first segment of a storage
+URI, so <code>media/s3/…</code> is a local path.</p>
+<h3 id="6-write-sql-that-runs-on-the-configured-engine">6. Write SQL that runs on the configured engine<a class="heading-anchor" href="#6-write-sql-that-runs-on-the-configured-engine" aria-label="Link to this section: 6. Write SQL that runs on the configured engine"></a></h3>
+<pre><code class="language-php">$driver = MgrDriver::fromCI($this-&gt;db-&gt;dbdriver, subdriver: $this-&gt;db-&gt;subdriver ?? null);
+$unix   = mgr_build_function(MgrFunctionType::FromUnixtime, $driver, ['created_on']);
+
+if (!$driver-&gt;isMysqlFamily()) {
+    // engine-specific branch
+}
+</code></pre>
+<p><code>MgrFunctionType</code> covers the cross-engine functions — <code>FromUnixtime</code>, <code>ToUnixtime</code>, <code>Now</code>, <code>DateFormat</code>, <code>Round</code>,
+<code>Coalesce</code>, <code>Count</code> and the rest — and <code>mgr_build_function()</code> renders the right SQL per engine.
+<code>mgr_is_sql_identifier()</code> validates a column or <code>table.column</code> name from configuration before it reaches SQL.</p>
+<h3 id="7-load-a-library-by-its-unprefixed-name">7. Load a library by its unprefixed name<a class="heading-anchor" href="#7-load-a-library-by-its-unprefixed-name" aria-label="Link to this section: 7. Load a library by its unprefixed name"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;library('upload_lib');
+
+$file = $this-&gt;upload_lib-&gt;upload_file('media/logos', null, 'userfile', null, true, $error);
+</code></pre>
+<p>The class in <code>system/package/libraries/</code> is a thin alias; the implementation is <code>MGR_Upload_lib</code> in <code>system/libraries/</code>,
+which is where the signatures are. Load in the method that uses the library, not in the constructor.</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>async_exec_lib</code></td>
+<td>Fire-and-forget background execution of a controller URI</td>
+</tr>
+<tr>
+<td><code>upload_lib</code></td>
+<td>Uploads, generated files, thumbnails, serving and deleting a stored file</td>
+</tr>
+<tr>
+<td><code>attachment_lib</code></td>
+<td>Uploads tied to a database record, one row per model and name</td>
+</tr>
+<tr>
+<td><code>amazon_aws_lib</code></td>
+<td>Object storage: put, get, presigned URL, copy, delete</td>
+</tr>
+<tr>
+<td><code>jwt_lib</code></td>
+<td><code>generate_token()</code> and <code>decode_token()</code>, keyed by config profile</td>
+</tr>
+<tr>
+<td><code>mailing_lib</code></td>
+<td>Themed email through the active transport profile</td>
+</tr>
+<tr>
+<td><code>websocket_lib</code></td>
+<td>The socket server and the signed client URL</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-override-one-the-sanctioned-way">8. Override one the sanctioned way<a class="heading-anchor" href="#8-override-one-the-sanctioned-way" aria-label="Link to this section: 8. Override one the sanctioned way"></a></h3>
+<p>A package helper function is wrapped in <code>if (!function_exists(...))</code>, so declaring the same function first wins.
+Create <code>application/helpers/manager_file_helper.php</code>, declare only the function you are changing, and the package’s
+other functions still load. A <code>MY_manager_file_helper.php</code> file is never consulted here.</p>
+<p>For a library, pick the scope. Application-wide, under a name of your own: a subclass of the <code>MGR_*</code> class, loaded by
+that name. Project-wide, in place of the alias for every caller: the subclass named after the alias, which is what
+<code>sample/application/libraries/Upload_lib.php</code> does — <code>class Upload_lib extends MGR_Upload_lib</code>, with the base file
+required first. Per module: <code>application/modules/{module}/libraries/{Name}.php</code>, loaded from outside as
+<code>{module}/{name}</code>; the sample’s <code>Auth_mailing</code> extends <code>MGR_Mailing_lib</code> that way. Never a <code>MY_</code> file named after the
+alias.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Confirm the name exists before typing it:</p>
+<pre><code class="language-bash">grep -rn 'function mgr_build_limit_page' system/package/helpers/
+</code></pre>
+<p>One line comes back, <code>system/package/helpers/manager_helper.php</code>, and that path is the answer to “where does this
+live”. The same command with your override’s name and <code>application/helpers/</code> shows your declaration in place of it.</p>
+<p>An override is in force when your declaration comes first and the package copy still ships every function it defines:
+a second <code>grep -c 'if (!function_exists'</code> over the package file shows the count unchanged. If the package function
+still runs, your file is in the wrong place, not mis-declared.</p>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your helper function never runs</td>
+<td>It was declared in <code>MY_manager_{name}_helper.php</code>, a name the package helpers never take</td>
+<td>Declare it in <code>application/helpers/manager_{name}_helper.php</code></td>
+</tr>
+<tr>
+<td>A library override is ignored</td>
+<td>The file is <code>MY_</code>-prefixed and named after the alias</td>
+<td>Name the class after the alias, or load it under your own name</td>
+</tr>
+<tr>
+<td>An order-by column silently does nothing</td>
+<td><code>mgr_build_order_by()</code> returned <code>null</code> for a column outside the allowed list</td>
+<td>Check for <code>null</code> and reject the request</td>
+</tr>
+<tr>
+<td>Totals differ between environments</td>
+<td>MySQL-only SQL in shared code</td>
+<td><code>MgrFunctionType</code> through <code>mgr_build_function()</code></td>
+</tr>
+<tr>
+<td>Times are off by the local offset</td>
+<td><code>date_default_timezone_set()</code> called after boot</td>
+<td><code>mgr_date_default_timezone_set()</code>, which also updates the database handles</td>
+</tr>
+<tr>
+<td>A project config file breaks every other key</td>
+<td>Loose-variable config overridden without the <code>include</code></td>
+<td>Start it with <code>include MGRPATH . 'config/&lt;file&gt;.php';</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p>Continue with <a href="/docs/guides/code-style">Code style</a> for the naming and typing these functions are called with, then
+<a href="/docs/guides/models">Models</a> for <code>build_field_select()</code> and the query helpers that use <code>MgrFunctionType</code>.</p>
+<p>The full catalog is the directory itself: <code>system/package/helpers/</code> for the functions, <code>system/libraries/</code> for the
+<code>MGR_*</code> implementations behind every alias.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/pages-and-forms" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Pages and forms</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/cache-and-websockets" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Cache and websockets</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

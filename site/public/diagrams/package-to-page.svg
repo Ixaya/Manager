@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 554" width="420" height="554" role="img" aria-labelledby="pp-title pp-desc">
+  <!-- Canvas 420 wide, drawing inset 18, type never below 14: at 375 px the plate renders at 0.82, so 14 px keeps the smallest label above 11 px. The paper the drawing sits on is part of the file, so it reads the same on a dark page. `site/scripts/check-build.mjs` fails if a colour is not a design token or a label goes under 11 px. -->
+  <title id="pp-title">From the package to the page the stack serves</title>
+  <desc id="pp-desc">Five steps of the quickstart and what each one leaves in place: the package arrives in vendor/ixaya/manager, the scaffold creates the project, the environment files and their secrets are created, the stack comes up healthy, and the migrations put the schema in place. The first request to the stack answers 200 with a JSON body.</desc>
+  <rect x="0" y="0" width="420" height="554" rx="5" fill="#fcfbf8"/>
+  <path d="M29 49 V385" fill="none" stroke="#8f8a80" stroke-width="1.5"/>
+  <circle cx="29" cy="49" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/>
+  <text x="29" y="54" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">1</text>
+  <text x="48" y="46" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Require the package</text>
+  <text x="48" y="68" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">vendor/ixaya/manager/</text>
+  <circle cx="29" cy="133" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/>
+  <text x="29" y="138" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">2</text>
+  <text x="48" y="130" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Scaffold the project</text>
+  <text x="48" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">application/ · public/ · docker/</text>
+  <circle cx="29" cy="217" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/>
+  <text x="29" y="222" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">3</text>
+  <text x="48" y="214" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Create the env files</text>
+  <text x="48" y="236" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">four files and their secrets</text>
+  <circle cx="29" cy="301" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/>
+  <text x="29" y="306" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">4</text>
+  <text x="48" y="298" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Build and start the stack</text>
+  <text x="48" y="320" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">every service healthy</text>
+  <circle cx="29" cy="385" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/>
+  <text x="29" y="390" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">5</text>
+  <text x="48" y="382" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Run the migrations</text>
+  <text x="48" y="404" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">schema in place, version recorded</text>
+  <path d="M29 396 V423" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M29 431 L24.5 423 L33.5 423 Z" fill="#4c5560"/>
+  <rect x="18" y="432" width="384" height="104" rx="5" fill="#0e4a67" stroke="#0e4a67" stroke-width="1"/>
+  <text x="32" y="462" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#fcfbf8" text-anchor="start">curl -sSi http://localhost:8080/</text>
+  <text x="32" y="492" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#fcfbf8" text-anchor="start">200 OK</text>
+  <text x="32" y="516" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#fcfbf8" text-anchor="start">{&quot;status&quot;:1,&quot;message&quot;:&quot;API running&quot;}</text>
+</svg>

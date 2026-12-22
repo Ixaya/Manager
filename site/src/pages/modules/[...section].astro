@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { documentEntry, editorial } from '../../lib/pages';
+import { site } from '../../lib/manifest';
+
+// `/modules/contract` is published only while the contract document exists: the
+// copy page is the introduction, the document is the contract itself.
+export async function getStaticPaths() {
+	if (!site.contract) return [];
+	return [{ params: { section: 'contract' }, props: { id: site.contract.id } }];
+}
+
+const { id } = Astro.props as { id: string };
+const { Content } = await documentEntry(id);
+const copy = await editorial('/modules/contract');
+---
+
+<BaseLayout title={copy.entry.data.title} description={copy.entry.data.description} path="/modules/contract">
+	<div class="shell">
+		<article class="prose">
+			<copy.Content />
+			<Content />
+		</article>
+	</div>
+</BaseLayout>

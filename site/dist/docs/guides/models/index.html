@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Models and database access · Ixaya Manager</title><meta name="description" content="One base class for every table: connection selection, tenant scoping, soft deletes, write stamps, and a failure signal that separates no rows from a bad query."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/models"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Models and database access"><meta property="og:description" content="One base class for every table: connection selection, tenant scoping, soft deletes, write stamps, and a failure signal that separates no rows from a bad query."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/models"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models" aria-current="page">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Models</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="models-and-database-access">Models and database access</h1>
+<p>Every table access goes through a model that extends <code>MY_Model</code>, so connection selection, tenant scoping, soft
+deletes and the <code>last_update</code> stamp happen in one place instead of in each controller.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it whenever an application reads or writes a table: a screen, an endpoint, a cron job or a CLI command. The
+base class is where the safe defaults live, and a query written directly against <code>$this-&gt;db</code> from a controller
+bypasses all of them.</p>
+<p>Two cases leave this page: changing the schema (that is <a href="/docs/guides/migrations">schema changes</a>), and a
+report that genuinely needs a hand-written statement — those still belong in a model, through <code>query()</code>.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="create-the-model-file">Create the model file<a class="heading-anchor" href="#create-the-model-file" aria-label="Link to this section: Create the model file"></a></h3>
+<p>One file per table, singular class name, in the module that owns the data:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Invoice extends MY_Model
+{
+    public function __construct()
+    {
+        // Overrides go BEFORE parent::__construct(): the parent connects immediately.
+        //$this-&gt;connection_name = 'reports';   // a non-default database group
+        //$this-&gt;table_name      = 'invoices';  // default: the lowercase class name
+        //$this-&gt;primary_key     = 'uuid';      // default: 'id'
+        //$this-&gt;soft_delete     = true;
+        //$this-&gt;save_history    = true;
+
+        parent::__construct();
+    }
+}
+</code></pre>
+<p>The file lives at <code>application/modules/{module}/models/{Name}.php</code>. With no <code>table_name</code> the table name is the
+lowercase class name, so <code>Invoice</code> reads <code>invoice</code>.</p>
+<p>Do not name a model after an HTTP verb (<code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code>). Inside a REST controller <code>$this-&gt;post</code>
+would be the model while <code>$this-&gt;post('title')</code> reads a body field; <code>Article</code> is a better name than <code>Get</code>.</p>
+<h3 id="set-only-the-properties-the-table-needs">Set only the properties the table needs<a class="heading-anchor" href="#set-only-the-properties-the-table-needs" aria-label="Link to this section: Set only the properties the table needs"></a></h3>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Default</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$table_name</code></td>
+<td>lowercase class name</td>
+<td>the target table</td>
+</tr>
+<tr>
+<td><code>$primary_key</code></td>
+<td><code>'id'</code></td>
+<td>what <code>get()</code>, <code>update()</code> and <code>delete()</code> key on</td>
+</tr>
+<tr>
+<td><code>$connection_name</code></td>
+<td><code>''</code>, the main handle</td>
+<td>a database group from <code>database.php</code>; any name, even <code>'default'</code>, opens its own session</td>
+</tr>
+<tr>
+<td><code>$soft_delete</code></td>
+<td><code>false</code></td>
+<td><code>delete()</code> writes <code>deleted = 1, enabled = 0</code> instead of removing the row, and reads add <code>WHERE deleted = 0</code></td>
+</tr>
+<tr>
+<td><code>$save_history</code></td>
+<td><code>false</code></td>
+<td>keeps an audit trail of writes</td>
+</tr>
+<tr>
+<td><code>$use_last_update</code></td>
+<td><code>true</code></td>
+<td>stamps <code>last_update</code> on every write</td>
+</tr>
+<tr>
+<td><code>$override_column</code> / <code>$override_id</code></td>
+<td><code>null</code></td>
+<td>tenant scoping: every read and write gains <code>WHERE table.col = id</code>, and inserts get the column added</td>
+</tr>
+<tr>
+<td><code>$lazy_connect</code></td>
+<td><code>false</code></td>
+<td>defers the connection to first use</td>
+</tr>
+</tbody>
+</table>
+<p>Rows come back as associative arrays, never objects, and <code>$legacy_mode</code> — the switch that would return objects —
+is not for new code.</p>
+<p>The main handle (<code>''</code>) is the one REST and authentication already use. A separate group is not free: it opens
+another server session, so a model that only reads its own tables does not need one.</p>
+<h3 id="load-it-with-its-module">Load it with its module<a class="heading-anchor" href="#load-it-with-its-module" aria-label="Link to this section: Load it with its module"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;model('billing/invoice');   // becomes $this-&gt;invoice
+$rows = $this-&gt;invoice-&gt;get_all();
+</code></pre>
+<p><code>$this-&gt;load-&gt;model(['invoice', 'invoice_line'])</code> loads several at once. A model loaded through <code>$this-&gt;load</code>
+needs a <code>@property</code> tag on the class docblock, which is how static analysis resolves the magic property.</p>
+<h3 id="read-with-the-failure-signal-intact">Read with the failure signal intact<a class="heading-anchor" href="#read-with-the-failure-signal-intact" aria-label="Link to this section: Read with the failure signal intact"></a></h3>
+<pre><code class="language-php">get(int|string $id, $fields = null): ?array
+get_where(array $where, $fields = null): ?array
+get_all($fields = null, array $where = [], $limit = null, ?string $order_by = null, ?string $group_by = null): ?array
+count_all(?array $where = null): ?int
+</code></pre>
+<p><code>$where</code> uses the query-builder array syntax: <code>['status' =&gt; 1, 'amount &gt;' =&gt; 100]</code>. A <code>null</code> value renders
+<code>IS NULL</code> and <code>'col !=' =&gt; null</code> renders <code>IS NOT NULL</code>. <code>$limit</code> accepts an integer, a numeric string, or
+<code>[limit, offset]</code>.</p>
+<p>The return value carries two different facts, and conflating them is the most expensive mistake on this page.
+For a single row, <code>null</code> means no such row. For a list, <code>null</code> means <strong>the query did not run</strong> — a bad column, a
+missing table, a constraint — while <code>[]</code> means it ran and matched nothing. <code>count_all()</code> is <code>?int</code> on the same
+contract, with <code>0</code> for a genuinely empty table.</p>
+<h3 id="write">Write<a class="heading-anchor" href="#write" aria-label="Link to this section: Write"></a></h3>
+<pre><code class="language-php">insert(array $data): int|string|bool                 // the new primary key, or false
+insert_bulk(array $rows): int                        // affected rows
+update(array $data, int|string|array $id): bool      // an array $id means WHERE IN
+update_where(array $data, array $where): bool        // refuses an empty $where
+upsert(array $data, int|string|null $id = null): int|string|bool
+upsert_where(array $data, array $where, array $insert_data = []): int|string|bool
+upsert_atomic(array $data, array|string $conflict_target): int|string|bool
+replace(array $data): int|string|bool
+delete(int|string $id): bool
+delete_where(array $where): bool                     // refuses an empty $where
+</code></pre>
+<p><code>create_date</code> is <strong>not</strong> set for you: assign it on insert (<code>$data['create_date'] = date('Y-m-d H:i:s');</code>), the way
+the shipped controllers do.</p>
+<p>Pick the upsert by who else may be writing the same row. <code>upsert_atomic()</code> and <code>replace()</code> are single
+statements, so two racing callers cannot both insert; <code>upsert()</code>, <code>upsert_where()</code> and <code>replace_pk()</code> read and
+then write, so they are fine when one request owns the row and wrong for a queue worker or a webhook receiver.
+The atomic pair is engine-specific on purpose: <code>upsert_atomic()</code> throws on every driver but PostgreSQL, and
+<code>replace()</code> on every driver but MySQL, MariaDB and SQLite. <code>replace()</code> also discards the old row, so any column
+missing from <code>$data</code> comes back empty; <code>upsert_atomic()</code> merges and keeps it.</p>
+<h3 id="read-affected_rows-when-the-write-has-to-be-a-decision">Read <code>affected_rows()</code> when the write has to be a decision<a class="heading-anchor" href="#read-affected_rows-when-the-write-has-to-be-a-decision" aria-label="Link to this section: Read affected_rows() when the write has to be a decision"></a></h3>
+<p><code>update_where()</code> and <code>delete_where()</code> answer <code>true</code> when nothing matched, which is not the same as “I changed a
+row”. A compare-and-set needs the count, read inside the model right after the write, with the claim’s own
+predicate in <code>$where</code>:</p>
+<pre><code class="language-php">// a concurrent second updater matches 0 rows, so this returns true only for the winner
+return $this-&gt;update_where(['used_at' =&gt; $now, 'enabled' =&gt; 0], ['used_at' =&gt; null, 'id' =&gt; $id]) &amp;&amp; $this-&gt;affected_rows() === 1;
+</code></pre>
+<p>That count is only meaningful right after an update or delete that returned <code>true</code>. A write of identical values
+counts 0 rows on MySQL and MariaDB (rows changed) and 1 on PostgreSQL (rows matched), unless it also moves
+<code>last_update</code>. No write method filters soft-deleted rows on its own: on a <code>soft_delete</code> table add
+<code>'deleted' =&gt; 0</code> to the <code>$where</code>.</p>
+<h3 id="compose-filters-at-runtime-with-the-dynamic-model">Compose filters at runtime with the dynamic model<a class="heading-anchor" href="#compose-filters-at-runtime-with-the-dynamic-model" aria-label="Link to this section: Compose filters at runtime with the dynamic model"></a></h3>
+<p>A search screen or a report builder does not need string concatenation. Extend <code>APP_Model_Dyn</code> — it is a
+<code>MY_Model</code>, so everything above still applies — and key the filters by clause:</p>
+<pre><code class="language-php">class Report extends APP_Model_Dyn {}
+
+$where = [
+    MGR_Model_Dyn_clause::EQUAL =&gt; ['invoice.status' =&gt; 1],
+    MGR_Model_Dyn_clause::GROUP =&gt; [
+        MGR_Model_Dyn_clause::LIKE    =&gt; ['client.name' =&gt; $search],
+        MGR_Model_Dyn_clause::OR_LIKE =&gt; ['invoice.folio' =&gt; $search],
+    ],
+];
+
+$joins = [
+    $this-&gt;build_join(
+        table: 'client',
+        type: MGR_Model_Dyn_join_type::Left,
+        on: [MGR_Model_Dyn_clause::EQUAL_COL =&gt; ['client.id' =&gt; 'invoice.client_id']],
+    ),
+];
+
+$rows = $this-&gt;get_all_dynamic(fields: 'invoice.*, client.name', where: $where, join: $joins, limit: [25, 0]);
+</code></pre>
+<p>Identifiers are validated and throw on anything unsafe, and an unknown clause throws instead of being dropped
+silently. <code>WHERE_IN</code> throws on an empty list, so filter the list first. <code>FULL</code> and <code>CROSS</code> join types do not
+exist.</p>
+<h3 id="treat-a-returned-key-as-the-drivers-type">Treat a returned key as the driver’s type<a class="heading-anchor" href="#treat-a-returned-key-as-the-drivers-type" aria-label="Link to this section: Treat a returned key as the driver's type"></a></h3>
+<p>Every method that returns a primary key re-derives it through a real query, so its PHP type follows the driver:
+<code>int</code> under a <code>pdo/&lt;engine&gt;</code> driver, <code>string</code> under the native ones. Never compare one against a typed literal
+(<code>$id === 135</code>) and never cast a single side; cast both, or compare against a value that came from the same
+source.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p><code>debug_query()</code> returns the last statement the model executed, which is the fastest way to confirm what the base
+class added to it:</p>
+<pre><code class="language-php">$rows = $this-&gt;invoice-&gt;get_all(where: ['status' =&gt; 1]);
+log_message('debug', (string) $this-&gt;invoice-&gt;debug_query());
+</code></pre>
+<p>Read it for the two things the base adds on its own: the <code>deleted = 0</code> clause on a <code>soft_delete</code> table and the
+tenant predicate when <code>$override_column</code> is set. Then exercise the failure signal: ask for a column that does
+not exist and confirm the list call answers <code>null</code>, not <code>[]</code> — that difference is what makes a broken query
+visible instead of an empty screen.</p>
+<p>A soft delete is observable in three places: the row is gone from <code>get_all()</code>, it is still in the table (a
+<code>query()</code> for the id returns it), and its <code>last_update</code> moved.</p>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>an empty screen and no log line</td>
+<td>a failed list query read as “no rows”</td>
+<td>check <code>=== null</code> before using a list or a count</td>
+</tr>
+<tr>
+<td><code>null</code> from <code>count_all()</code> compared with <code>&gt; 0</code></td>
+<td>the failed query and the empty table collapse to the same answer</td>
+<td>test for <code>null</code> itself, then compare the number</td>
+</tr>
+<tr>
+<td>the tenant column has no effect on reads</td>
+<td><code>$override_column</code> set after <code>parent::__construct()</code></td>
+<td>set it in the constructor before the parent call</td>
+</tr>
+<tr>
+<td>one row came back when the write changed nothing</td>
+<td><code>update_where()</code> answers <code>true</code> on zero matches</td>
+<td>read <code>affected_rows()</code> when the write is a decision</td>
+</tr>
+<tr>
+<td>a <code>soft_delete</code> table keeps updating deleted rows</td>
+<td>the write methods do not filter <code>deleted</code></td>
+<td>add <code>'deleted' =&gt; 0</code> to the <code>$where</code></td>
+</tr>
+<tr>
+<td><code>syntax error at or near "."</code> on PostgreSQL</td>
+<td>an expression in <code>$fields</code>, which the builder leaves unquoted</td>
+<td>build the column with <code>build_column()</code></td>
+</tr>
+<tr>
+<td>a row inserted twice under load</td>
+<td><code>upsert()</code> or <code>replace_pk()</code> read before writing</td>
+<td>use <code>upsert_atomic()</code> or <code>replace()</code></td>
+</tr>
+<tr>
+<td><code>RuntimeException</code> from <code>upsert_atomic()</code></td>
+<td>the engine is not PostgreSQL</td>
+<td>use <code>upsert_where()</code>, or <code>replace()</code> where it is supported</td>
+</tr>
+<tr>
+<td><code>$id === 135</code> is false with the right row</td>
+<td>the key came back as a string from the driver</td>
+<td>compare both sides as the same type</td>
+</tr>
+<tr>
+<td>a sort column from the request reaches <code>$order_by</code></td>
+<td>it is a raw SQL fragment</td>
+<td>validate it with <code>mgr_build_order_by()</code> and handle its <code>null</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><a href="/docs/guides/migrations">Schema changes</a> creates the table and the typed columns this model reads. The endpoint
+that serves a paginated list is <a href="/docs/guides/rest-endpoints">REST endpoints</a>, whose model half takes
+<code>build_list_params()</code> output straight in. The full API of the base class, method by method, is
+<code>system/core/MGR/Model.php</code> in the package.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/auth" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Authentication</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/migrations" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Migrations</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

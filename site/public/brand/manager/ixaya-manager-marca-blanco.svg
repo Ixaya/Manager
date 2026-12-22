@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 96 340 340" width="340" height="340" fill="#FFFFFF" role="img" aria-label="Ixaya Manager">
+  <title>Ixaya Manager</title>
+  <!-- verbo: coordinar · glifo: la trama y la pieza que entra -->
+  <rect id="modulo-1" x="96" y="96" width="124" height="124" rx="22" fill="#FFFFFF"/>
+  <rect id="modulo-2" x="270" y="96" width="124" height="124" rx="22" fill="#FFFFFF"/>
+  <rect id="modulo-3" x="96" y="270" width="124" height="124" rx="22" fill="#FFFFFF"/>
+  <rect id="pieza" x="312" y="312" width="104" height="104" rx="20" fill="#FFFFFF"/>
+</svg>

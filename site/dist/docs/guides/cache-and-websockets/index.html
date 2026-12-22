@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cache and websockets · Ixaya Manager</title><meta name="description" content="Keep expensive results in the framework cache driver and push progress to a connected browser over a signed channel."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/cache-and-websockets"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Cache and websockets"><meta property="og:description" content="Keep expensive results in the framework cache driver and push progress to a connected browser over a signed channel."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/cache-and-websockets"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets" aria-current="page">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Cache and websockets</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="cache-and-websockets">Cache and websockets</h1>
+<p>A slow query that returns the same answer for the same parameters does not have to run on every request. The cache
+driver keeps that answer in the Redis service under a key you build, and the same driver publishes the message that a
+connected browser receives while a long job runs.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Reach for the cache when an endpoint recomputes a payload that changes on the scale of minutes rather than seconds,
+when a list page is the one users refresh, or when a report is read far more often than its rows change.</p>
+<p>Reach for the collection calls instead of <code>save()</code> when the cached value is a feed rather than a snapshot: the last
+few items of something, a window of unique viewers, a hash of counters updated field by field. Overwriting a snapshot
+per event loses concurrent writes.</p>
+<p>Reach for the websocket flow when a user waits on a job longer than a request: the endpoint returns a signed URL at
+once, the job runs in the background, and progress arrives on that URL’s channel.</p>
+<p>Do not put anything in the cache that the response cannot be right without: a read can always miss, and a request can
+be configured to miss every time. Do not cache data scoped to a person unless the person is in the key.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="1-set-the-store-and-the-defaults-through-the-environment">1. Set the store and the defaults through the environment<a class="heading-anchor" href="#1-set-the-store-and-the-defaults-through-the-environment" aria-label="Link to this section: 1. Set the store and the defaults through the environment"></a></h3>
+<p><code>system/package/config/cache.php</code> holds the adapter, backup adapter, key prefix, serialization format, default TTL
+and logging switch; <code>system/package/config/redis.php</code> holds host, port, password, database, socket type, timeout and
+channel prefix. Both read every value through <code>mgr_env()</code> or a typed sibling, so the environment is where they change.</p>
+<pre><code class="language-ini">CACHE_ADAPTER=redis
+CACHE_DEFAULT_TTL=60
+CACHE_ENABLE_LOGGING=true
+LIB_REDIS_HOST=127.0.0.1
+LIB_REDIS_DATABASE=2
+</code></pre>
+<p>Left alone the package resolves <code>CACHE_ADAPTER</code> to <code>file</code>, <code>CACHE_BACKUP</code> to <code>dummy</code> and <code>CACHE_DEFAULT_TTL</code> to 600;
+the shipped sample sets a shorter TTL, so read the file you run under.</p>
+<h3 id="2-load-the-driver-bare-and-build-the-key-from-the-parameters">2. Load the driver bare and build the key from the parameters<a class="heading-anchor" href="#2-load-the-driver-bare-and-build-the-key-from-the-parameters" aria-label="Link to this section: 2. Load the driver bare and build the key from the parameters"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;driver('cache');
+$this-&gt;load-&gt;model('user');
+
+$key  = mgr_cache_key('sysusersidx', $params);
+$data = $this-&gt;cache-&gt;get($key);
+
+if (empty($data)) {
+    $data = $this-&gt;user-&gt;get_list($params);
+    $this-&gt;cache-&gt;save($key, $data);
+}
+</code></pre>
+<p>Pass no adapter or backup to the loader: the configured pair is what every other request uses, and a call site that
+names its own writes to a different store than the code reading after it.</p>
+<p><code>mgr_cache_key()</code> returns your prefix followed by the SHA-256 of the JSON-encoded parameters, so the same parameters
+produce the same key every time. Anything in <code>$params</code> that varies between requests without changing the result — a
+timestamp, a request id — multiplies keys that never hit twice.
+<code>sample/application/modules/admin/controllers/api/Sysusers.php</code> keeps it to the validated list parameters.</p>
+<h3 id="3-decide-the-lifetime-at-save-time">3. Decide the lifetime at save time<a class="heading-anchor" href="#3-decide-the-lifetime-at-save-time" aria-label="Link to this section: 3. Decide the lifetime at save time"></a></h3>
+<pre><code class="language-php">$this-&gt;cache-&gt;save($key, $data);        // configured default TTL
+$this-&gt;cache-&gt;save($key, $data, 60);    // this entry only
+$this-&gt;cache-&gt;delete($key);
+</code></pre>
+<p>The third argument overrides the default for that entry. On the Redis driver a TTL below 1 stores the value without
+an expiry. Arrays and objects round-trip through the configured serialization format, so serializing them yourself
+only nests one encoding inside another.</p>
+<p>Invalidation is yours: nothing watches the table. Delete the key on the write path, or keep the TTL short.</p>
+<h3 id="4-accumulate-when-the-value-is-a-feed">4. Accumulate when the value is a feed<a class="heading-anchor" href="#4-accumulate-when-the-value-is-a-feed" aria-label="Link to this section: 4. Accumulate when the value is a feed"></a></h3>
+<pre><code class="language-php">$this-&gt;cache-&gt;save_list($id, $items, 300, null, true);   // prepend the items
+$this-&gt;cache-&gt;save_set($id, $items);                     // unique members
+$this-&gt;cache-&gt;save_zset($id, ['value' =&gt; $v, 'score' =&gt; 1.5]);
+$this-&gt;cache-&gt;save_hash($id, ['field' =&gt; 'value']);      // upsert one field
+$this-&gt;cache-&gt;delete_from($id, $values);                 // list, set or zset
+$this-&gt;cache-&gt;delete_hash_fields($id, ['field']);
+</code></pre>
+<p>Each call appends to the key and resets the expiry of the whole key, so a continuously written feed never expires on
+its own. <code>get($id)</code> returns the whole collection, not one member.</p>
+<p>These six calls are Redis-only. On any other adapter the library logs <code>Driver does not support save_list method</code> and
+returns <code>false</code>, so check the return value.</p>
+<h3 id="5-publish-the-message-the-browser-is-waiting-for">5. Publish the message the browser is waiting for<a class="heading-anchor" href="#5-publish-the-message-the-browser-is-waiting-for" aria-label="Link to this section: 5. Publish the message the browser is waiting for"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;driver('cache');
+
+$receivers = $this-&gt;cache-&gt;publish($channel, ['event' =&gt; 'report_ready', 'id' =&gt; $report_id]);
+</code></pre>
+<p><code>publish()</code> is the only pub/sub call request code makes. An array is JSON-encoded for you, so a string you already
+encoded arrives quoted. The channel prefix from <code>redis.php</code> is applied by the driver, so callers pass the bare channel
+name. The return value is the number of subscribers that received the message, <code>0</code> when the request is on a bypassed
+address, and <code>-1</code> when the active driver has no publish method.</p>
+<p><code>subscribe()</code> and <code>psubscribe()</code> block the process until the channel closes. They exist for the long-running server; a
+controller that calls one stops answering requests.</p>
+<h3 id="6-hand-the-client-a-signed-url-before-starting-the-work">6. Hand the client a signed URL before starting the work<a class="heading-anchor" href="#6-hand-the-client-a-signed-url-before-starting-the-work" aria-label="Link to this section: 6. Hand the client a signed URL before starting the work"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;library('websocket_lib');
+$ws_url = $this-&gt;websocket_lib-&gt;generateLink($user_id, $channel);
+
+if ($ws_url === null) {
+    $this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'A channel is required.'], REST_Controller::HTTP_BAD_REQUEST);
+}
+
+$this-&gt;load-&gt;library('async_exec_lib');
+$this-&gt;async_exec_lib-&gt;cli_run_uri('reports/builder/run', [$report_id]);
+
+$this-&gt;response(['status' =&gt; 1, 'response' =&gt; ['ws_url' =&gt; $ws_url]], REST_Controller::HTTP_OK);
+</code></pre>
+<p><code>generateLink()</code> returns <code>{url}?channel={channel}&amp;token={token}</code>, where the URL is the <code>url</code> value from
+<code>system/package/config/lib_websocket.php</code> and the token is signed with that file’s <code>jwt_audience</code> (default
+<code>websocket</code>) and the secret from <code>system/config/lib_jwt.php</code>. It returns <code>null</code> for a null or empty channel, which is
+why the check comes before the response.</p>
+<p>The channel is filtered before signing: only letters, digits, <code>_</code>, <code>-</code>, <code>:</code> and <code>|</code> survive. A name with a slash or a
+space is silently shortened, so the string you publish to is not the string you passed.</p>
+<h3 id="7-publish-from-the-job-on-the-same-channel">7. Publish from the job on the same channel<a class="heading-anchor" href="#7-publish-from-the-job-on-the-same-channel" aria-label="Link to this section: 7. Publish from the job on the same channel"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;driver('cache');
+$this-&gt;cache-&gt;publish($channel, ['progress' =&gt; 100, 'status' =&gt; 'done']);
+</code></pre>
+<p>The server subscribes with the same <code>channel_prefix</code> from <code>redis.php</code> and strips it before handing a message to a
+client, so both sides agree when both read the same environment. It starts from the <code>manager</code> module with
+<code>./bin/cli_run.sh manager websockets serve</code>.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Turn logging on first, because cache behavior is otherwise invisible: with <code>CACHE_ENABLE_LOGGING=true</code> the first
+request through a cached endpoint writes <code>Cache save: &lt;key&gt;, TTL: &lt;seconds&gt;, Encoding: &lt;format&gt;</code> and the second writes
+<code>Cache hit: &lt;key&gt;</code>. A request that logs <code>Cache miss: &lt;key&gt;</code> every time is not caching.</p>
+<p>The signed URL can be produced without a client:</p>
+<pre><code class="language-bash">./bin/cli_run.sh manager websockets generate_link 42 reports
+</code></pre>
+<p>That is the <code>generate_link</code> action of the <code>manager</code> module’s <code>Websockets</code> controller, and it prints the line
+<code>generateLink()</code> returned, shaped like <code>ws://localhost:9000?channel=reports&amp;token=…</code>. A missing channel prints an
+empty line: <code>null</code> through <code>echo</code>.</p>
+<!-- verify: no command here was executed (no PHP runtime); the CLI form is the usage line in system/package/modules/manager/controllers/Websockets.php, the URL shape comes from generateLink() in system/libraries/MGR_Websocket_lib.php -->
+<p>For the publish side the return value is the observation: <code>0</code> with nothing connected on the channel, one or more once
+the browser has subscribed.</p>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>Cache hit</code> line, response correct but slow</td>
+<td>The key carries a value that changes per request</td>
+<td>Build the key from the parameters that change the result only</td>
+</tr>
+<tr>
+<td>Caching works everywhere except one machine</td>
+<td>That address is in <code>CACHE_BYPASS_IPS</code>: reads miss, writes no-op</td>
+<td>Remove the address, or accept it as a bypass host</td>
+</tr>
+<tr>
+<td><code>Driver does not support save_list method</code> logged, <code>false</code> returned</td>
+<td>The active adapter is not the Redis driver</td>
+<td>Point <code>CACHE_ADAPTER</code> at the Redis adapter before using collections</td>
+</tr>
+<tr>
+<td>Browser connects, receives nothing</td>
+<td>The link’s channel and the published channel differ, or the prefix differs between processes</td>
+<td>Pass one channel string to both, with the same environment on both</td>
+</tr>
+<tr>
+<td><code>ws_url</code> is <code>null</code> in the response</td>
+<td>The channel was null or empty when the link was generated</td>
+<td>Validate the channel before calling <code>generateLink()</code></td>
+</tr>
+<tr>
+<td>Socket closes right after connecting</td>
+<td>The token audience or the signing secret differs from the server’s</td>
+<td>Align <code>WEBSOCKET_JWT_AUDIENCE</code> and the <code>lib_jwt.php</code> secret across both processes</td>
+</tr>
+<tr>
+<td>A request never returns</td>
+<td><code>subscribe()</code> was called from a controller</td>
+<td>Remove it; request code publishes, the server subscribes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p>Continue with <a href="/docs/guides/rest-endpoints">REST endpoints</a> for the response shape and status codes the <code>ws_url</code>
+travels in, then <a href="/docs/guides/cli-and-modules">CLI and modules</a> for the background command the job runs. The server’s
+own behavior — log levels and connection limits — is in <code>framework/docs/modules/websocket.md</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/helpers-and-libraries" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Helpers and libraries</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/cli-and-modules" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">CLI and modules</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

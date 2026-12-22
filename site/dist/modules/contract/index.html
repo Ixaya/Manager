@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Module contract v1 · Ixaya Manager</title><meta name="description" content="What contract v1 adds: a module.json read without executing code, declared versions, declared table prefixes, and a stable surface for packages."><link rel="canonical" href="https://manager.ixaya.org/modules/contract"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Module contract v1"><meta property="og:description" content="What contract v1 adds: a module.json read without executing code, declared versions, declared table prefixes, and a stable surface for packages."><meta property="og:url" content="https://manager.ixaya.org/modules/contract"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules" aria-current="page">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="module-contract-v1">Module contract v1</h1>
+<p>Version 1 of the module contract adds one file to a module — <code>module.json</code> — and a set of rules that can be
+checked mechanically rather than agreed in a conversation. The manifest is JSON, so reading it never
+executes third-party code. It declares the module’s name, its version, the contract version it expects, the
+release line of the framework it needs, its license, the table prefixes it owns, and optionally the ports it
+exposes.</p>
+<p>Two versions are declared because they answer different questions: <code>contract</code> asks whether the framework
+understands the module’s manifest and conventions; <code>manager</code> asks which framework release the module
+needs.</p>
+<p>The contract is opt-in and its registry ships off, so installing a package changes nothing until you enable
+it. The document below is the contract itself, rendered from the repository.</p>
+<blockquote>
+<p>Scope: what a module declares in <code>module.json</code>, what the registry checks, and
+how a project switches the registry on. Consumer-facing: read this before
+publishing a module or installing a third-party one.</p>
+</blockquote>
+<p>A module is a self-contained HMVC directory. Until v1 the directory <em>was</em> the
+registration: if it was there, it routed and it migrated. The contract adds one
+file — <code>module.json</code> — and a registry that decides what is active.</p>
+<p><strong>Everything here is opt-in.</strong> With the registry off (the default), a project
+behaves exactly as it did before this file existed.</p>
+<h2 id="the-manifest">The manifest<a class="heading-anchor" href="#the-manifest" aria-label="Link to this section: The manifest"></a></h2>
+<p><code>module.json</code> sits at the module root, beside <code>controllers/</code>:</p>
+<pre><code class="language-json">{
+	"name": "verify",
+	"contract": 1,
+	"version": "0.4.0",
+	"manager": "^2.5",
+	"title": "Identity verification",
+	"description": "Vision, comparison and liveness ports with swappable connectors.",
+	"license": "Apache-2.0",
+	"provides": {
+		"vision":   ["deterministic", "compatible_api"],
+		"matcher":  ["deterministic"]
+	},
+	"tables": ["kyc_"]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td><code>[a-z][a-z0-9_]{1,40}</code>, identical to the directory name. It is the key for routes and migrations</td>
+</tr>
+<tr>
+<td><code>contract</code></td>
+<td>yes</td>
+<td>Integer. The version of <em>this</em> contract the module expects. Today <code>1</code></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>yes¹</td>
+<td><code>MAJOR.MINOR.PATCH</code> of the module</td>
+</tr>
+<tr>
+<td><code>manager</code></td>
+<td>yes¹</td>
+<td>Version constraint of the framework package, e.g. <code>"^2.5"</code>. Supports <code>^</code>, <code>~</code>, <code>=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>X.Y.*</code>, <code>||</code> for OR and space/comma for AND</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>yes</td>
+<td>Human-readable name, at most 60 characters</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>yes</td>
+<td>One sentence, at most 160 characters</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>yes</td>
+<td>SPDX identifier (<code>MIT</code>, <code>Apache-2.0</code>, …)</td>
+</tr>
+<tr>
+<td><code>requires</code></td>
+<td>no</td>
+<td><code>{module: constraint}</code>. v1 checks the module is installed and its declared version satisfies; it does not resolve transitively</td>
+</tr>
+<tr>
+<td><code>provides</code></td>
+<td>no</td>
+<td><code>{port: [connection ids]}</code>. Each port needs <code>contracts/{port}.php</code></td>
+</tr>
+<tr>
+<td><code>tables</code></td>
+<td>no</td>
+<td>Table-name prefixes the module owns (<code>["kyc_"]</code>)</td>
+</tr>
+<tr>
+<td><code>entrypoint</code></td>
+<td>no</td>
+<td>Bare class name in the module’s <code>libraries/</code>. The registry constructs it once, when the module is enabled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>JSON, not PHP.</strong> Reading a manifest must never execute a third party’s code.</p>
+<p><strong>Unknown fields are errors, not ignored.</strong> A misspelled optional field would
+otherwise disable a feature silently, which is the publisher’s mistake to see,
+not the installer’s to debug.</p>
+<p>¹ Required of every module. There is no shorter field list: a first-party module
+is a Composer package with its own release cadence — see §2.1.</p>
+<h2 id="21--first-party-and-third-party-modules">2.1 — First-party and third-party modules<a class="heading-anchor" href="#21--first-party-and-third-party-modules" aria-label="Link to this section: 2.1 — First-party and third-party modules"></a></h2>
+<p>The split is about ownership, not about rules. Both kinds are packages published
+as <code>ixaya-manager-module</code>, both declare the same fields, and neither may touch
+<code>system/</code>. What differs is who publishes it and where the source lives.</p>
+<p>A first-party module is written in the monorepo
+<a href="https://github.com/Ixaya/manager-modules">Ixaya/manager-modules</a>, in
+<code>packages/&lt;name&gt;/</code>, and its own repository <code>Ixaya/manager-module-&lt;name&gt;</code> is a
+<strong>generated mirror</strong> of that directory, produced by <code>git subtree split</code> — read it,
+never write it. The contract does not change because of it: the manifest and the
+rules of this document are the same for a module written in the monorepo and one
+written anywhere else.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>First-party</th>
+<th>Third-party</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who owns it</td>
+<td>Ixaya: written in <code>Ixaya/manager-modules</code> under <code>packages/&lt;name&gt;/</code>; <code>Ixaya/manager-module-&lt;name&gt;</code> is a generated mirror</td>
+<td>somebody else; we do not host it</td>
+</tr>
+<tr>
+<td>Where it lives</td>
+<td><code>packages/&lt;name&gt;/</code> of the monorepo; the mirror is published on Packagist as an <code>ixaya-manager-module</code> package, and <code>composer require</code> puts it in <code>vendor/</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>required — the module’s own <code>MAJOR.MINOR.PATCH</code></td>
+<td>required — the module’s own <code>MAJOR.MINOR.PATCH</code></td>
+</tr>
+<tr>
+<td><code>manager</code></td>
+<td>required — the framework release the module needs</td>
+<td>required — the framework release the module needs</td>
+</tr>
+<tr>
+<td><code>requires</code>/<code>provides</code>/<code>tables</code>/<code>entrypoint</code></td>
+<td>optional, as documented above</td>
+<td>optional, as documented above</td>
+</tr>
+<tr>
+<td>May modify <code>system/</code></td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Release cadence</td>
+<td>the module’s own</td>
+<td>the module’s own</td>
+</tr>
+<tr>
+<td>Who resolves a name collision</td>
+<td>the project’s copy in <code>application/modules/</code> wins over any package</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-a-module-lives-and-how-it-is-distributed">Where a module lives, and how it is distributed<a class="heading-anchor" href="#where-a-module-lives-and-how-it-is-distributed" aria-label="Link to this section: Where a module lives, and how it is distributed"></a></h3>
+<p>There is no <code>modules/</code> directory at the root of this repository, and there will
+not be one: whatever is committed here reaches the disk of every consumer of
+<code>Ixaya/Manager</code> on <code>composer update</code>, registered or not. A module arrives only
+when a project asks for it by name:</p>
+<pre><code>composer require ixaya/manager-module-&lt;name&gt;
+</code></pre>
+<p>The package is <code>"type": "ixaya-manager-module"</code> and stays where Composer put it —
+<code>vendor/&lt;vendor&gt;/&lt;package&gt;/</code> — with no <code>composer/installers</code> and no plugin of
+ours: Composer 2.1 answers both questions the registry asks, through its public
+API.</p>
+<ul>
+<li>what is installed — <code>Composer\InstalledVersions::getInstalledPackagesByType('ixaya-manager-module')</code></li>
+<li>where it is — <code>Composer\InstalledVersions::getInstallPath($name)</code></li>
+</ul>
+<p>The registry therefore resolves a path instead of assuming one, which keeps
+<code>--prefer-source</code>, <code>path</code> repositories and mirrors working. There are two origins
+for a module, and only two:</p>
+<table>
+<thead>
+<tr>
+<th>origin</th>
+<th>how it is discovered</th>
+<th>who versions it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the project’s own</td>
+<td>a scan of <code>application/modules/</code></td>
+<td>the project’s repository</td>
+</tr>
+<tr>
+<td>acquired</td>
+<td><code>getInstalledPackagesByType</code> + <code>getInstallPath</code></td>
+<td>the project’s <code>composer.lock</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>system/package/modules/</code> holds the framework’s own <code>manager</code> module. It is not an
+origin for user modules, and nothing is copied into it.</p>
+<p>A module is present if and only if it is in the project’s <code>composer.lock</code>, so a
+clean install reproduces it exactly. <code>modules verify</code> covers both origins. In a
+checkout that does not define <code>MGR_VERSION</code>, the framework version is unknown and
+the check reports itself instead of failing — a tagged release answers it:</p>
+<pre><code>$ bin/cli_run.sh manager/tools modules verify
+0 error(s), 0 warning(s) over 4 module(s)
+</code></pre>
+<p>Declaring <code>version</code> or <code>manager</code> on a first-party module is accepted, not
+rejected — the constraint is checked and the version is what <code>requires</code> sees —
+but it is redundant and no manifest in this repository does it.</p>
+<p><strong>The one standing permission.</strong> A first-party module may change <code>system/</code>,
+because it ships with the framework and the framework is not a boundary for it.
+The price is that the change is release-visible: the same change carries an
+entry in <code>system/docs/upgrading/&lt;version&gt;.md</code> describing what changes for a
+project that upgrades. An unreleased change uses <code>system/docs/upgrading/next.md</code>
+and is moved into the release’s file when it ships. A <code>system/</code> change without
+that entry is a refused change, not a documented exception. Third-party modules
+never get this permission: they reach the framework through its documented
+surface.</p>
+<h2 id="switching-the-registry-on">Switching the registry on<a class="heading-anchor" href="#switching-the-registry-on" aria-label="Link to this section: Switching the registry on"></a></h2>
+<p><code>application/config/modules.php</code> in the project decides what is active:</p>
+<pre><code class="language-php">$config['modules_registry'] = true;
+
+$config['modules'] = [
+	'verify'  =&gt; ['enabled' =&gt; true],
+	'manager' =&gt; ['enabled' =&gt; true],
+];
+
+$config['modules_strict'] = false;
+</code></pre>
+<p>Then register the framework hook — it ships commented out in
+<code>application/config/hooks.php</code>:</p>
+<pre><code class="language-php">$hook['post_controller_constructor'][] = [
+	'class'    =&gt; 'MGR_Bootstrap',
+	'function' =&gt; 'modules',
+	'filename' =&gt; 'MGR_Bootstrap.php',
+	'filepath' =&gt; APPMGRPATH . 'hooks/',
+];
+</code></pre>
+<p><code>post_controller_constructor</code>, not <code>pre_controller</code>: CodeIgniter calls
+<code>pre_controller</code> before it builds the controller, so there is no super-object to
+load a library or read config from. This hook still runs before the requested
+method, which is what the refusal needs.</p>
+<p>The same class carries <code>init()</code>, the framework’s older <code>pre_controller</code> hook
+that force-loads the MGR libraries for a base controller’s constructor; the
+module registry is <code>modules()</code>. Enable either or both — <code>modules()</code> alone is
+safe, and does nothing while <code>modules_registry</code> is false.</p>
+<p>A third registration, <code>locations()</code> on <code>pre_system</code>, is what makes the
+package’s first-party modules route: it registers <code>modules/</code> as a module
+location for the router (§2.1). It is <code>pre_system</code> and not <code>pre_controller</code>
+because MX resolves the request inside the router’s constructor. It changes
+nothing for a project that leaves it unregistered, and <code>modules verify</code> does not
+need it.</p>
+<p>A project’s settings resolve last-wins: <code>system/package/config/lib_module.php</code>
+(framework defaults), then <code>application/config/modules.php</code>, then an item set at
+the root of the config array (<code>$this-&gt;config-&gt;set_item('modules_registry', true)</code>),
+which is the seam a test or a bootstrap uses.</p>
+<p><code>modules_strict</code> decides what a refused module answers: <code>false</code> (default) is a
+404, <code>true</code> is a 503. Either way the refusal is logged with the module and the
+reason, and the rest of the application keeps serving.</p>
+<h2 id="the-five-rules">The five rules<a class="heading-anchor" href="#the-five-rules" aria-label="Link to this section: The five rules"></a></h2>
+<h3 id="r1--explicit-registration-not-presence">R1 — Explicit registration, not presence<a class="heading-anchor" href="#r1--explicit-registration-not-presence" aria-label="Link to this section: R1 — Explicit registration, not presence"></a></h3>
+<p>Only the modules listed in <code>application/config/modules.php</code> route and migrate.
+A folder that is not listed answers 404 and its migrations never run. A module
+that is listed but whose manifest is invalid never activates either, and the log
+says why.</p>
+<p><em>Why:</em> installing a package must not be enough to start serving routes.
+Discovering by presence fails open.</p>
+<h3 id="r2--version-and-compatibility-declared-and-checked">R2 — Version and compatibility, declared and checked<a class="heading-anchor" href="#r2--version-and-compatibility-declared-and-checked" aria-label="Link to this section: R2 — Version and compatibility, declared and checked"></a></h3>
+<p>For every listed module the registry checks four things:</p>
+<ol>
+<li><code>contract</code> is understood: <code>1</code> today. A module asking for <code>2</code> does not activate
+against a <code>1</code> framework.</li>
+<li><code>manager</code> is satisfied by the installed framework version.</li>
+<li>Every <code>requires</code> entry names an installed module whose version satisfies.</li>
+<li><code>name</code> equals the directory name.</li>
+</ol>
+<p>The installed version comes from <code>MGR_VERSION</code> when the project defines it, or
+from Composer’s installed package metadata. A development checkout
+(<code>dev-master</code>) yields no stable version, so the <code>manager</code> check reports itself
+as unverifiable instead of failing every module.</p>
+<p><em>Why two versions:</em> <code>contract</code> asks “does the framework understand my manifest
+and my conventions” and changes only on a contract break. <code>manager</code> asks “which
+release do I need”. A module can need <code>^2.5</code> without the contract changing.</p>
+<h3 id="r3--isolation">R3 — Isolation<a class="heading-anchor" href="#r3--isolation" aria-label="Link to this section: R3 — Isolation"></a></h3>
+<p>A module writes inside its own directory, creates tables only under the prefixes
+it declares, and uses the stable surface documented in the framework’s
+architecture notes.</p>
+<p>Mechanically checked (<code>modules verify --lint</code>): a module may not publish a class
+whose name the framework already declares — that is how an unscrupulous
+<code>class Upload_lib extends MGR_Upload_lib</code> replaces the library for the whole
+application through package precedence — and may not publish a <code>MY_</code>/<code>APP_</code>
+class, since those prefixes belong to <code>application/core/</code>.</p>
+<p>Checked by review, not by the tool: writing outside the module, altering another
+module’s tables, and using <code>Modules::run()</code> on another module’s controller
+instead of going through its port.</p>
+<h3 id="r4--data">R4 — Data<a class="heading-anchor" href="#r4--data" aria-label="Link to this section: R4 — Data"></a></h3>
+<p>Every table a module’s migrations create must start with a prefix listed in
+<code>tables</code>. A module that creates tables without declaring any prefix is an error.
+Migrations stay where they are — <code>{module}/migrations/{conn}/</code>, versioned per
+module in <code>migrations_path</code> — and the registry only filters which modules are
+targets at all.</p>
+<p>The prefix check is a regex heuristic over <code>create_table()</code> calls; it reads a
+literal argument or the file’s own <code>$table_name</code> property. It is a gate for the
+obvious mistake, not a substitute for review.</p>
+<h3 id="r5--extension-through-ports">R5 — Extension through ports<a class="heading-anchor" href="#r5--extension-through-ports" aria-label="Link to this section: R5 — Extension through ports"></a></h3>
+<p>A module that wants to be extensible publishes a port:</p>
+<ol>
+<li>An interface in <code>{module}/contracts/{port}.php</code> (no namespaces, typed) and its
+<code>final readonly</code> value objects. The registry also accepts an interface named
+<code>{Port}_port</code> declared in any file under <code>contracts/</code> — the shape a module
+written before this contract already uses — so a port published as
+<code>contracts/Vision_port.php</code> counts for port <code>vision</code>.</li>
+<li>A config map of its own — <code>{module}/config/{port}.php</code> — <code>port =&gt; [id =&gt; class]</code>
+with neutral ids.</li>
+<li>A lazy resolver that does not load a class until <code>make()</code>, and throws naming
+port and id instead of returning null.</li>
+</ol>
+<p>The registry checks that each <code>provides</code> port has its interface. The ids are
+the module’s own registry entries, and the framework does not instantiate them.</p>
+<p>The two substitutes this replaces: subclassing a framework library under its
+alias (R3), and reaching into another module’s controller with <code>Modules::run()</code>.</p>
+<h2 id="verifying">Verifying<a class="heading-anchor" href="#verifying" aria-label="Link to this section: Verifying"></a></h2>
+<pre><code class="language-bash">bin/cli_run.sh manager/tools/modules list
+bin/cli_run.sh manager/tools/modules verify
+bin/cli_run.sh manager/tools/modules verify all --lint
+</code></pre>
+<p><code>list</code> prints every module in the module locations with its version, contract
+and state (<code>enabled</code>, <code>disabled</code>, <code>invalid</code>, or <code>unchecked</code> while the registry is
+off). <code>verify</code> validates the manifests and rules R2, R4 and R5; <code>--lint</code> adds
+R3’s class-name checks. Both print <code>&lt;module&gt;: &lt;field&gt;: &lt;reason&gt;</code> per problem.</p>
+<p>Both commands read three locations: the project’s <code>application/modules/</code>, the
+framework’s <code>modules/</code> (the package’s first-party modules, §2.1), and the
+package’s own <code>system/package/modules/</code>, in that order — plus any location the
+project configures in <code>modules_locations</code>. The framework’s two are known to the
+registry itself, so both commands work with the bootstrap hooks off; that is
+what makes <code>verify</code> usable as a build gate in a project that has not switched
+the registry on.</p>
+<p><code>verify</code> exits non-zero when any manifest fails, so it works as a CI gate: an
+invalid module breaks the build, not the deployment.</p>
+<h2 id="how-the-modules-ship">How the modules ship<a class="heading-anchor" href="#how-the-modules-ship" aria-label="Link to this section: How the modules ship"></a></h2>
+<p>The Composer artifact is this git tree minus the paths <code>.gitattributes</code> marks
+<code>export-ignore</code>. That file, not a hand-made copy step, decides what a consuming
+project receives:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>In the artifact</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modules/</code></td>
+<td>yes</td>
+<td>the first-party modules, and the only place they live</td>
+</tr>
+<tr>
+<td><code>system/</code></td>
+<td>yes</td>
+<td>the framework, including <code>system/package/modules/manager</code></td>
+</tr>
+<tr>
+<td><code>sample/</code></td>
+<td>yes</td>
+<td>the scaffold a project copies once</td>
+</tr>
+<tr>
+<td><code>framework/</code></td>
+<td>no</td>
+<td>documentation for this repository, not for the package</td>
+</tr>
+<tr>
+<td><code>extras/</code></td>
+<td>no</td>
+<td>legacy CodeIgniter 3 examples</td>
+</tr>
+<tr>
+<td><code>.github/</code>, dev tooling, <code>next.md</code></td>
+<td>no</td>
+<td>repository-only</td>
+</tr>
+</tbody>
+</table>
+<p><code>modules/</code> is never <code>export-ignore</code>d: a release that drops it ships a framework
+whose first-party modules do not exist. Check it before tagging:</p>
+<pre><code class="language-bash">git check-attr export-ignore modules        # modules: export-ignore: unspecified
+bin/cli_run.sh manager/tools modules verify  # exit 0 over the shipped set
+</code></pre>
+<p><code>system/package/modules/</code> is not generated from <code>modules/</code>. It holds the
+framework’s own module (<code>manager</code>: CLI tools, migrations runner, seeds, health
+checks), which is <code>system/</code> code and lives where the CI package path already
+looks. A module lives in exactly one of the two trees; nothing is copied from
+one into the other, by hand or by a build step. A module that needs to be at the
+package path is framework code and belongs in <code>system/package/modules/</code>; a
+module that is product code belongs in <code>modules/</code> and ships at the package root,
+where the registry and the bootstrap hook find it.</p>
+<h2 id="what-the-manifest-does-not-declare">What the manifest does not declare<a class="heading-anchor" href="#what-the-manifest-does-not-declare" aria-label="Link to this section: What the manifest does not declare"></a></h2>
+<ul>
+<li><strong>Routes and URLs.</strong> They follow the convention (<code>/{module}/{controller}/{method}</code>);
+declaring them would open a second routing system.</li>
+<li><strong>Permissions.</strong> Those belong to the project, not to the module.</li>
+<li><strong>Composer dependencies.</strong> They live in the package’s <code>composer.json</code>;
+duplicating them here would create two sources of truth.</li>
+<li><strong>Hooks.</strong> v1 has no per-module hooks — CodeIgniter’s hooks are global per
+config file, and enabling them per module would mean reimplementing dispatch.
+A port covers the same need without touching the framework.</li>
+</ul>
+<h2 id="out-of-scope-for-v1">Out of scope for v1<a class="heading-anchor" href="#out-of-scope-for-v1" aria-label="Link to this section: Out of scope for v1"></a></h2>
+<p>Sandboxing, signatures, a remote catalogue, transitive <code>requires</code> resolution,
+per-module hooks, hot reload, and an administration UI. PHP runs a module in the
+same process as the framework, so what this contract offers is a smaller surface
+and an explicit decision by the installer — not process isolation.</p>
+<h2 id="migrating-an-existing-project">Migrating an existing project<a class="heading-anchor" href="#migrating-an-existing-project" aria-label="Link to this section: Migrating an existing project"></a></h2>
+<p>Nothing happens until you turn the registry on. When you do, work module by
+module: write the <code>module.json</code>, run <code>modules verify &lt;module&gt;</code>, list it, and
+keep <code>modules_strict</code> off until the whole set is listed. A module you leave out
+stops routing and migrating, so list the ones you need first — the framework’s
+own <code>manager</code> module included, because the CLI tools live in it. If you forget
+it, <code>modules verify</code> refuses its own command (the request is routed into a
+module you did not enable); turn <code>modules_registry</code> back off to get in, add
+<code>manager</code> to the list, and turn it on again.</p>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

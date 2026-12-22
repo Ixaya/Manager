@@ -1,0 +1,66 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  locale?: string;
+  /** Documentation group of the page, read by the search results. */
+  docsSection?: string;
+  /** JSON the documentation script reads (copy and search strings). */
+  docStrings?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  locale = SITE.defaultLocale,
+  docsSection,
+  docStrings,
+} = Astro.props as Props;
+const strings = ui(locale);
+const canonical = new URL(path, Astro.site).href;
+const pageTitle = path === '/' ? `${title} · ${SITE.name}` : `${title} · ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang={locale} data-doc-strings={docStrings}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta property="og:image" content={`${Astro.site.origin}/og-image.png`} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE.name} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content={locale} />
+		{docsSection && <meta data-pagefind-meta="section[content]" content={docsSection} />}
+	</head>
+	<body>
+		<a class="skip-link" href="#main">{strings.skipToContent}</a>
+		<SiteHeader path={path} locale={locale} />
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		<SiteFooter locale={locale} />
+	</body>
+</html>

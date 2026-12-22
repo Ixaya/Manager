@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manager UI for React 19 · Ixaya Manager</title><meta name="description" content="The components of Ixaya Manager in React 19 — the same API, tokens and stylesheet as the Vue package, with a gallery that measures both."><link rel="canonical" href="https://manager.ixaya.org/manager-ui-react"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Manager UI for React 19"><meta property="og:description" content="The components of Ixaya Manager in React 19 — the same API, tokens and stylesheet as the Vue package, with a gallery that measures both."><meta property="og:url" content="https://manager.ixaya.org/manager-ui-react"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react" aria-current="page">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="manager-ui-for-react-19">Manager UI for React 19</h1>
+<p>The same design language as <a href="/manager-ui-vue/">Manager UI for Vue 3</a>, in React 19: the same component
+names, the same props, the same defaults, the same words in the four states, the same tokens — and the
+same stylesheet, rule for rule. A developer who moves between the two stacks does not learn a second
+design system.</p>
+<p><code>react</code> and <code>@ixaya/manager-design-tokens</code> are the only peers. No UI library, no CSS-in-JS, no icon
+package.</p>
+<h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Link to this section: Install"></a></h2>
+<pre><code>npm install @ixaya/manager-ui-react @ixaya/manager-design-tokens
+</code></pre>
+<pre><code class="language-tsx">import '@ixaya/manager-design-tokens/css';
+import '@ixaya/manager-ui-react/css';
+
+import { MgrFormField, MgrInput } from '@ixaya/manager-ui-react';
+
+&lt;MgrFormField label="Customer name" hint="As it appears on the invoice." required&gt;
+  &lt;MgrInput value={name} onChange={setName} placeholder="Beltrán &amp; Co." /&gt;
+&lt;/MgrFormField&gt;
+</code></pre>
+<p>Both stylesheets are required, and the tokens keep their own release: a host that already loads or
+themes them does not get a second copy of the variables. Every component is also importable on its
+own — <code>@ixaya/manager-ui-react/components/MgrButton</code>.</p>
+<h2 id="the-same-api-checked-by-a-script">The same API, checked by a script<a class="heading-anchor" href="#the-same-api-checked-by-a-script" aria-label="Link to this section: The same API, checked by a script"></a></h2>
+<p><code>v-model</code> arrives as <code>value</code> + <code>onChange</code>; every other Vue event <code>x</code> arrives as <code>onX</code>; a named slot
+arrives as a prop with its own name, and the scoped <code>cell-&lt;key&gt;</code> slot as <code>renderCell</code>. Nothing else
+changes: <code>maxlength</code>, <code>readonly</code> and <code>autocomplete</code> keep their Vue spelling and are mapped to the React
+attribute internally.</p>
+<p>That is a promise only if something measures it. <code>npm run check:parity</code> reads the <code>Mgr*Props</code> types out
+of the TypeScript source, compares them with a snapshot of what the Vue package declares in its own
+<code>defineProps&lt;…&gt;()</code>, and fails the build on a missing prop or on a prop that is not a declared React
+idiom. Today: <strong>27 components, 174 Vue props, zero holes.</strong></p>
+<h2 id="what-is-in-it">What is in it<a class="heading-anchor" href="#what-is-in-it" aria-label="Link to this section: What is in it"></a></h2>
+<p>The same two layers, with the same components.</p>
+<p><strong>Manager layer</strong> — the concepts that only exist here:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it knows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MgrModuleSlot</code></td>
+<td><code>GET /modules/api/registry</code>. Mounts what the active modules declare for <code>admin.nav.secondary</code>, <code>admin.content.top</code> and the rest; the template never knows which module drew it.</td>
+</tr>
+<tr>
+<td><code>MgrPermissionGate</code></td>
+<td>The framework’s <code>can()</code>, provided once at the root. Fails closed: no wiring, no content. <code>fallback="state"</code> names the missing permission instead of leaving a hole.</td>
+</tr>
+<tr>
+<td><code>MgrState</code></td>
+<td><code>empty</code>, <code>loading</code>, <code>error</code>, <code>forbidden</code> — and the renderer for the REST error envelope: <code>message</code> is the sentence the server wrote, the diagnostics under <code>error</code> are shown once, and a suppressed 5xx still reads as a sentence.</td>
+</tr>
+<tr>
+<td><code>MgrDataTable</code></td>
+<td>The list shape <code>{ data, total, filtered }</code>, with server paging and a header that says «Showing 8 of 214» when the search narrowed the set.</td>
+</tr>
+<tr>
+<td><code>MgrModuleCard</code></td>
+<td>What the registry says about a module — <code>enabled</code>, <code>disabled</code>, <code>invalid</code> with the reason, <code>unchecked</code> — plus contract, version, licence, ports and permission.</td>
+</tr>
+<tr>
+<td><code>MgrSessionList</code></td>
+<td>Open sessions per device, with revocation. The session holding this browser is never revocable from the list.</td>
+</tr>
+<tr>
+<td><code>MgrLoginForm</code></td>
+<td><code>/auth/api/login</code>, a 401 rendered as the sentence the server wrote, and passkey/SSO only when the host declares them.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Substrate</strong> — the atoms and furniture those screens use: <code>MgrButton</code>, <code>MgrInput</code>, <code>MgrFormField</code>,
+<code>MgrSelect</code>, <code>MgrCombobox</code>, <code>MgrCheckbox</code>, <code>MgrRadioGroup</code>, <code>MgrTextarea</code>, <code>MgrUpload</code>, <code>MgrTable</code>,
+<code>MgrCard</code>, <code>MgrTabs</code>, <code>MgrPagination</code>, <code>MgrMenu</code>, <code>MgrBreadcrumbs</code>, <code>MgrModal</code>, <code>MgrDrawer</code>,
+<code>MgrBadge</code>, <code>MgrSpinner</code>.</p>
+<h2 id="wire-the-permissions-once">Wire the permissions once<a class="heading-anchor" href="#wire-the-permissions-once" aria-label="Link to this section: Wire the permissions once"></a></h2>
+<pre><code class="language-tsx">&lt;PermissionsProvider can={(permission) =&gt; session.permissions.includes(permission)}&gt;
+  &lt;Admin /&gt;
+&lt;/PermissionsProvider&gt;
+</code></pre>
+<p>Every <code>MgrPermissionGate</code> below it reads from there. A gate with no provider above it hides its
+content.</p>
+<h2 id="look-at-it">Look at it<a class="heading-anchor" href="#look-at-it" aria-label="Link to this section: Look at it"></a></h2>
+<ul>
+<li>Live gallery, both themes, every variant, with its props: <strong><a href="https://manager-ui-react.pages.dev">https://manager-ui-react.pages.dev</a></strong></li>
+<li>The same form in both implementations, side by side and measured element by element:
+<strong><a href="https://manager-ui-react.pages.dev/#/compare">https://manager-ui-react.pages.dev/#/compare</a></strong></li>
+<li>The four states and a module screen assembled without component CSS:
+<strong><a href="https://manager-ui-react.pages.dev/#/manager">https://manager-ui-react.pages.dev/#/manager</a></strong></li>
+</ul>
+<h2 id="one-appearance-measured">One appearance, measured<a class="heading-anchor" href="#one-appearance-measured" aria-label="Link to this section: One appearance, measured"></a></h2>
+<p>The gallery’s comparison page loads both implementations in the same browser, at the same width and
+the same theme, and compares the computed style of the 35 elements of the same form — colour,
+background, border, radius, font family, size, weight, height, padding, gap, shadow. <strong>875 of 875
+values are identical</strong>, and the script that does it (<code>gallery/compare/styles.mjs</code>) fails the run the
+day one of them differs. Three runs, measured on 16-dic-2026: 1440 px in light, 1440 px in dark and
+375 px in light — 3 of 3 identical.</p>
+<p>The reason is in the repository: the React stylesheet is lifted from the Vue package’s own <code>&lt;style&gt;</code>
+blocks, and the gate compares the 28 stylesheets with the Vue sources byte for byte, 314 rule blocks.
+A colour that changes in <code>@ixaya/manager-design-tokens</code> changes in both.</p>
+<h2 id="what-the-build-refuses">What the build refuses<a class="heading-anchor" href="#what-the-build-refuses" aria-label="Link to this section: What the build refuses"></a></h2>
+<p>A colour literal, a radius or a duration typed by hand; a <code>var(--mgr-*)</code> the token stylesheet does not
+define; a <code>mgr-*</code> class a component renders and no rule styles; a prop of the Vue API that is missing
+here; a class in the generated stylesheet that has drifted from the Vue implementation; and any
+component that mounts with an axe violation. The package ships 92 tests, with one accessibility test
+per component (27 of 27) and one per state.</p>
+<h2 id="licence-and-source">Licence and source<a class="heading-anchor" href="#licence-and-source" aria-label="Link to this section: Licence and source"></a></h2>
+<p>MIT. Repository: <code>Ixaya/manager-ui-react</code>. Tokens: <code>Ixaya/manager-design-tokens</code>. The Vue implementation,
+with which this one shares the stylesheet: <a href="/manager-ui-vue/"><code>Ixaya/manager-ui-vue</code></a>.</p>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

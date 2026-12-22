@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Module catalogue · Ixaya Manager</title><meta name="description" content="The four modules that ship today, where each one lives, and the only two origins a module can come from — read from master at f43b360."><link rel="canonical" href="https://manager.ixaya.org/docs/modules"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Module catalogue"><meta property="og:description" content="The four modules that ship today, where each one lives, and the only two origins a module can come from — read from master at f43b360."><meta property="og:url" content="https://manager.ixaya.org/docs/modules"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules" aria-current="page">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Module catalogue</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#where-the-first-party-modules-are-written">Where the first-party modules are written</a></li><li><a href="#what-a-module-is">What a module is</a></li><li><a href="#the-two-origins-of-a-module">The two origins of a module</a></li><li><a href="#the-four-modules-that-ship-today">The four modules that ship today</a></li><li><a href="#published-modules">Published modules</a></li><li><a href="#what-does-not-exist">What does not exist</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></nav><h1 id="module-catalogue">Module catalogue</h1>
+<p>Four modules ship today: one inside the package and three in the scaffold. Every
+row below was read from the repository at <code>master</code> (<code>f43b360</code>), and a module that
+is not in a directory there is not on this page.</p>
+<h2 id="where-the-first-party-modules-are-written">Where the first-party modules are written<a class="heading-anchor" href="#where-the-first-party-modules-are-written" aria-label="Link to this section: Where the first-party modules are written"></a></h2>
+<p>The modules that are published separately are written in one repository,
+<a href="https://github.com/Ixaya/manager-modules">Ixaya/manager-modules</a>: one directory
+per module under <code>packages/&lt;name&gt;/</code>, and the directory name is the module name.
+<code>Ixaya/manager-module-&lt;name&gt;</code> is not where you write — it is a <strong>generated
+mirror</strong>, rebuilt by the split from <code>packages/&lt;name&gt;/</code> on every push to <code>main</code>.
+Read it, never write it.</p>
+<p><a href="https://github.com/Ixaya/manager-modules/tree/main/packages/demo"><code>packages/demo</code></a>
+is the shortest honest reference for the contract: one route, one migration with
+its reverse, one permission and two language files.
+<a href="/docs/modules/monorepo">Adding a module, releasing it and what the split
+produces</a> is the procedure, with the commands.</p>
+<h2 id="what-a-module-is">What a module is<a class="heading-anchor" href="#what-a-module-is" aria-label="Link to this section: What a module is"></a></h2>
+<p>A module is a directory that holds the subdirectories it needs — <code>controllers/</code>,
+with a nested <code>controllers/api/</code> for endpoints that answer JSON; <code>models/</code>,
+<code>views/</code>, <code>libraries/</code>, <code>helpers/</code>, <code>language/</code>, <code>config/</code>; and
+<code>migrations/{connection}/</code> when it owns tables. Nothing else is required: no
+registration file, no entry in the project’s route file.</p>
+<p>Routing is by path: <code>/{module}/{controller}/{method}</code>, and a controller under
+<code>controllers/api/</code> answers at <code>/{module}/api/{controller}/{method}</code>. The first
+segment is the module. One module reaches another’s classes by prefixing that
+name — <code>$this-&gt;load-&gt;model('admin/user')</code> is the <code>User</code> model inside <code>admin</code>.</p>
+<h2 id="the-two-origins-of-a-module">The two origins of a module<a class="heading-anchor" href="#the-two-origins-of-a-module" aria-label="Link to this section: The two origins of a module"></a></h2>
+<p>A module reaches a project in one of exactly two ways.</p>
+<table>
+<thead>
+<tr>
+<th>Origin</th>
+<th>Where it lives</th>
+<th>What names the module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Own module of the project</td>
+<td><code>application/modules/&lt;name&gt;/</code></td>
+<td>the directory name</td>
+</tr>
+<tr>
+<td>Acquired module</td>
+<td>wherever Composer installed the package</td>
+<td>the <code>name</code> field of its <code>module.json</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Own modules</strong> are versioned by the project’s own repository: the project writes
+them, and the scaffold carries three of them.</p>
+<p><strong>Acquired modules</strong> are ordinary Composer packages. Their type is
+<code>ixaya-manager-module</code>, and no installer plugin takes part, so nothing rewrites the
+install path: Composer leaves the package where it put it. That directory is not
+declared anywhere — it is resolved from Composer’s own installed-package
+metadata, <code>Composer\InstalledVersions::getInstalledPackagesByType('ixaya-manager-module')</code>
+for which packages are modules and <code>getInstallPath()</code> for where each one is.
+Hardcoding <code>vendor/</code> is not allowed, because a path repository, a mirror or a
+Composer plugin is free to move it.</p>
+<p>The directory name cannot be the identity there: <code>vendor/ixaya/manager-module-demo/</code>
+is the module <code>demo</code>. That is why an acquired module is named by its manifest
+while a module in place is named by its directory. An acquired module is
+installed if and only if it is in the project’s <code>composer.lock</code>.</p>
+<p>A project module shadows an acquired one of the same name.</p>
+<p>The framework’s repository hosts one module of its own, <code>manager</code>, at
+<code>system/package/modules/manager/</code>, and it reaches a project inside the
+<code>ixaya/manager</code> package, under <code>vendor/ixaya/manager/</code>. No module is ever written
+into the framework’s tree.</p>
+<!-- verify: the Composer-metadata resolution is the owner's decision of
+2026-12-14. It is measured with a real composer require of a package of this
+type on a local install (v0.1.2, installed under vendor/ixaya/), not on a
+published module: Packagist returns no package of the type yet, and the
+framework's loader does not resolve a vendor directory today, so the paragraph
+states the rule a module is resolved by, not a route that already answers. -->
+<h2 id="the-four-modules-that-ship-today">The four modules that ship today<a class="heading-anchor" href="#the-four-modules-that-ship-today" aria-label="Link to this section: The four modules that ship today"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Where it lives</th>
+<th>What it does</th>
+<th>Pieces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Ixaya/Manager/tree/master/system/package/modules/manager">manager</a></td>
+<td><code>system/package/modules/</code></td>
+<td>the framework’s own module: the command line for migrations and maintenance, health checks, WebSocket server</td>
+<td><code>controllers/Tools.php</code>, <code>controllers/Health_checks.php</code>, <code>controllers/api/Health_checks.php</code>, <code>controllers/Websockets.php</code>, <code>migrations/default/</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/Ixaya/Manager/tree/master/sample/application/modules/admin">admin</a></td>
+<td><code>sample/application/modules/</code></td>
+<td>the scaffold’s administration API: dashboard, login attempts, system users</td>
+<td><code>api/Dashboard.php</code>, <code>api/Login_attempts.php</code>, <code>api/Sysusers.php</code>, <code>models/</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/Ixaya/Manager/tree/master/sample/application/modules/auth">auth</a></td>
+<td><code>sample/application/modules/</code></td>
+<td>login, profile and the authentication mailer</td>
+<td><code>api/Login.php</code>, <code>api/Profile.php</code>, <code>libraries/</code>, <code>models/</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/Ixaya/Manager/tree/master/sample/application/modules/cron">cron</a></td>
+<td><code>sample/application/modules/</code></td>
+<td>the worked example of a scheduled task</td>
+<td><code>controllers/Crons_example.php</code></td>
+</tr>
+</tbody>
+</table>
+<p>Three of the four live in <code>sample/</code>, which a project copies once; <code>manager</code> ships
+inside the package and reaches a project through <code>composer require</code>.</p>
+<p>What each one is, beyond the filenames. <code>Tools.php</code> is a command-line controller
+and refuses to run anywhere else: <code>plan</code> and <code>migrate</code> for the migrations,
+<code>version_list</code> and <code>version_set</code>, <code>migration_file</code> and <code>model_file</code> to scaffold a
+new file, <code>cli_exec</code>, <code>claim_admin</code>, <code>env_check</code>, <code>log_check</code> and <code>log_prune</code>,
+<code>generate_enc_key</code>. The two <code>Health_checks</code> controllers answer a liveness
+question, one on a page and one over the API; <code>Websockets.php</code> is a command-line
+controller that starts the socket server (<code>serve</code>) and issues links
+(<code>generate_link</code>), not an HTTP route; and <code>migrations/default/</code> holds the twenty
+migrations that create the package’s own tables.</p>
+<p>The two scaffold modules that are not an example are gated by group level: all
+three <code>admin</code> endpoints require <code>LEVEL_ADMIN</code>, <code>Profile</code> requires <code>LEVEL_MEMBER</code>,
+and <code>Login</code> is the one that answers without a credential. <code>Crons_example</code> loads a
+model named <code>example</code> that does not ship, on purpose: the example stops with
+<em>Unable to locate the model</em> until the project writes it.</p>
+<h2 id="published-modules">Published modules<a class="heading-anchor" href="#published-modules" aria-label="Link to this section: Published modules"></a></h2>
+<p>Every module in this section is published as its own package, with its own
+version and release, and each one is installable today:</p>
+<pre><code>composer require ixaya/manager-module-demo
+composer require ixaya/manager-module-wiki
+composer require ixaya/manager-module-rbac
+composer require ixaya/manager-module-passkeys
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>Repository</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ixaya/manager-module-demo</code></td>
+<td><code>0.1.5</code></td>
+<td><a href="https://github.com/Ixaya/manager-module-demo">Ixaya/manager-module-demo</a></td>
+<td>the worked example of the contract: one route, one migration with its reverse, one permission, ES/EN, clean removal</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-wiki</code></td>
+<td><code>0.4.0</code></td>
+<td><a href="https://github.com/Ixaya/manager-module-wiki">Ixaya/manager-module-wiki</a></td>
+<td>a wiki: hierarchical Markdown pages, append-only revisions with rollback and diff, full-text search on the database engine, <code>[[wikilinks]]</code> with backlinks, per-page attachments</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-rbac</code></td>
+<td><code>0.2.1</code></td>
+<td><a href="https://github.com/Ixaya/manager-module-rbac">Ixaya/manager-module-rbac</a></td>
+<td>permissions layered over the existing user, group and user_group tables: role grants and per-user allow/deny exceptions</td>
+</tr>
+<tr>
+<td><code>ixaya/manager-module-passkeys</code></td>
+<td><code>0.1.3</code></td>
+<td><a href="https://github.com/Ixaya/manager-module-passkeys">Ixaya/manager-module-passkeys</a></td>
+<td>register a passkey once, then sign in with it — with or without a username — as a second factor or as the primary login</td>
+</tr>
+</tbody>
+</table>
+<p>They all declare <code>"type": "ixaya-manager-module"</code>, and that type is the query
+the registry uses: <code>packagist.org/packages/list.json?type=ixaya-manager-module</code>
+returns every published module — the table above is the answer today. The type
+is a package-manager namespace, not a name we chose for looks — it is what makes
+a package discoverable as a Manager module without colliding with the fifteen
+unrelated packages already published under <code>codeigniter-module</code>.</p>
+<h2 id="what-does-not-exist">What does not exist<a class="heading-anchor" href="#what-does-not-exist" aria-label="Link to this section: What does not exist"></a></h2>
+<ul>
+<li><strong>A module directory in the framework’s repository.</strong> Besides <code>manager</code> in the
+package there is none, and none is planned: a first-party module is a Composer
+package as well (<code>Ixaya/manager-module-&lt;name&gt;</code>), with its own version and its
+own release.</li>
+<li><strong>A catalogue of third-party modules.</strong> The registry is Packagist filtered by
+<code>type=ixaya-manager-module</code>, and today it returns every package published under
+that type, and no others. This page lists what the package and the scaffold
+carry, plus what is published separately.</li>
+<li><strong>A search box of its own.</strong> Use the site search (<kbd>/</kbd>) to find a module
+by name, a route, or a table prefix: it indexes this page along with the rest of
+the documentation.</li>
+</ul>
+<h2 id="where-to-go-next">Where to go next<a class="heading-anchor" href="#where-to-go-next" aria-label="Link to this section: Where to go next"></a></h2>
+<ul>
+<li><a href="/tutorials/02-first-module">Your first module</a> — building one end to end:
+layout, controller, view, and the same module called from the command line.</li>
+<li><a href="/modules/contract">Module contract v1</a> — the manifest a module declares and
+the rules a package is held to.</li>
+<li><a href="/how-it-works">How it works</a> — how the package attaches to a project and how
+a request resolves to a module.</li>
+</ul>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/use-cases/site-with-forms" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Use cases</span><span class="doc-pager__label">Site with forms</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/modules/monorepo" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Adding a module</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

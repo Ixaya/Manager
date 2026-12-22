@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Design tokens · Ixaya Manager</title><meta name="description" content="The colour, type, space and motion contract that the Vue and the React implementation of Ixaya Manager both read."><link rel="canonical" href="https://manager.ixaya.org/docs/design-tokens"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Design tokens"><meta property="og:description" content="The colour, type, space and motion contract that the Vue and the React implementation of Ixaya Manager both read."><meta property="og:url" content="https://manager.ixaya.org/docs/design-tokens"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens" aria-current="page">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Design tokens</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#install">Install</a></li><li><a href="#use-it-in-css">Use it in CSS</a></li><li><a href="#use-it-from-code">Use it from code</a></li><li><a href="#themes">Themes</a></li><li><a href="#contrast">Contrast</a></li><li><a href="#the-tokens">The tokens</a></li><li><a href="#live-reference">Live reference</a></li></ul></nav><h1 id="design-tokens">Design tokens</h1>
+<p>The interface of Manager is written twice — Vue and React — and it has to look the same in both. These
+tokens are the contract: one JSON file with the colour, typography, space, radius, shadow, motion and
+breakpoints of the product, generated into CSS custom properties and into TypeScript. Change a value once
+and both implementations change with it.</p>
+<p>The values are the identity this site already publishes; the dark theme is the same ink and paper with the
+roles inverted. Nothing is designed here that the product does not already do.</p>
+<h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Link to this section: Install"></a></h2>
+<pre><code class="language-bash">npm install github:Ixaya/manager-design-tokens
+</code></pre>
+<p>The package is not on the public registry yet, so that is the command that works today. The import paths do
+not change when <code>0.1.0</code> reaches the registry: <code>@ixaya/manager-design-tokens</code> is already the name it is
+published and installed under.</p>
+<h2 id="use-it-in-css">Use it in CSS<a class="heading-anchor" href="#use-it-in-css" aria-label="Link to this section: Use it in CSS"></a></h2>
+<pre><code class="language-css">@import '@ixaya/manager-design-tokens/css';
+
+.notice {
+  background: var(--mgr-color-surface-sunken);
+  color: var(--mgr-color-text-primary);
+  border: 1px solid var(--mgr-color-border-subtle);
+}
+</code></pre>
+<p>The stylesheet is <code>dist/index.css</code> in the package. Every custom property in it is prefixed <code>--mgr-</code>: the
+colour and the shadow roles are redeclared per theme, and the OS preference and the <code>data-theme</code> attribute
+both select a set. No component defines a colour of its own, and a template’s theme file sets token values
+and nothing else.</p>
+<h2 id="use-it-from-code">Use it from code<a class="heading-anchor" href="#use-it-from-code" aria-label="Link to this section: Use it from code"></a></h2>
+<pre><code class="language-ts">import { tokens, cssVariables, applyTheme } from '@ixaya/manager-design-tokens';
+
+const dark = cssVariables('dark'); // the flat --mgr-* map for one mode
+applyTheme('dark');                // sets data-theme on &lt;html&gt;; null hands back to the OS
+</code></pre>
+<p><code>tokens</code> is the JSON tree, <code>cssVariables(mode)</code> the flat map for canvas or a PDF, and <code>applyTheme</code> the one
+place that decides which theme is on.</p>
+<h2 id="themes">Themes<a class="heading-anchor" href="#themes" aria-label="Link to this section: Themes"></a></h2>
+<p>Light follows the OS. <code>&lt;html data-theme="dark"&gt;</code> forces dark and <code>&lt;html data-theme="light"&gt;</code> forces light,
+and either attribute works on a subtree, so a host can theme one region without forking the components.
+<code>color-scheme</code> is written with each theme, so native controls and scrollbars follow. Under
+<code>prefers-reduced-motion: reduce</code> the generated stylesheet turns every duration down to 1 ms — not to 0, so
+<code>transitionend</code> still fires and a component that waits for it does not hang.</p>
+<h2 id="contrast">Contrast<a class="heading-anchor" href="#contrast" aria-label="Link to this section: Contrast"></a></h2>
+<p>29 pairs × 2 themes = 58 measurements, every one at or above WCAG 2.2 AA — 4.5:1 for text, 3:1 for the boundary of a control and for a focus indicator. The tightest margin today is <code>border.strong</code> on <code>surface.base</code> in light: 3.32:1 against a 3:1 minimum. A pair below its minimum stops the package’s build before the stylesheet is written, so a low-contrast pairing cannot ship.</p>
+<table class="token-table">
+<thead>
+<tr><th>Pair</th><th>Minimum</th><th>Light</th><th>Dark</th></tr>
+</thead>
+<tbody>
+<tr><td><code>text.primary</code> on <code>surface.base</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">17.58:1 pass</td><td data-label="Dark">16.59:1 pass</td></tr>
+<tr><td><code>text.primary</code> on <code>surface.sunken</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">16.12:1 pass</td><td data-label="Dark">17.29:1 pass</td></tr>
+<tr><td><code>text.primary</code> on <code>surface.raised</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">18.19:1 pass</td><td data-label="Dark">14.97:1 pass</td></tr>
+<tr><td><code>text.primary</code> on <code>surface.selected</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">15.49:1 pass</td><td data-label="Dark">13.70:1 pass</td></tr>
+<tr><td><code>text.primary</code> on <code>surface.hover</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">15.56:1 pass</td><td data-label="Dark">13.98:1 pass</td></tr>
+<tr><td><code>text.secondary</code> on <code>surface.base</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">7.31:1 pass</td><td data-label="Dark">10.42:1 pass</td></tr>
+<tr><td><code>text.secondary</code> on <code>surface.sunken</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">6.70:1 pass</td><td data-label="Dark">10.87:1 pass</td></tr>
+<tr><td><code>text.secondary</code> on <code>surface.raised</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">7.57:1 pass</td><td data-label="Dark">9.41:1 pass</td></tr>
+<tr><td><code>text.tertiary</code> on <code>surface.base</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">5.50:1 pass</td><td data-label="Dark">6.82:1 pass</td></tr>
+<tr><td><code>text.tertiary</code> on <code>surface.sunken</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">5.05:1 pass</td><td data-label="Dark">7.12:1 pass</td></tr>
+<tr><td><code>accent.base</code> on <code>surface.base</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">9.25:1 pass</td><td data-label="Dark">8.57:1 pass</td></tr>
+<tr><td><code>accent.base</code> on <code>surface.sunken</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">8.48:1 pass</td><td data-label="Dark">8.94:1 pass</td></tr>
+<tr><td><code>accent.base</code> on <code>surface.raised</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">9.57:1 pass</td><td data-label="Dark">7.74:1 pass</td></tr>
+<tr><td><code>accent.on-subtle</code> on <code>accent.subtle</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">11.18:1 pass</td><td data-label="Dark">11.25:1 pass</td></tr>
+<tr><td><code>text.on-accent</code> on <code>accent.base</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">9.57:1 pass</td><td data-label="Dark">8.58:1 pass</td></tr>
+<tr><td><code>text.on-accent</code> on <code>accent.hover</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">11.74:1 pass</td><td data-label="Dark">10.32:1 pass</td></tr>
+<tr><td><code>text.on-accent</code> on <code>accent.active</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">13.13:1 pass</td><td data-label="Dark">11.87:1 pass</td></tr>
+<tr><td><code>text.on-solid</code> on <code>status.danger.solid</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">7.94:1 pass</td><td data-label="Dark">8.47:1 pass</td></tr>
+<tr><td><code>text.on-solid</code> on <code>status.danger.solid-hover</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">9.93:1 pass</td><td data-label="Dark">10.71:1 pass</td></tr>
+<tr><td><code>text.on-solid</code> on <code>status.danger.solid-active</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">12.07:1 pass</td><td data-label="Dark">12.70:1 pass</td></tr>
+<tr><td><code>status.success.ink</code> on <code>status.success.surface</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">6.72:1 pass</td><td data-label="Dark">8.94:1 pass</td></tr>
+<tr><td><code>status.warning.ink</code> on <code>status.warning.surface</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">6.80:1 pass</td><td data-label="Dark">8.55:1 pass</td></tr>
+<tr><td><code>status.danger.ink</code> on <code>status.danger.surface</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">6.92:1 pass</td><td data-label="Dark">7.98:1 pass</td></tr>
+<tr><td><code>status.info.ink</code> on <code>status.info.surface</code></td><td data-label="Minimum">4.5:1</td><td data-label="Light">8.15:1 pass</td><td data-label="Dark">8.12:1 pass</td></tr>
+<tr><td><code>border.control</code> on <code>surface.base</code></td><td data-label="Minimum">3:1</td><td data-label="Light">3.70:1 pass</td><td data-label="Dark">4.46:1 pass</td></tr>
+<tr><td><code>border.control</code> on <code>surface.raised</code></td><td data-label="Minimum">3:1</td><td data-label="Light">3.83:1 pass</td><td data-label="Dark">4.02:1 pass</td></tr>
+<tr><td><code>border.strong</code> on <code>surface.base</code></td><td data-label="Minimum">3:1</td><td data-label="Light">3.32:1 pass</td><td data-label="Dark">4.46:1 pass</td></tr>
+<tr><td><code>accent.base</code> on <code>surface.base</code></td><td data-label="Minimum">3:1</td><td data-label="Light">9.25:1 pass</td><td data-label="Dark">8.57:1 pass</td></tr>
+<tr><td><code>status.danger.ink</code> on <code>surface.base</code></td><td data-label="Minimum">3:1</td><td data-label="Light">7.67:1 pass</td><td data-label="Dark">8.46:1 pass</td></tr>
+</tbody>
+</table>
+<p>The table is generated from <code>dist/contrast.json</code> at build time, the same file the package’s own build
+measures before it writes a stylesheet.</p>
+<h2 id="the-tokens">The tokens<a class="heading-anchor" href="#the-tokens" aria-label="Link to this section: The tokens"></a></h2>
+<p>121 CSS custom properties: 43 of them (39 colour and 4 shadow) carry a value per theme, and the other 78 are the same in both.</p>
+<p><strong>Colour</strong> — 39 variables, a value per theme</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Light</th><th>Dark</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-color-surface-base</code><br><span class="token-source">color.surface.base</span></td><td data-label="Light"><span class="token-value"><code>#fcfbf8</code></span></td><td data-label="Dark"><span class="token-value"><code>#0e1216</code></span></td></tr>
+<tr><td><code>--mgr-color-surface-sunken</code><br><span class="token-source">color.surface.sunken</span></td><td data-label="Light"><span class="token-value"><code>#f3f1ec</code></span></td><td data-label="Dark"><span class="token-value"><code>#090c0f</code></span></td></tr>
+<tr><td><code>--mgr-color-surface-raised</code><br><span class="token-source">color.surface.raised</span></td><td data-label="Light"><span class="token-value"><code>#ffffff</code></span></td><td data-label="Dark"><span class="token-value"><code>#171d24</code></span></td></tr>
+<tr><td><code>--mgr-color-surface-hover</code><br><span class="token-source">color.surface.hover</span></td><td data-label="Light"><span class="token-value"><code>#f0ede6</code></span></td><td data-label="Dark"><span class="token-value"><code>#1c232b</code></span></td></tr>
+<tr><td><code>--mgr-color-surface-selected</code><br><span class="token-source">color.surface.selected</span></td><td data-label="Light"><span class="token-value"><code>#e6eef2</code></span></td><td data-label="Dark"><span class="token-value"><code>#16262f</code></span></td></tr>
+<tr><td><code>--mgr-color-surface-overlay</code><br><span class="token-source">color.surface.overlay</span></td><td data-label="Light"><span class="token-value"><code>rgba(9, 14, 18, 0.56)</code></span></td><td data-label="Dark"><span class="token-value"><code>rgba(2, 4, 6, 0.68)</code></span></td></tr>
+<tr><td><code>--mgr-color-text-primary</code><br><span class="token-source">color.text.primary</span></td><td data-label="Light"><span class="token-value"><code>#11161b</code></span></td><td data-label="Dark"><span class="token-value"><code>#eef1f4</code></span></td></tr>
+<tr><td><code>--mgr-color-text-secondary</code><br><span class="token-source">color.text.secondary</span></td><td data-label="Light"><span class="token-value"><code>#4c5560</code></span></td><td data-label="Dark"><span class="token-value"><code>#b9c2cb</code></span></td></tr>
+<tr><td><code>--mgr-color-text-tertiary</code><br><span class="token-source">color.text.tertiary</span></td><td data-label="Light"><span class="token-value"><code>#5c6874</code></span></td><td data-label="Dark"><span class="token-value"><code>#939da7</code></span></td></tr>
+<tr><td><code>--mgr-color-text-disabled</code><br><span class="token-source">color.text.disabled</span></td><td data-label="Light"><span class="token-value"><code>#959ca3</code></span></td><td data-label="Dark"><span class="token-value"><code>#636d77</code></span></td></tr>
+<tr><td><code>--mgr-color-text-on-accent</code><br><span class="token-source">color.text.on-accent</span></td><td data-label="Light"><span class="token-value"><code>#ffffff</code></span></td><td data-label="Dark"><span class="token-value"><code>#06131a</code></span></td></tr>
+<tr><td><code>--mgr-color-text-on-solid</code><br><span class="token-source">color.text.on-solid</span></td><td data-label="Light"><span class="token-value"><code>#ffffff</code></span></td><td data-label="Dark"><span class="token-value"><code>#06131a</code></span></td></tr>
+<tr><td><code>--mgr-color-border-subtle</code><br><span class="token-source">color.border.subtle</span></td><td data-label="Light"><span class="token-value"><code>#d6d2ca</code></span></td><td data-label="Dark"><span class="token-value"><code>#2a333c</code></span></td></tr>
+<tr><td><code>--mgr-color-border-control</code><br><span class="token-source">color.border.control</span></td><td data-label="Light"><span class="token-value"><code>#7d838a</code></span></td><td data-label="Dark"><span class="token-value"><code>#6f7d8a</code></span></td></tr>
+<tr><td><code>--mgr-color-border-strong</code><br><span class="token-source">color.border.strong</span></td><td data-label="Light"><span class="token-value"><code>#8f8a80</code></span></td><td data-label="Dark"><span class="token-value"><code>#6f7d8a</code></span></td></tr>
+<tr><td><code>--mgr-color-border-focus</code><br><span class="token-source">color.border.focus</span></td><td data-label="Light"><span class="token-value"><code>#0e4a67</code></span></td><td data-label="Dark"><span class="token-value"><code>#6fb8dd</code></span></td></tr>
+<tr><td><code>--mgr-color-accent-base</code><br><span class="token-source">color.accent.base</span></td><td data-label="Light"><span class="token-value"><code>#0e4a67</code></span></td><td data-label="Dark"><span class="token-value"><code>#6fb8dd</code></span></td></tr>
+<tr><td><code>--mgr-color-accent-hover</code><br><span class="token-source">color.accent.hover</span></td><td data-label="Light"><span class="token-value"><code>#0b3c54</code></span></td><td data-label="Dark"><span class="token-value"><code>#8cc8e6</code></span></td></tr>
+<tr><td><code>--mgr-color-accent-active</code><br><span class="token-source">color.accent.active</span></td><td data-label="Light"><span class="token-value"><code>#093449</code></span></td><td data-label="Dark"><span class="token-value"><code>#a6d4ec</code></span></td></tr>
+<tr><td><code>--mgr-color-accent-subtle</code><br><span class="token-source">color.accent.subtle</span></td><td data-label="Light"><span class="token-value"><code>#e6eef2</code></span></td><td data-label="Dark"><span class="token-value"><code>#14262f</code></span></td></tr>
+<tr><td><code>--mgr-color-accent-on-subtle</code><br><span class="token-source">color.accent.on-subtle</span></td><td data-label="Light"><span class="token-value"><code>#093449</code></span></td><td data-label="Dark"><span class="token-value"><code>#bfe0f2</code></span></td></tr>
+<tr><td><code>--mgr-color-status-success-ink</code><br><span class="token-source">color.status.success.ink</span></td><td data-label="Light"><span class="token-value"><code>#15603d</code></span></td><td data-label="Dark"><span class="token-value"><code>#6fd3a0</code></span></td></tr>
+<tr><td><code>--mgr-color-status-success-surface</code><br><span class="token-source">color.status.success.surface</span></td><td data-label="Light"><span class="token-value"><code>#e9f4ee</code></span></td><td data-label="Dark"><span class="token-value"><code>#0f2419</code></span></td></tr>
+<tr><td><code>--mgr-color-status-success-border</code><br><span class="token-source">color.status.success.border</span></td><td data-label="Light"><span class="token-value"><code>#a5c9b7</code></span></td><td data-label="Dark"><span class="token-value"><code>#2c5642</code></span></td></tr>
+<tr><td><code>--mgr-color-status-success-solid</code><br><span class="token-source">color.status.success.solid</span></td><td data-label="Light"><span class="token-value"><code>#15603d</code></span></td><td data-label="Dark"><span class="token-value"><code>#6fd3a0</code></span></td></tr>
+<tr><td><code>--mgr-color-status-warning-ink</code><br><span class="token-source">color.status.warning.ink</span></td><td data-label="Light"><span class="token-value"><code>#7a4a00</code></span></td><td data-label="Dark"><span class="token-value"><code>#e3b062</code></span></td></tr>
+<tr><td><code>--mgr-color-status-warning-surface</code><br><span class="token-source">color.status.warning.surface</span></td><td data-label="Light"><span class="token-value"><code>#fdf3e2</code></span></td><td data-label="Dark"><span class="token-value"><code>#241c0c</code></span></td></tr>
+<tr><td><code>--mgr-color-status-warning-border</code><br><span class="token-source">color.status.warning.border</span></td><td data-label="Light"><span class="token-value"><code>#dcc39a</code></span></td><td data-label="Dark"><span class="token-value"><code>#5c4a22</code></span></td></tr>
+<tr><td><code>--mgr-color-status-warning-solid</code><br><span class="token-source">color.status.warning.solid</span></td><td data-label="Light"><span class="token-value"><code>#7a4a00</code></span></td><td data-label="Dark"><span class="token-value"><code>#e3b062</code></span></td></tr>
+<tr><td><code>--mgr-color-status-danger-ink</code><br><span class="token-source">color.status.danger.ink</span></td><td data-label="Light"><span class="token-value"><code>#9c2118</code></span></td><td data-label="Dark"><span class="token-value"><code>#f0968c</code></span></td></tr>
+<tr><td><code>--mgr-color-status-danger-surface</code><br><span class="token-source">color.status.danger.surface</span></td><td data-label="Light"><span class="token-value"><code>#fbeceb</code></span></td><td data-label="Dark"><span class="token-value"><code>#241413</code></span></td></tr>
+<tr><td><code>--mgr-color-status-danger-border</code><br><span class="token-source">color.status.danger.border</span></td><td data-label="Light"><span class="token-value"><code>#dfb3ae</code></span></td><td data-label="Dark"><span class="token-value"><code>#66302b</code></span></td></tr>
+<tr><td><code>--mgr-color-status-danger-solid</code><br><span class="token-source">color.status.danger.solid</span></td><td data-label="Light"><span class="token-value"><code>#9c2118</code></span></td><td data-label="Dark"><span class="token-value"><code>#f0968c</code></span></td></tr>
+<tr><td><code>--mgr-color-status-danger-solid-hover</code><br><span class="token-source">color.status.danger.solid-hover</span></td><td data-label="Light"><span class="token-value"><code>#821b13</code></span></td><td data-label="Dark"><span class="token-value"><code>#f6b3ab</code></span></td></tr>
+<tr><td><code>--mgr-color-status-danger-solid-active</code><br><span class="token-source">color.status.danger.solid-active</span></td><td data-label="Light"><span class="token-value"><code>#6b150f</code></span></td><td data-label="Dark"><span class="token-value"><code>#f9c9c3</code></span></td></tr>
+<tr><td><code>--mgr-color-status-info-ink</code><br><span class="token-source">color.status.info.ink</span></td><td data-label="Light"><span class="token-value"><code>#0e4a67</code></span></td><td data-label="Dark"><span class="token-value"><code>#7cc4e4</code></span></td></tr>
+<tr><td><code>--mgr-color-status-info-surface</code><br><span class="token-source">color.status.info.surface</span></td><td data-label="Light"><span class="token-value"><code>#e6eef2</code></span></td><td data-label="Dark"><span class="token-value"><code>#10262e</code></span></td></tr>
+<tr><td><code>--mgr-color-status-info-border</code><br><span class="token-source">color.status.info.border</span></td><td data-label="Light"><span class="token-value"><code>#a9c2cf</code></span></td><td data-label="Dark"><span class="token-value"><code>#2b525f</code></span></td></tr>
+<tr><td><code>--mgr-color-status-info-solid</code><br><span class="token-source">color.status.info.solid</span></td><td data-label="Light"><span class="token-value"><code>#0e4a67</code></span></td><td data-label="Dark"><span class="token-value"><code>#7cc4e4</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Shadow</strong> — 4 variables, a value per theme</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Light</th><th>Dark</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-shadow-xs</code><br><span class="token-source">shadow.xs</span></td><td data-label="Light"><span class="token-value"><code>0 1px 2px rgba(17, 22, 27, 0.06)</code></span></td><td data-label="Dark"><span class="token-value"><code>0 1px 2px rgba(0, 0, 0, 0.5)</code></span></td></tr>
+<tr><td><code>--mgr-shadow-sm</code><br><span class="token-source">shadow.sm</span></td><td data-label="Light"><span class="token-value"><code>0 2px 6px rgba(17, 22, 27, 0.08)</code></span></td><td data-label="Dark"><span class="token-value"><code>0 2px 8px rgba(0, 0, 0, 0.55)</code></span></td></tr>
+<tr><td><code>--mgr-shadow-md</code><br><span class="token-source">shadow.md</span></td><td data-label="Light"><span class="token-value"><code>0 10px 28px -10px rgba(17, 22, 27, 0.22)</code></span></td><td data-label="Dark"><span class="token-value"><code>0 12px 32px -12px rgba(0, 0, 0, 0.72)</code></span></td></tr>
+<tr><td><code>--mgr-shadow-lg</code><br><span class="token-source">shadow.lg</span></td><td data-label="Light"><span class="token-value"><code>0 28px 56px -20px rgba(17, 22, 27, 0.28)</code></span></td><td data-label="Dark"><span class="token-value"><code>0 32px 64px -24px rgba(0, 0, 0, 0.82)</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Typography</strong> — 19 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-font-family-sans</code><br><span class="token-source">typography.family.sans</span></td><td data-label="Value"><span class="token-value"><code>ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif</code></span></td></tr>
+<tr><td><code>--mgr-font-family-mono</code><br><span class="token-source">typography.family.mono</span></td><td data-label="Value"><span class="token-value"><code>ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace</code></span></td></tr>
+<tr><td><code>--mgr-font-size-xs</code><br><span class="token-source">typography.size.xs</span></td><td data-label="Value"><span class="token-value"><code>0.75rem</code></span></td></tr>
+<tr><td><code>--mgr-font-size-sm</code><br><span class="token-source">typography.size.sm</span></td><td data-label="Value"><span class="token-value"><code>0.8125rem</code></span></td></tr>
+<tr><td><code>--mgr-font-size-md</code><br><span class="token-source">typography.size.md</span></td><td data-label="Value"><span class="token-value"><code>0.875rem</code></span></td></tr>
+<tr><td><code>--mgr-font-size-lg</code><br><span class="token-source">typography.size.lg</span></td><td data-label="Value"><span class="token-value"><code>1rem</code></span></td></tr>
+<tr><td><code>--mgr-font-size-xl</code><br><span class="token-source">typography.size.xl</span></td><td data-label="Value"><span class="token-value"><code>1.1875rem</code></span></td></tr>
+<tr><td><code>--mgr-font-size-2xl</code><br><span class="token-source">typography.size.2xl</span></td><td data-label="Value"><span class="token-value"><code>1.5rem</code></span></td></tr>
+<tr><td><code>--mgr-font-size-3xl</code><br><span class="token-source">typography.size.3xl</span></td><td data-label="Value"><span class="token-value"><code>1.875rem</code></span></td></tr>
+<tr><td><code>--mgr-font-weight-regular</code><br><span class="token-source">typography.weight.regular</span></td><td data-label="Value"><span class="token-value"><code>400</code></span></td></tr>
+<tr><td><code>--mgr-font-weight-medium</code><br><span class="token-source">typography.weight.medium</span></td><td data-label="Value"><span class="token-value"><code>500</code></span></td></tr>
+<tr><td><code>--mgr-font-weight-semibold</code><br><span class="token-source">typography.weight.semibold</span></td><td data-label="Value"><span class="token-value"><code>600</code></span></td></tr>
+<tr><td><code>--mgr-line-height-tight</code><br><span class="token-source">typography.line.tight</span></td><td data-label="Value"><span class="token-value"><code>1.25</code></span></td></tr>
+<tr><td><code>--mgr-line-height-snug</code><br><span class="token-source">typography.line.snug</span></td><td data-label="Value"><span class="token-value"><code>1.4</code></span></td></tr>
+<tr><td><code>--mgr-line-height-normal</code><br><span class="token-source">typography.line.normal</span></td><td data-label="Value"><span class="token-value"><code>1.5</code></span></td></tr>
+<tr><td><code>--mgr-line-height-relaxed</code><br><span class="token-source">typography.line.relaxed</span></td><td data-label="Value"><span class="token-value"><code>1.65</code></span></td></tr>
+<tr><td><code>--mgr-tracking-tight</code><br><span class="token-source">typography.tracking.tight</span></td><td data-label="Value"><span class="token-value"><code>-0.011em</code></span></td></tr>
+<tr><td><code>--mgr-tracking-normal</code><br><span class="token-source">typography.tracking.normal</span></td><td data-label="Value"><span class="token-value"><code>0</code></span></td></tr>
+<tr><td><code>--mgr-tracking-wide</code><br><span class="token-source">typography.tracking.wide</span></td><td data-label="Value"><span class="token-value"><code>0.02em</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Space</strong> — 14 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-space-0</code><br><span class="token-source">space.0</span></td><td data-label="Value"><span class="token-value"><code>0px</code></span></td></tr>
+<tr><td><code>--mgr-space-1</code><br><span class="token-source">space.1</span></td><td data-label="Value"><span class="token-value"><code>1px</code></span></td></tr>
+<tr><td><code>--mgr-space-2</code><br><span class="token-source">space.2</span></td><td data-label="Value"><span class="token-value"><code>2px</code></span></td></tr>
+<tr><td><code>--mgr-space-4</code><br><span class="token-source">space.4</span></td><td data-label="Value"><span class="token-value"><code>4px</code></span></td></tr>
+<tr><td><code>--mgr-space-6</code><br><span class="token-source">space.6</span></td><td data-label="Value"><span class="token-value"><code>6px</code></span></td></tr>
+<tr><td><code>--mgr-space-8</code><br><span class="token-source">space.8</span></td><td data-label="Value"><span class="token-value"><code>8px</code></span></td></tr>
+<tr><td><code>--mgr-space-12</code><br><span class="token-source">space.12</span></td><td data-label="Value"><span class="token-value"><code>12px</code></span></td></tr>
+<tr><td><code>--mgr-space-16</code><br><span class="token-source">space.16</span></td><td data-label="Value"><span class="token-value"><code>16px</code></span></td></tr>
+<tr><td><code>--mgr-space-20</code><br><span class="token-source">space.20</span></td><td data-label="Value"><span class="token-value"><code>20px</code></span></td></tr>
+<tr><td><code>--mgr-space-24</code><br><span class="token-source">space.24</span></td><td data-label="Value"><span class="token-value"><code>24px</code></span></td></tr>
+<tr><td><code>--mgr-space-32</code><br><span class="token-source">space.32</span></td><td data-label="Value"><span class="token-value"><code>32px</code></span></td></tr>
+<tr><td><code>--mgr-space-40</code><br><span class="token-source">space.40</span></td><td data-label="Value"><span class="token-value"><code>40px</code></span></td></tr>
+<tr><td><code>--mgr-space-48</code><br><span class="token-source">space.48</span></td><td data-label="Value"><span class="token-value"><code>48px</code></span></td></tr>
+<tr><td><code>--mgr-space-64</code><br><span class="token-source">space.64</span></td><td data-label="Value"><span class="token-value"><code>64px</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Radius</strong> — 5 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-radius-none</code><br><span class="token-source">radius.none</span></td><td data-label="Value"><span class="token-value"><code>0</code></span></td></tr>
+<tr><td><code>--mgr-radius-sm</code><br><span class="token-source">radius.sm</span></td><td data-label="Value"><span class="token-value"><code>3px</code></span></td></tr>
+<tr><td><code>--mgr-radius-md</code><br><span class="token-source">radius.md</span></td><td data-label="Value"><span class="token-value"><code>6px</code></span></td></tr>
+<tr><td><code>--mgr-radius-lg</code><br><span class="token-source">radius.lg</span></td><td data-label="Value"><span class="token-value"><code>10px</code></span></td></tr>
+<tr><td><code>--mgr-radius-pill</code><br><span class="token-source">radius.pill</span></td><td data-label="Value"><span class="token-value"><code>999px</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Breakpoints</strong> — 5 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-breakpoint-sm</code><br><span class="token-source">breakpoint.sm</span></td><td data-label="Value"><span class="token-value"><code>480px</code></span></td></tr>
+<tr><td><code>--mgr-breakpoint-md</code><br><span class="token-source">breakpoint.md</span></td><td data-label="Value"><span class="token-value"><code>768px</code></span></td></tr>
+<tr><td><code>--mgr-breakpoint-lg</code><br><span class="token-source">breakpoint.lg</span></td><td data-label="Value"><span class="token-value"><code>1024px</code></span></td></tr>
+<tr><td><code>--mgr-breakpoint-xl</code><br><span class="token-source">breakpoint.xl</span></td><td data-label="Value"><span class="token-value"><code>1280px</code></span></td></tr>
+<tr><td><code>--mgr-breakpoint-2xl</code><br><span class="token-source">breakpoint.2xl</span></td><td data-label="Value"><span class="token-value"><code>1440px</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Size</strong> — 21 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-size-control-sm</code><br><span class="token-source">size.control.sm</span></td><td data-label="Value"><span class="token-value"><code>26px</code></span></td></tr>
+<tr><td><code>--mgr-size-control-md</code><br><span class="token-source">size.control.md</span></td><td data-label="Value"><span class="token-value"><code>32px</code></span></td></tr>
+<tr><td><code>--mgr-size-control-lg</code><br><span class="token-source">size.control.lg</span></td><td data-label="Value"><span class="token-value"><code>40px</code></span></td></tr>
+<tr><td><code>--mgr-size-icon-sm</code><br><span class="token-source">size.icon.sm</span></td><td data-label="Value"><span class="token-value"><code>14px</code></span></td></tr>
+<tr><td><code>--mgr-size-icon-md</code><br><span class="token-source">size.icon.md</span></td><td data-label="Value"><span class="token-value"><code>16px</code></span></td></tr>
+<tr><td><code>--mgr-size-icon-lg</code><br><span class="token-source">size.icon.lg</span></td><td data-label="Value"><span class="token-value"><code>20px</code></span></td></tr>
+<tr><td><code>--mgr-size-border</code><br><span class="token-source">size.border</span></td><td data-label="Value"><span class="token-value"><code>1px</code></span></td></tr>
+<tr><td><code>--mgr-size-focus-ring</code><br><span class="token-source">size.focus-ring</span></td><td data-label="Value"><span class="token-value"><code>2px</code></span></td></tr>
+<tr><td><code>--mgr-size-focus-offset</code><br><span class="token-source">size.focus-offset</span></td><td data-label="Value"><span class="token-value"><code>2px</code></span></td></tr>
+<tr><td><code>--mgr-size-row</code><br><span class="token-source">size.row</span></td><td data-label="Value"><span class="token-value"><code>42px</code></span></td></tr>
+<tr><td><code>--mgr-size-row-compact</code><br><span class="token-source">size.row-compact</span></td><td data-label="Value"><span class="token-value"><code>34px</code></span></td></tr>
+<tr><td><code>--mgr-size-badge</code><br><span class="token-source">size.badge</span></td><td data-label="Value"><span class="token-value"><code>20px</code></span></td></tr>
+<tr><td><code>--mgr-size-sidebar</code><br><span class="token-source">size.sidebar</span></td><td data-label="Value"><span class="token-value"><code>264px</code></span></td></tr>
+<tr><td><code>--mgr-size-drawer</code><br><span class="token-source">size.drawer</span></td><td data-label="Value"><span class="token-value"><code>420px</code></span></td></tr>
+<tr><td><code>--mgr-size-drawer-sm</code><br><span class="token-source">size.drawer-sm</span></td><td data-label="Value"><span class="token-value"><code>320px</code></span></td></tr>
+<tr><td><code>--mgr-size-drawer-lg</code><br><span class="token-source">size.drawer-lg</span></td><td data-label="Value"><span class="token-value"><code>560px</code></span></td></tr>
+<tr><td><code>--mgr-size-modal-sm</code><br><span class="token-source">size.modal-sm</span></td><td data-label="Value"><span class="token-value"><code>400px</code></span></td></tr>
+<tr><td><code>--mgr-size-modal-md</code><br><span class="token-source">size.modal-md</span></td><td data-label="Value"><span class="token-value"><code>560px</code></span></td></tr>
+<tr><td><code>--mgr-size-modal-lg</code><br><span class="token-source">size.modal-lg</span></td><td data-label="Value"><span class="token-value"><code>760px</code></span></td></tr>
+<tr><td><code>--mgr-size-measure</code><br><span class="token-source">size.measure</span></td><td data-label="Value"><span class="token-value"><code>68ch</code></span></td></tr>
+<tr><td><code>--mgr-size-container</code><br><span class="token-source">size.container</span></td><td data-label="Value"><span class="token-value"><code>1440px</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Stacking order</strong> — 6 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-z-base</code><br><span class="token-source">z.base</span></td><td data-label="Value"><span class="token-value"><code>0</code></span></td></tr>
+<tr><td><code>--mgr-z-sticky</code><br><span class="token-source">z.sticky</span></td><td data-label="Value"><span class="token-value"><code>10</code></span></td></tr>
+<tr><td><code>--mgr-z-dropdown</code><br><span class="token-source">z.dropdown</span></td><td data-label="Value"><span class="token-value"><code>100</code></span></td></tr>
+<tr><td><code>--mgr-z-overlay</code><br><span class="token-source">z.overlay</span></td><td data-label="Value"><span class="token-value"><code>1000</code></span></td></tr>
+<tr><td><code>--mgr-z-modal</code><br><span class="token-source">z.modal</span></td><td data-label="Value"><span class="token-value"><code>1010</code></span></td></tr>
+<tr><td><code>--mgr-z-toast</code><br><span class="token-source">z.toast</span></td><td data-label="Value"><span class="token-value"><code>1100</code></span></td></tr>
+</tbody>
+</table>
+<p><strong>Motion</strong> — 8 variables, the same in both themes</p>
+<table class="token-table">
+<thead>
+<tr><th>Variable</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--mgr-duration-instant</code><br><span class="token-source">motion.duration.instant</span></td><td data-label="Value"><span class="token-value"><code>1ms</code></span></td></tr>
+<tr><td><code>--mgr-duration-fast</code><br><span class="token-source">motion.duration.fast</span></td><td data-label="Value"><span class="token-value"><code>90ms</code></span></td></tr>
+<tr><td><code>--mgr-duration-base</code><br><span class="token-source">motion.duration.base</span></td><td data-label="Value"><span class="token-value"><code>140ms</code></span></td></tr>
+<tr><td><code>--mgr-duration-slow</code><br><span class="token-source">motion.duration.slow</span></td><td data-label="Value"><span class="token-value"><code>220ms</code></span></td></tr>
+<tr><td><code>--mgr-duration-spin</code><br><span class="token-source">motion.duration.spin</span></td><td data-label="Value"><span class="token-value"><code>760ms</code></span></td></tr>
+<tr><td><code>--mgr-easing-standard</code><br><span class="token-source">motion.easing.standard</span></td><td data-label="Value"><span class="token-value"><code>cubic-bezier(0.2, 0, 0, 1)</code></span></td></tr>
+<tr><td><code>--mgr-easing-enter</code><br><span class="token-source">motion.easing.enter</span></td><td data-label="Value"><span class="token-value"><code>cubic-bezier(0.2, 0, 0, 1)</code></span></td></tr>
+<tr><td><code>--mgr-easing-exit</code><br><span class="token-source">motion.easing.exit</span></td><td data-label="Value"><span class="token-value"><code>cubic-bezier(0.4, 0, 1, 1)</code></span></td></tr>
+</tbody>
+</table>
+<h2 id="live-reference">Live reference<a class="heading-anchor" href="#live-reference" aria-label="Link to this section: Live reference"></a></h2>
+<p>The generated reference — these tables, the type and space scales drawn at their real size, and a light/dark
+switch that runs on the same CSS: <a href="https://manager-design-tokens.pages.dev/">https://manager-design-tokens.pages.dev/</a>.</p>
+<p>Source: <a href="https://github.com/Ixaya/manager-design-tokens">https://github.com/Ixaya/manager-design-tokens</a> · MIT · <code>@ixaya/manager-design-tokens</code> 0.1.0</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/templates-site-portal" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Site and portal</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/frontend-block" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Module registry</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

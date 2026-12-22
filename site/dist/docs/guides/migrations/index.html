@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Schema changes and migrations · Ixaya Manager</title><meta name="description" content="Typed columns that translate across engines, versioned per module, and a dry run before anything runs: how a table is created, altered and rolled back."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/migrations"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Schema changes and migrations"><meta property="og:description" content="Typed columns that translate across engines, versioned per module, and a dry run before anything runs: how a table is created, altered and rolled back."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/migrations"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations" aria-current="page">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Migrations</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="schema-changes-and-migrations">Schema changes and migrations</h1>
+<p>A migration declares columns with semantic types and the framework translates them for each engine, so one file
+creates the same table on PostgreSQL, MySQL, MariaDB, SQL Server and SQLite.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it for every schema change: a new table, a column, an index, a foreign key, a type change. Which means a new
+table always starts here, and never in a database client — a change made by hand is a change no other environment
+receives.</p>
+<p>Nothing else belongs in a migration. Data belongs in a seed, and a query belongs in a model: the migration runs
+against the connection being migrated, and that connection is not the one your models hold.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="create-the-file-with-the-machinery-not-by-hand">Create the file with the machinery, not by hand<a class="heading-anchor" href="#create-the-file-with-the-machinery-not-by-hand" aria-label="Link to this section: Create the file with the machinery, not by hand"></a></h3>
+<pre><code class="language-bash">bin/cli_run.sh manager/tools/migration_file Billing_invoice billing default
+</code></pre>
+<p>It prints a <code>cat &gt; … &lt;&lt;'MGR_EOF'</code> command to paste into your own shell — a container cannot persist a write into
+the project tree — with the file path, the class name and the version derived for you. A first migration on a
+table arrives pre-filled with the id and the two timestamps; a later one arrives empty, deliberately, because a
+fabricated sample would silently succeed against an existing table.</p>
+<p>What it produces follows two rules worth knowing:</p>
+<pre><code>application/modules/{module}/migrations/{connection}/{YmdHis}_{Name}.php
+</code></pre>
+<p>The name is module-qualified — a <code>billing</code> module’s <code>invoice</code> table is <code>Billing_invoice</code> — so two modules never
+claim the same class name, and the version is the timestamp, so ordering is the file name. The class is
+<code>Migration_{Name}</code> with only the first word capitalised.</p>
+<p>A hidden directory, <code>application/database/migrations/</code>, holds app-level migrations from older projects. It is
+frozen history: do not add to it and never renumber it.</p>
+<h3 id="declare-columns-with-field">Declare columns with <code>field()</code><a class="heading-anchor" href="#declare-columns-with-field" aria-label="Link to this section: Declare columns with field()"></a></h3>
+<pre><code class="language-php">&lt;?php
+
+class Migration_Billing_invoice extends MGR_Migration_builder
+{
+    public function up()
+    {
+        $this-&gt;dbforge-&gt;add_field([
+            ...$this-&gt;field_id('id'),
+            ...$this-&gt;field(name: 'folio', type: MgrFieldType::VarChar, constraint: 32, unique: true),
+            ...$this-&gt;field(name: 'total', type: MgrFieldType::Decimal, precision: 12, scale: 2, default: 0),
+            ...$this-&gt;field(name: 'enabled', type: MgrFieldType::SmallInt, unsigned: true, default: 1),
+            ...$this-&gt;field(name: 'deleted', type: MgrFieldType::SmallInt, unsigned: true, default: 0),
+            ...$this-&gt;field(name: 'create_date', type: MgrFieldType::Timestamp, nullable: true),
+            ...$this-&gt;field(name: 'last_update', type: MgrFieldType::Timestamp, nullable: true),
+        ]);
+
+        $this-&gt;dbforge-&gt;add_key('id', true);
+        $this-&gt;dbforge-&gt;create_table('invoice');
+
+        // last_update moves on every UPDATE; create_date only defaults on INSERT
+        $this-&gt;modify_field_timestamp(table: 'invoice', column: 'last_update');
+        $this-&gt;modify_field_timestamp(table: 'invoice', column: 'create_date', on_update: false);
+    }
+
+    public function down()
+    {
+        $this-&gt;modify_field_timestamp(table: 'invoice', column: 'last_update', on_update: false, default: false);
+        $this-&gt;dbforge-&gt;drop_table('invoice');
+    }
+}
+</code></pre>
+<p><code>field()</code> returns a one-entry array, which is why the specs are spread into the array the forge takes. The type
+comes from <code>MgrFieldType</code>: <code>TinyInt SmallInt Int BigInt Decimal Float Double Char VarChar Text MediumText LongText Blob MediumBlob LongBlob Bool Date Time DateTime Timestamp Year Json Uuid Enum</code>. Pick the meaning and let
+the builder map it — <code>Json</code> becomes JSONB on PostgreSQL, <code>Uuid</code> the native type, <code>Timestamp</code> the SQL Server type
+whose own <code>TIMESTAMP</code> keyword is a row version counter rather than a date.</p>
+<p>An invalid combination throws while the migration is being built, before any DDL is sent.</p>
+<p>Two rules that save a rewrite of an applied migration:</p>
+<ul>
+<li><strong><code>Bool</code> is for boolean semantics, and <code>0</code>/<code>1</code> flags are <code>SmallInt</code>.</strong> PostgreSQL <code>BOOLEAN</code> does not cast an
+integer on insert, and that includes the <code>enabled</code> + <code>deleted</code> pair a soft-deleting model needs.</li>
+<li><strong><code>Enum</code> is enforced on MySQL only.</strong> Every other engine gets a plain string column that accepts anything, so
+the constraint you think you have does not exist there. Use <code>VarChar</code> and validate in application code unless
+the table is MySQL by design.</li>
+</ul>
+<p><code>down()</code> reverses <code>up()</code>. When <code>up()</code> created an auto-updating timestamp, <code>down()</code> clears it <strong>before</strong> dropping
+the table: on PostgreSQL that helper installs a trigger function, and <code>DROP TABLE</code> removes the trigger but leaves
+the function behind.</p>
+<h3 id="alter-an-existing-column-instead-of-replacing-it">Alter an existing column instead of replacing it<a class="heading-anchor" href="#alter-an-existing-column-instead-of-replacing-it" aria-label="Link to this section: Alter an existing column instead of replacing it"></a></h3>
+<pre><code class="language-php">$this-&gt;dbforge-&gt;add_column('invoice', [
+    ...$this-&gt;field(name: 'paid_at', type: MgrFieldType::Timestamp, nullable: true),
+]);
+$this-&gt;dbforge-&gt;modify_column('invoice', [
+    ...$this-&gt;field(name: 'folio', type: MgrFieldType::VarChar, constraint: 64, unique: true),
+    ...$this-&gt;field(name: 'due_date', type: MgrFieldType::Timestamp, nullable: true, new_name: 'payment_due_date'),
+]);
+$this-&gt;dbforge-&gt;drop_column('invoice', 'legacy_note');
+
+$this-&gt;add_index(table: 'invoice', columns: ['client_id', 'status']);
+$this-&gt;drop_index(table: 'invoice', columns: ['folio'], unique: true);
+</code></pre>
+<p>Dropping and re-adding a column also “changes” its type — on an empty table it even works. It destroys the data
+on a populated one and hides the intent, so <code>modify_column()</code> is the only way to change a type, a length or a
+default. A rename is <code>new_name</code> on the same call.</p>
+<p>Restating a column re-declares its nullability: omitting <code>nullable:</code> means <code>NOT NULL</code>. Tightening a nullable
+column fails while any row still holds <code>NULL</code>, and a <code>default</code> in the same call does not backfill it — update
+those rows first, then <code>assert_no_nulls(table:, columns:)</code> before the change.</p>
+<p>The index helpers derive one name per platform, which is why they exist instead of raw <code>add_key()</code> strings:
+PostgreSQL gets <code>{table}_{columns}_idx</code> and <code>{table}_{columns}_key</code>, SQL Server <code>{table}_{columns}</code> and
+<code>{table}_{columns}_key</code>, MySQL and MariaDB <code>{columns}</code> for both. <code>drop_index()</code> needs the <code>unique</code> flag the
+index was created with, or it looks for the plain name and returns <code>false</code>.</p>
+<p>Before adding a unique on a populated table, call <code>assert_no_duplicates(table:, column:, case_insensitive:)</code>.
+It throws with the ids of the duplicate groups — never their values — which is the difference between a clear
+failure and the engine’s own message after a half-applied change.</p>
+<h3 id="foreign-keys-and-composite-primary-keys">Foreign keys and composite primary keys<a class="heading-anchor" href="#foreign-keys-and-composite-primary-keys" aria-label="Link to this section: Foreign keys and composite primary keys"></a></h3>
+<pre><code class="language-php">$this-&gt;add_foreign_key(
+    table: 'invoice_line', column: 'invoice_id',
+    ref_table: 'invoice', ref_column: 'id',
+    on_delete: 'CASCADE',
+);
+$this-&gt;add_primary_key(table: 'user_client', columns: ['user_id', 'client_identifier']);
+</code></pre>
+<p>These run after both tables exist; there is no create-time form. On a populated table, <code>assert_no_orphans(table:, column:, ref_table:)</code> first: it names the rows whose value points nowhere, instead of letting the engine reject
+the key. The helpers throw on SQLite, which needs a recreate-table dance this builder does not implement.</p>
+<p>A composite key goes <strong>alongside</strong> the <code>id</code> column, never instead of it: models address a row by one scalar id.
+The order of calls for that move, and for restoring an auto-increment column, matters — MySQL rejects the wrong
+one outright.</p>
+<h3 id="run-the-dry-run-then-the-migration">Run the dry run, then the migration<a class="heading-anchor" href="#run-the-dry-run-then-the-migration" aria-label="Link to this section: Run the dry run, then the migration"></a></h3>
+<pre><code class="language-bash">bin/cli_run.sh manager/tools/plan
+bin/cli_run.sh manager/tools/migrate
+bin/cli_run.sh manager/tools/version_list
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manager/tools/plan</code></td>
+<td>current, latest and pending version per target — writes nothing</td>
+</tr>
+<tr>
+<td><code>manager/tools/migrate</code></td>
+<td>everything forward, on every connection configured for migrations</td>
+</tr>
+<tr>
+<td><code>manager/tools/migrate latest {module_key}</code></td>
+<td>one target forward to its own latest; never runs <code>down()</code></td>
+</tr>
+<tr>
+<td><code>manager/tools/migrate {version} {module_key} [1]</code></td>
+<td>one target to an exact version; a downgrade runs <code>down()</code> and is refused unless the third argument is <code>1</code></td>
+</tr>
+<tr>
+<td><code>manager/tools/version_list</code></td>
+<td>the recorded versions per target</td>
+</tr>
+<tr>
+<td><code>manager/tools/version_set {version} {app|module:key} {conn}</code></td>
+<td>records a version <strong>without running it</strong>, for adopting a database that already has the schema</td>
+</tr>
+</tbody>
+</table>
+<p>Inside the Docker stack the same commands go through the project’s wrapper:</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; exec php bash /var/www/html/bin/cli_run.sh manager/tools/plan
+</code></pre>
+<p>Targets are discovered, not listed: the app directory plus every module with a <code>migrations/{connection}/</code>
+directory, package modules included. <code>plan</code> labels each one with the key to pass. Per connection the order is the
+package’s own migrations, then the app directory, then the other modules by key — so a project migration may alter
+a package table on a fresh install, but may not assume another project module ran first.</p>
+<h3 id="bracket-the-steps-that-must-all-land">Bracket the steps that must all land<a class="heading-anchor" href="#bracket-the-steps-that-must-all-land" aria-label="Link to this section: Bracket the steps that must all land"></a></h3>
+<p>PostgreSQL rolls DDL back inside a transaction; MySQL and MariaDB commit each statement implicitly. A migration
+whose steps are only meaningful together uses the builder’s pair, which is a transaction on PostgreSQL and a
+no-op elsewhere:</p>
+<pre><code class="language-php">$this-&gt;start_ddl_transaction();
+// modify_column / add_index steps
+$this-&gt;end_ddl_transaction();
+</code></pre>
+<p>Call the pair in <code>down()</code> too. On the engines that cannot roll back, make every step idempotent and re-run
+<code>migrate</code> after fixing the cause: the recorded version only advances once <code>up()</code> returns.</p>
+<h3 id="never-edit-a-migration-that-has-run">Never edit a migration that has run<a class="heading-anchor" href="#never-edit-a-migration-that-has-run" aria-label="Link to this section: Never edit a migration that has run"></a></h3>
+<p>Version tracking is keyed by timestamp alone, so an edited file is a file some environment already applied and
+another one will never re-read. The exceptions are narrow: a pure rename of the file and its class together, a
+refactor that emits byte-identical DDL, a fix confined to <code>down()</code>, or adding a non-unique index nothing in the
+code depends on to the table’s create migration. Anything else is a new migration.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Run <code>manager/tools/plan</code> before and after: the pending list for the target you touched must be empty the second
+time, and <code>version_list</code> must show the new timestamp marked as the current version for that module.</p>
+<p>Then look at the schema the engine actually received, not at your file:</p>
+<pre><code class="language-sql">SELECT column_name, data_type, is_nullable, column_default
+FROM information_schema.columns WHERE table_name = 'invoice' ORDER BY ordinal_position;
+</code></pre>
+<p>The three things worth confirming there: <code>enabled</code> and <code>deleted</code> are integer columns with defaults (not booleans),
+<code>total</code> kept its scale, and <code>folio</code> carries a unique constraint under the derived name. On a table with a
+timestamp helper applied, an <code>UPDATE</code> that changes any other column must move <code>last_update</code> on its own — that is
+the trigger working, and the fastest way to notice a helper that was never called.</p>
+<p>Finally, run <code>down()</code> once on a scratch database and then <code>migrate</code> again. A <code>down()</code> that only looks symmetric is
+the most common defect this page can hand you.</p>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InvalidArgumentException</code> while the migration builds</td>
+<td>an invalid type or flag combination</td>
+<td>fix the <code>field()</code> call; the DDL never ran</td>
+</tr>
+<tr>
+<td><code>column "x" is of type boolean but expression is of type integer</code></td>
+<td><code>Bool</code> used for a <code>0</code>/<code>1</code> flag</td>
+<td>declare the column <code>SmallInt</code></td>
+</tr>
+<tr>
+<td>an <code>Enum</code> column accepts anything on PostgreSQL</td>
+<td>the constraint only exists on MySQL</td>
+<td>use <code>VarChar</code> and validate in code</td>
+</tr>
+<tr>
+<td>a downgrade is refused with <code>[FAIL]</code></td>
+<td><code>migrate</code> to an older version without the confirmation argument</td>
+<td>pass <code>1</code> as the third argument, deliberately</td>
+</tr>
+<tr>
+<td><code>migrate</code> exits 1 while a <code>[WARN] … not found</code> line stays on stdout</td>
+<td>a missing target is a warning, not a failure</td>
+<td>read the exit code and the failing line separately</td>
+</tr>
+<tr>
+<td>a type change fails with “cannot be cast automatically”</td>
+<td>a cross-family change on PostgreSQL</td>
+<td>use <code>modify_column_cast()</code> with one column’s spec</td>
+</tr>
+<tr>
+<td>data disappeared while “changing” a column</td>
+<td>drop-then-add instead of <code>modify_column()</code></td>
+<td>restore from backup, then modify in place</td>
+</tr>
+<tr>
+<td>a unique or foreign key fails on a populated table</td>
+<td>existing duplicates or orphans</td>
+<td>run <code>assert_no_duplicates()</code> / <code>assert_no_orphans()</code> and clean the rows first</td>
+</tr>
+<tr>
+<td>an inert <code>set_{table}_{column}()</code> function keeps showing up</td>
+<td><code>down()</code> dropped the table before clearing the trigger</td>
+<td>reverse <code>modify_field_timestamp()</code> first</td>
+</tr>
+<tr>
+<td>a second statement in one <code>query()</code> fails under a pdo driver</td>
+<td>the prepared protocol allows one statement per call</td>
+<td>one <code>query()</code> per statement</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><a href="/docs/guides/models">Models and database access</a> is the code that reads the table you just created — including the
+<code>enabled</code>/<code>deleted</code> pair a soft-deleting model expects. Skeleton and connection setup are in
+<a href="/start">Start</a>; the per-engine translation matrix and the cross-engine quirks are in
+<code>system/libraries/MGR_Migration_builder.php</code> and <code>sample/docs/development/database.md</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/models" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Models</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/rest-endpoints" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">REST endpoints</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

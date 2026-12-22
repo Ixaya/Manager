@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your first REST endpoint · Ixaya Manager</title><meta name="description" content="Answer GET /hello/api/greeting with JSON from a controller of your own, and see what the framework answers instead when the request carries no API key…"><link rel="canonical" href="https://manager.ixaya.org/tutorials/04-first-endpoint"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Your first REST endpoint"><meta property="og:description" content="Answer GET /hello/api/greeting with JSON from a controller of your own, and see what the framework answers instead when the request carries no API key…"><meta property="og:url" content="https://manager.ixaya.org/tutorials/04-first-endpoint"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials" aria-current="page">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/tutorials">Tutorials</a></li><li aria-current="page">04-first-endpoint</li></ol></nav><h1 id="your-first-rest-endpoint">Your first REST endpoint</h1>
+<p>Answer <code>GET /hello/api/greeting</code> with JSON from a controller of your own, and
+see what the framework answers instead when the request carries no API key.</p>
+<p>This assumes <code>02-first-module.md</code>: the <code>hello</code> module with its page.</p>
+<h2 id="where-an-api-controller-lives">Where an API controller lives<a class="heading-anchor" href="#where-an-api-controller-lives" aria-label="Link to this section: Where an API controller lives"></a></h2>
+<pre><code class="language-text">application/modules/{module}/controllers/api/{Name}.php
+</code></pre>
+<p>The <code>api</code> directory is a URI segment, not a convention you configure: the file
+above is reached at <code>/{module}/api/{name}</code>, with no entry in
+<code>application/config/routes.php</code>. A method is named after the action and the
+HTTP verb it answers — <code>index_get</code> for a <code>GET</code> on the controller itself — and a
+verb with no matching method is answered by the framework, not by your code.</p>
+<h2 id="1-create-the-controller">1. Create the controller<a class="heading-anchor" href="#1-create-the-controller" aria-label="Link to this section: 1. Create the controller"></a></h2>
+<p><code>application/modules/hello/controllers/api/Greeting.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Greeting extends APP_Rest_Controller
+{
+	public function index_get(): void
+	{
+		$this-&gt;response([
+			'status' =&gt; 1,
+			'message' =&gt; 'Greeting retrieved successfully.',
+			'response' =&gt; [
+				'greeting' =&gt; 'Hello from the REST API',
+				'served_at' =&gt; mgr_get_now_date_time_sql_format(),
+			],
+		], REST_Controller::HTTP_OK);
+	}
+}
+</code></pre>
+<pre><code class="language-text">$ ls application/modules/hello/controllers/api
+Greeting.php
+</code></pre>
+<p><code>APP_Rest_Controller</code> is the scaffold’s API controller: it reads the API key,
+resolves the caller, and knows the output format before your method runs.
+<code>$this-&gt;response($payload, $http_code)</code> serializes the payload and exits —
+there is nothing to <code>return</code> — and <code>REST_Controller::HTTP_*</code> are the status
+constants, so no bare integers appear in a controller.</p>
+<h2 id="2-ask-for-it-without-a-key">2. Ask for it without a key<a class="heading-anchor" href="#2-ask-for-it-without-a-key" aria-label="Link to this section: 2. Ask for it without a key"></a></h2>
+<pre><code class="language-bash">curl -sS -i http://127.0.0.1:8000/hello/api/greeting
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 403 Forbidden
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 10:56:24 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":false,"error":"Invalid API key "}
+</code></pre>
+<p>Every endpoint is authenticated unless it says otherwise: the key is checked
+before <code>index_get()</code> runs. The framework’s own refusal has its own shape —
+<code>status</code> as a JSON boolean plus <code>error</code> — and that is deliberately different
+from the <code>status: 0</code> or <code>1</code> envelope your controller emits. A refused request
+never reaches your code, so both shapes can appear under one URL.</p>
+<h2 id="3-get-the-one-credential-you-cannot-invent">3. Get the one credential you cannot invent<a class="heading-anchor" href="#3-get-the-one-credential-you-cannot-invent" aria-label="Link to this section: 3. Get the one credential you cannot invent"></a></h2>
+<p>Nothing in the API creates the first key, because a key belongs to a user and
+the fresh database has one user whose factory password nobody knows. Claim it:</p>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/claim_admin
+</code></pre>
+<pre><code class="language-text">Seeded admin claimed.
+Identity: admin@admin.com
+Password: &lt;32 hex characters&gt;
+(shown once — store it now, it is not recoverable)
+</code></pre>
+<p>The command rotates the factory password of the seeded admin and prints the new
+one once. It compares the seed row’s exact hash first, so it works the first
+time and afterwards answers <code>Admin account already claimed</code> — the normal reset
+flow takes over from there. Keep the value out of the repository: it is a
+credential, and the scaffold’s <code>.gitignore</code> already excludes <code>.env*</code> for the
+same reason.</p>
+<p>Log in with it and take the key:</p>
+<pre><code class="language-bash">PASS='&lt;the password claim_admin printed&gt;'
+curl -sS -X POST -H 'Accept: application/json' \
+  --data-urlencode 'username=admin@admin.com' \
+  --data-urlencode "password=$PASS" \
+  http://127.0.0.1:8000/auth/api/login
+</code></pre>
+<pre><code class="language-text">{"status":1,"response":{"profile":{"username":"admin@admin.com","email":"admin@admin.com","id":1,"first_name":"Admin","last_name":"istrator","image_url":null},"api_key":"&lt;40 characters&gt;","device_uuid":null}}
+</code></pre>
+<p>The login endpoint is public on purpose: its own constructor sets
+<code>$this-&gt;methods['*']['auth_override'] = 'none'</code> and only then calls
+<code>parent::__construct()</code>, so a request that carries no key still reaches
+<code>index_post()</code>. It is also the endpoint that issues keys: the key is a row in
+<code>user_key</code>, created on the first login of a user that has none.</p>
+<p>Everything after this point sends it in the <code>X-API-KEY</code> header, the name the
+<code>rest_key_name</code> setting configures.</p>
+<pre><code class="language-bash">KEY='&lt;the api_key login returned&gt;'
+</code></pre>
+<h2 id="4-ask-with-the-key">4. Ask with the key<a class="heading-anchor" href="#4-ask-with-the-key" aria-label="Link to this section: 4. Ask with the key"></a></h2>
+<pre><code class="language-bash">curl -sS -i -H "X-API-KEY: $KEY" http://127.0.0.1:8000/hello/api/greeting
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 11:18:37 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"Greeting retrieved successfully.","response":{"greeting":"Hello from the REST API","served_at":"2026-12-09 05:18:37"}}
+</code></pre>
+<p><code>served_at</code> carries the project’s timezone (<code>APP_TIMEZONE</code>), which is why it is
+hours behind the UTC <code>Date</code> header — that is the same timezone every model
+writes timestamps in.</p>
+<h2 id="5-ask-for-a-format">5. Ask for a format<a class="heading-anchor" href="#5-ask-for-a-format" aria-label="Link to this section: 5. Ask for a format"></a></h2>
+<p>The endpoint answers JSON because that is the default format. Two ways to say
+so explicitly, and they are not the same URL shape:</p>
+<pre><code class="language-bash">curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' \
+  -H "X-API-KEY: $KEY" http://127.0.0.1:8000/hello/api/greeting/index.json
+</code></pre>
+<pre><code class="language-text">200 application/json; charset=utf-8
+</code></pre>
+<p>The suffix goes on the method segment. On the controller segment it names a
+controller that does not exist:</p>
+<pre><code class="language-bash">curl -sS -i -H "X-API-KEY: $KEY" \
+  http://127.0.0.1:8000/hello/api/greeting.json
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 10:56:24 GMT
+Connection: close
+Content-Type: application/json
+
+{"status":0,"message":"The page you requested was not found.","error":{"heading":"404 Page Not Found"}}
+</code></pre>
+<p>The <code>Accept</code> header works everywhere, without touching the URL, and the same
+endpoint renders a table when a browser asks for one:</p>
+<pre><code class="language-bash">curl -sS -H "X-API-KEY: $KEY" -H 'Accept: text/html' \
+  http://127.0.0.1:8000/hello/api/greeting
+</code></pre>
+<pre><code class="language-text">&lt;table border="0" cellpadding="4" cellspacing="0"&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;status&lt;/th&gt;&lt;th&gt;message&lt;/th&gt;&lt;th&gt;response&lt;/th&gt;&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Greeting retrieved successfully.&lt;/td&gt;&lt;td&gt;Array&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+</code></pre>
+<p>That is content negotiation doing its job: one controller, the representation
+the client asked for. A client that consumes JSON should send
+<code>Accept: application/json</code>, because a browser default gets the table.</p>
+<h2 id="6-use-a-verb-the-endpoint-does-not-answer">6. Use a verb the endpoint does not answer<a class="heading-anchor" href="#6-use-a-verb-the-endpoint-does-not-answer" aria-label="Link to this section: 6. Use a verb the endpoint does not answer"></a></h2>
+<pre><code class="language-bash">curl -sS -i -H "X-API-KEY: $KEY" -X POST \
+  http://127.0.0.1:8000/hello/api/greeting
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 405 Method Not Allowed
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 10:56:24 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":false,"error":"Unknown method"}
+</code></pre>
+<p><code>Greeting</code> defines <code>index_get</code> and nothing else. Adding <code>index_post()</code> is all
+it takes to answer <code>POST</code> on the same URL — the request body arrives through
+<code>$this-&gt;post('field')</code>, which is where the next tutorial writes.</p>
+<h2 id="what-you-just-learned">What you just learned<a class="heading-anchor" href="#what-you-just-learned" aria-label="Link to this section: What you just learned"></a></h2>
+<ul>
+<li>An API controller is a file under <code>controllers/api/</code> inside its module, and
+the directory is the URI segment; methods are <code>{action}_{verb}</code>.</li>
+<li>Every endpoint requires an API key in <code>X-API-KEY</code> unless it opts out, and the
+framework’s refusal is a <code>403</code> with <code>status: false</code> and <code>error</code>.</li>
+<li>The first key comes from two steps outside the API: <code>claim_admin</code> once, then
+the login endpoint, which creates the key row on demand.</li>
+<li><code>$this-&gt;response()</code> sets the body and the status and exits; <code>status</code> and the
+HTTP code have to agree, because clients trust the status line.</li>
+<li>The format follows the client: <code>Accept</code>, or the suffix on the method segment
+— never a suffix on the controller segment.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><strong>A typed model: CRUD with the base model</strong> — <code>05-typed-model.md</code>: the table
+from the migration tutorial gets a model of its own, with create, edit, a
+delete that only looks like one, and a history row for every change.</p>
+<h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to this section: Reference"></a></h2>
+<ul>
+<li>The <code>mgr-rest-controller</code> skill — the full contract: gating by group and
+level, <code>auth_override</code>, list responses, error shapes.</li>
+<li>The <code>mgr-auth</code> skill — the credential bootstrap and the login flow behind the
+<code>api_key</code> field.</li>
+<li>The package’s <code>system/docs/setup.md</code>, “Claim the seeded admin account” — the
+same command in the Docker stack, and what to do when the password is lost.</li>
+<li><code>system/package/config/rest.php</code> — the header name, the key table, logging,
+CORS and the format list, all env-overridable.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

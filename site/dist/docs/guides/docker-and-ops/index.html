@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docker and operations · Ixaya Manager</title><meta name="description" content="Run the stack through docker_manage.sh: instances, database profiles, bind flags, commands inside a container, and the log channels."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/docker-and-ops"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Docker and operations"><meta property="og:description" content="Run the stack through docker_manage.sh: instances, database profiles, bind flags, commands inside a container, and the log channels."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/docker-and-ops"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops" aria-current="page">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Docker and operations</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="docker-and-operations">Docker and operations</h1>
+<p>Every operation against the stack goes through one wrapper, <code>docker_manage.sh</code>. The wrapper exists because
+the compose file needs four per-instance files and two bind flags that compose itself never validates, and a
+raw <code>docker compose</code> call skips all of it silently: the container keeps running whatever it already had.
+This guide covers bringing the stack up, running commands inside it, and the observations that prove the
+wiring took effect.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it whenever you build, start, stop or exec into the stack; when an edit to a PHP file appears to have no
+effect; when a log looks empty and you cannot yet trust that it is empty; or when a container restarts.</p>
+<p>Not for editing the files under <code>docker/</code> — hard rules, env var placement and build gotchas are in
+<code>sample/docs/development/docker-internals.md</code>. Picking a database driver is
+<code>sample/docs/development/database.md</code>; sizing memory on a real host, <code>docker-tuning.md</code>; server readiness and
+backups, <code>docker-server.md</code>. Writing endpoints and writing live probes are separate guides, and both assume
+the stack is already up.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="1-name-the-instance-and-create-its-four-files">1. Name the instance and create its four files<a class="heading-anchor" href="#1-name-the-instance-and-create-its-four-files" aria-label="Link to this section: 1. Name the instance and create its four files"></a></h3>
+<p>The instance name is what compose uses as the project name, so it selects the env files, the secret files and
+the published ports. It is lowercase <code>[a-z0-9_-]</code> and it matches the basename of your files in
+<code>docker/env/&lt;instance&gt;.*</code>; the wrapper aborts on anything else. Everything created here is ignored by version
+control: <code>docker/env/</code> and <code>docker/secrets/</code> track only the <code>sample.*</code> templates.</p>
+<pre><code class="language-bash">cp docker/env/sample.env         docker/env/&lt;instance&gt;.env
+cp docker/env/sample.docker.env  docker/env/&lt;instance&gt;.docker.env
+cp docker/env/sample.priv.env    docker/env/&lt;instance&gt;.priv.env
+chmod 600 docker/env/&lt;instance&gt;.priv.env
+
+openssl rand -hex 24 &gt; docker/secrets/&lt;instance&gt;.valkey_password
+openssl rand -hex 24 &gt; docker/secrets/&lt;instance&gt;.db_password
+openssl rand -hex 24 &gt; docker/secrets/&lt;instance&gt;.db_root_password
+chmod 600 docker/secrets/&lt;instance&gt;.*
+</code></pre>
+<p><code>&lt;instance&gt;.env</code> carries the docker overrides; the base non-secret config lives in <code>.env.&lt;instance&gt;</code> at the
+app root, shared with a non-docker run, and the wrapper aborts when it is missing. <code>db_root_password</code> is only
+needed by a bundled database profile. Then paste the generated passwords into <code>&lt;instance&gt;.priv.env</code>.</p>
+<h3 id="2-build-then-start-only-the-profiles-you-need">2. Build, then start only the profiles you need<a class="heading-anchor" href="#2-build-then-start-only-the-profiles-you-need" aria-label="Link to this section: 2. Build, then start only the profiles you need"></a></h3>
+<p>The core services — <code>php</code>, <code>nginx</code>, <code>valkey-state</code>, <code>valkey-cache</code>, plus the one-shot <code>init</code> and <code>nginx-init</code>
+— always run. Everything else is a profile: <code>ws</code> and <code>cron</code> are server-side, the database profiles are a
+choice, and <code>tools</code> exists only while its addon key is set.</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; build
+./docker_manage.sh -e &lt;instance&gt; --profile &lt;mysql|mariadb|postgres&gt; up -d
+</code></pre>
+<p>Add <code>--profile ws --profile cron</code> for a server-shaped run.</p>
+<h3 id="3-add-the-bind-flags-while-you-are-editing-the-tree">3. Add the bind flags while you are editing the tree<a class="heading-anchor" href="#3-add-the-bind-flags-while-you-are-editing-the-tree" aria-label="Link to this section: 3. Add the bind flags while you are editing the tree"></a></h3>
+<p><code>-b</code> mounts the application source from <code>CODE_BIND_PATH</code> over the baked image code; <code>-m</code> mounts a framework
+checkout’s <code>system/</code> from <code>MANAGER_BIND_PATH</code> over the vendored copy. Both paths live in
+<code>&lt;instance&gt;.docker.env</code>, resolve against <code>docker/</code> rather than your shell’s directory, and the wrapper aborts
+when a flag is passed without its path instead of falling back to baked code.</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; -b up -d        # app code live
+./docker_manage.sh -e &lt;instance&gt; -b -m up -d     # app + framework live
+</code></pre>
+<p>The two flags are independent and each covers only its own layer, so an edit to one layer without its flag is
+a silent no-op. They also mount a development ini that turns timestamp validation back on, so edits apply on
+the next request. <code>public/</code>, <code>vendor/</code> and <code>bin/</code> are never bound: an <code>index.php</code> or Composer change needs a
+rebuild. Never use either flag on a production instance.</p>
+<h3 id="4-run-commands-inside-a-container">4. Run commands inside a container<a class="heading-anchor" href="#4-run-commands-inside-a-container" aria-label="Link to this section: 4. Run commands inside a container"></a></h3>
+<p>Framework and module commands run through <code>bin/cli_run.sh</code>, never through a bare <code>php</code> on the host or in the
+container.</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; exec php bash /var/www/html/bin/cli_run.sh manager/tools/help
+./docker_manage.sh -e &lt;instance&gt; exec php bash /var/www/html/bin/cli_run.sh manager/health_checks
+./docker_manage.sh -e &lt;instance&gt; logs -f php
+</code></pre>
+<p><code>manager/tools/help</code> prints every framework command with its arguments. Static analysis and the test suite
+run through the separate <code>tools</code> service:
+<code>./docker_manage.sh -e &lt;instance&gt; run --rm tools vendor/bin/phpstan analyse</code>.</p>
+<p>Nothing runs as root by default. <code>php</code>, <code>ws</code>, <code>cron</code> and <code>cli</code> start as <code>APP_USER:APP_GROUP</code> from the
+instance’s <code>docker.env</code> (<code>www-data:www-data</code> when unset), and every <code>exec</code> and <code>run</code> inherits it without a
+flag. An explicit <code>-u root</code> leaves root-owned files the application identity can then neither write nor read,
+and it fails silently: a dropped log write, or a permission error much later.</p>
+<h3 id="5-recreate-a-service-after-editing-an-env-file">5. Recreate a service after editing an env file<a class="heading-anchor" href="#5-recreate-a-service-after-editing-an-env-file" aria-label="Link to this section: 5. Recreate a service after editing an env file"></a></h3>
+<p>A value loaded through <code>env_file:</code> is fixed into the container’s process environment when the container is
+created. Editing the file and re-issuing a request tests the old value; <code>restart</code> reuses the container without
+re-reading it.</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; -b -m --profile &lt;db&gt; up -d --force-recreate &lt;service&gt;
+</code></pre>
+<h3 id="6-read-the-log-channels">6. Read the log channels<a class="heading-anchor" href="#6-read-the-log-channels" aria-label="Link to this section: 6. Read the log channels"></a></h3>
+<p>There are three, and they do not overlap: container stderr (<code>docker logs &lt;instance&gt;-php-1</code>, where PHP’s
+<code>error_log</code> lands), the application log under <code>/var/log/manager/app/</code> inside the container, and the in-process
+capture a probe performs. An empty application log means either nothing happened or writes are being dropped,
+so check the destination first:</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; exec php bash /var/www/html/bin/cli_run.sh manager/tools/log_check
+</code></pre>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<ul>
+<li><code>docker ps -a</code> lists the containers as <code>&lt;instance&gt;-*</code>, for example <code>local-php-1</code>. Read this before tearing
+down a stack you did not just bring up: a <code>down</code> issued under the wrong instance name exits 0 with no
+output, which is not evidence that the target was empty.</li>
+<li><code>docker inspect &lt;instance&gt;-php-1 --format '{{json .Mounts}}'</code> prints the mount list, which is the only
+direct answer to “did the bind flag apply”. A flag that did not take leaves no symptom at all.</li>
+<li><code>docker exec &lt;instance&gt;-php-1 grep -n "&lt;symbol you just edited&gt;" /var/www/html/...</code> prints the matching
+lines when the container reads your tree, and nothing when it reads a baked copy. An absence counts only
+after the same channel has produced a positive.</li>
+<li><code>log_check</code> prints <code>running as</code>, <code>directory</code>, <code>threshold</code>, <code>today's file</code>, <code>file state</code> and
+<code>append test ok</code>, then the line <code>[ ok ] log writes land for this user.</code> A <code>FAILED</code> append test means every
+entry is being dropped and every other channel is meaningless.</li>
+<li><code>manager/tools/env_check</code> prints one line per key as <code>KEY source=… set=yes|NO len=N</code>, naming which source
+won without printing the value. A key at <code>set=NO</code> is missing, not empty.</li>
+</ul>
+<!-- verify: the two output shapes above are transcribed from system/package/modules/manager/controllers/Tools.php,
+not captured from a run; this environment has no container runtime. -->
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An edit has no effect</td>
+<td><code>opcache.validate_timestamps=0</code> is baked into every image, and the flag for that layer was missing</td>
+<td>Recreate the service with <code>-b</code> or <code>-m</code>, or reload the FPM master with <code>kill -USR2 1</code></td>
+</tr>
+<tr>
+<td>The log file exists and stays empty</td>
+<td>The application identity cannot append, usually a root-owned file left by an explicit <code>-u root</code> run</td>
+<td><code>./docker_manage.sh -e &lt;instance&gt; up -d init</code> re-owns the volume without restarting anything else</td>
+</tr>
+<tr>
+<td>A config value behaves as if it never loaded</td>
+<td><code>.priv.env</code> reaches the application as a mounted file, so <code>printenv</code> cannot see it by design</td>
+<td>Run <code>manager/tools/env_check</code></td>
+</tr>
+<tr>
+<td>The core services are created but never started</td>
+<td>The one-shot <code>init</code> service failed</td>
+<td><code>docker logs &lt;instance&gt;-init-1</code></td>
+</tr>
+<tr>
+<td>A container restarts, or drops every connection</td>
+<td>A hard memory cap was reached and the process was killed, with nothing in the application log</td>
+<td><code>docker events --since 1h --filter event=oom</code></td>
+</tr>
+<tr>
+<td><code>no such service: tools</code></td>
+<td><code>TOOLS_BIND_PATH</code> is empty or absent in <code>&lt;instance&gt;.docker.env</code>, so the addon file was not passed</td>
+<td>Set it — the template uses <code>..</code> for the project root</td>
+</tr>
+<tr>
+<td>The wrapper exits before compose runs</td>
+<td>A required env, secret or bind path is missing, or the instance name is invalid</td>
+<td>The fatal line names the file or the path to fix</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<ul>
+<li><code>/docs/guides/probes</code> — call the running instance end to end with a real API key.</li>
+<li><code>/start</code> — create the instance files and reach a first request from nothing.</li>
+<li>Deeper reference, by path: <code>sample/docs/development/docker.md</code> for setup, deploy and troubleshooting;
+<code>docker-internals.md</code> for env var placement; <code>docker-tuning.md</code> for memory caps;
+<code>docker-server.md</code> for server readiness and the bundled databases.</li>
+</ul>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/code-style" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Code style</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/probes" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Live probes</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

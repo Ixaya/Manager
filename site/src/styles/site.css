@@ -1,0 +1,1122 @@
+/* Base + components. Every value comes from tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--color-accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------- structure */
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .shell {
+    padding-inline: var(--space-5);
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper);
+  border: var(--border);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------- header */
+
+.site-header {
+  border-bottom: var(--border);
+  background: var(--color-paper);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-1));
+  font-weight: 650;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding-block: var(--space-1);
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------------------------------------------------------------- page head */
+
+.page-head {
+  max-width: var(--measure);
+  padding-block: var(--space-7) var(--space-5);
+}
+
+.page-head h1 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-ink-soft);
+}
+
+/* ------------------------------------------------------------------ prose */
+
+.prose {
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding-block: var(--space-7) var(--space-8);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > * + * {
+  margin-top: var(--space-4);
+}
+
+.prose h1 {
+  margin: 0;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.prose h2 {
+  margin: var(--space-7) 0 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.prose h3 {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-base);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35em;
+}
+
+.prose li + li {
+  margin-top: var(--space-1);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--color-line);
+  color: var(--color-ink-soft);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-code-surface);
+  color: var(--color-code-ink);
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius);
+}
+
+/* A long token in running text must not widen the page on a 375 px screen. */
+.prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-4);
+  background: var(--color-code-surface);
+  color: var(--color-code-ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  line-height: 1.5;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: var(--text-sm);
+}
+
+/* On a phone a code block wraps instead of hiding characters off-screen. */
+@media (max-width: 47.99rem) {
+  .prose pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+/* A package name or a path is one token: breaking it mid-word turns
+   `ixaya/manager-module-wiki` into something nobody can copy. The table already
+   scrolls sideways, so keeping identifiers whole costs nothing. */
+.prose td code,
+.prose th code {
+  white-space: nowrap;
+}
+
+/* /docs/design-tokens is generated from the package's JSON. A font stack, a
+   shadow or an rgba() is a list of values, not an identifier, so it wraps; the
+   JSON path rides under the variable name instead of taking a fourth column
+   off the table. */
+.prose .token-value code {
+  white-space: normal;
+}
+
+.prose .token-source {
+  color: var(--color-ink-soft);
+  font-size: 0.85em;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--color-line-strong);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--color-paper-sunken);
+}
+
+.prose hr {
+  border: 0;
+  border-top: var(--border);
+  margin-block: var(--space-6);
+}
+
+/* ------------------------------------------------------------ tutorials index */
+
+/* The index is a five-column table wherever a table fits. On a hand's width the
+   five columns do not fit, and a sideways scroll hides the last one instead of
+   announcing it exists — so each row is read as a card, in the order the table
+   reads: number, title, what you build, time, requires. The words in front of
+   each value are the column headers' own (data-label, filled from the copy). */
+@media (max-width: 47.99rem) {
+  .prose .tutorial-table,
+  .prose .tutorial-table tbody,
+  .prose .tutorial-table tr,
+  .prose .tutorial-table td {
+    display: block;
+    width: auto;
+  }
+
+  .prose .tutorial-table thead {
+    display: none;
+  }
+
+  .prose .tutorial-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-4);
+    border-top: var(--border);
+  }
+
+  .prose .tutorial-table tbody tr:last-child {
+    border-bottom: var(--border);
+  }
+
+  .prose .tutorial-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .prose .tutorial-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--color-ink-soft);
+  }
+
+  /* The number rides in front of the title, and the title owns the rest of the
+     line; `min-width: 0` lets it wrap instead of widening the row. */
+  .prose .tutorial-table td:nth-child(1) {
+    flex: 0 0 auto;
+    color: var(--color-ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose .tutorial-table td:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .prose .tutorial-table td:nth-child(2) a {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .prose .tutorial-table td:nth-child(2) a:hover {
+    text-decoration: underline;
+  }
+
+  /* What you build takes a line of its own; time and the requirements it needs
+     share the next one, and the values wrap under their own start. */
+  .prose .tutorial-table td:nth-child(3) {
+    flex: 1 1 100%;
+    margin-top: var(--space-1);
+  }
+
+  .prose .tutorial-table td:nth-child(4) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .prose .tutorial-table td:nth-child(5) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* ------------------------------------------------ generated token tables */
+
+/* /docs/design-tokens writes its tables at build time from the package's JSON.
+   The reasoning is the one the tutorials index already follows: on a hand's
+   width the columns do not fit and a sideways scroll hides the last one instead
+   of announcing it, so each row is read as a card, with the header of every
+   value in front of it (data-label, written by the generator). */
+@media (max-width: 47.99rem) {
+  .prose .token-table,
+  .prose .token-table tbody,
+  .prose .token-table tr,
+  .prose .token-table td {
+    display: block;
+    width: auto;
+  }
+
+  .prose .token-table thead {
+    display: none;
+  }
+
+  .prose .token-table tr {
+    padding-block: var(--space-3);
+    border-top: var(--border);
+  }
+
+  .prose .token-table tbody tr:last-child {
+    border-bottom: var(--border);
+  }
+
+  .prose .token-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .prose .token-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--color-ink-soft);
+  }
+
+  .prose .token-table td + td {
+    margin-top: var(--space-1);
+  }
+}
+
+/* ---------------------------------------------------------------- diagrams */
+
+/* The SVG is authored on a canvas of --diagram units and carries its own paper
+   and border, so it reads the same on this page and on its own. Capping at the
+   canvas width means the drawing is never scaled down: at 375 px the column is
+   narrower, and the plate shrinks with it, no smaller than its type allows. */
+.diagram {
+  margin: 0;
+  /* A drawing is not a paragraph: it needs air above the caption that closes it
+     and above the text that follows. `.prose > * + *` sets the top margin. */
+  margin-block-end: var(--space-5);
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  max-width: var(--diagram);
+  height: auto;
+  margin-inline: auto;
+}
+
+.diagram figcaption {
+  max-width: var(--diagram);
+  margin: var(--space-3) auto 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+/* ----------------------------------------------------------------- lists/cards */
+
+.tutorial-list {
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tutorial-list li {
+  padding: var(--space-4) 0;
+  border-top: var(--border);
+}
+
+.tutorial-list a {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tutorial-list a:hover {
+  text-decoration: underline;
+}
+
+.tutorial-list p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.card {
+  max-width: var(--measure);
+  margin-block: var(--space-7);
+  padding: var(--space-5);
+  background: var(--color-paper-sunken);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.card h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.card p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-soft);
+}
+
+/* ---------------------------------------------------------------------- docs */
+
+.doc-shell {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+  align-items: start;
+}
+
+.doc-main {
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .doc-shell {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-7);
+    padding-block: var(--space-6);
+  }
+}
+
+/* The navigation: a permanent column on a wide screen, a collapsible panel on a
+   phone. It is a <details> element, so it opens and closes with the keyboard. */
+.doc-panel {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-paper-sunken);
+  font-size: var(--text-sm);
+  /* Nothing inside the navigation may scroll the page sideways. */
+  overflow-x: hidden;
+}
+
+@media (min-width: 64rem) {
+  .doc-panel {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100vh - var(--space-6));
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .doc-panel {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  /* The on-page index would repeat what the collapsed panel already shows. */
+  .toc {
+    display: none;
+  }
+}
+
+.doc-panel__summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.doc-panel__version {
+  font-weight: 400;
+  color: var(--color-ink-soft);
+}
+
+.doc-panel__body {
+  border-top: var(--border);
+}
+
+.doc-versions {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-bottom: var(--border);
+}
+
+.doc-versions__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  padding-block: var(--space-1);
+}
+
+.doc-versions__badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent-strong);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.doc-versions__list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-versions__note {
+  margin: var(--space-2) 0 0;
+}
+
+.doc-search {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border);
+}
+
+.doc-search__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+}
+
+.doc-search__field {
+  position: relative;
+}
+
+.doc-search__input {
+  width: 100%;
+  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.doc-search__kbd {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  padding: 0 var(--space-1);
+  border: var(--border);
+  border-radius: var(--radius);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.doc-search__hint {
+  margin: var(--space-1) 0 0;
+}
+
+.doc-search__status {
+  margin: var(--space-2) 0 0;
+}
+
+.doc-search__status:empty {
+  display: none;
+}
+
+.doc-search__results {
+  display: grid;
+  /* minmax(0, 1fr): a URL with no break opportunity must not widen the column
+     past the panel, which is what an `auto` track does. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-search__results li {
+  min-width: 0;
+  padding-top: var(--space-2);
+  border-top: var(--border);
+}
+
+.doc-search__results a {
+  color: var(--color-accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.doc-search__results a:hover {
+  text-decoration: underline;
+}
+
+.doc-search__result-meta {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.doc-search__excerpt {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.doc-search__excerpt mark {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.doc-search__sub {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-search__sub a {
+  color: var(--color-ink-soft);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.doc-nav {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.doc-nav__section + .doc-nav__section {
+  margin-top: var(--space-2);
+}
+
+.doc-nav__group {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.doc-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-nav li + li {
+  margin-top: 1px;
+}
+
+.doc-nav a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.doc-nav a:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.doc-nav a[aria-current="page"] {
+  background: var(--color-paper);
+  border-left-color: var(--color-accent);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+/* ------------------------------------------------------------ docs index */
+
+.docs-index__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-index__list li {
+  padding-top: var(--space-2);
+  border-top: var(--border);
+}
+
+.docs-index__list a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.docs-index__list a:hover {
+  text-decoration: underline;
+}
+
+.docs-index__list p {
+  margin: var(--space-1) 0 0;
+}
+
+.quickstart {
+  margin-block: var(--space-6);
+  padding: var(--space-5);
+  background: var(--color-paper-sunken);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.quickstart > h2 {
+  margin-top: 0;
+}
+
+.quickstart__steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.quickstart__step {
+  min-width: 0;
+}
+
+.quickstart__step > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.quickstart__number {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- code */
+
+/* A code block with its copy button. The button exists only when the script
+   runs; without it the block is still a block. */
+.code-block {
+  position: relative;
+}
+
+.code-block pre {
+  margin: 0;
+}
+
+.code-copy {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: none;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.js .code-copy {
+  display: inline-block;
+}
+
+/* On a phone the overlay would sit on top of the first line on a wrapped block,
+   so the button moves below the code instead of over it. */
+@media (max-width: 47.99rem) {
+  .js .code-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .js .code-copy {
+    position: static;
+    align-self: flex-end;
+    margin-top: var(--space-1);
+  }
+}
+
+.code-copy:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.code-copy[data-state="done"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+  font-weight: 650;
+}
+
+/* Alternatives for the same step. The radios switch the panel and, being a radio
+   group, the arrow keys move between variants; `order` puts every label in the
+   tab row and every panel below it, whatever the DOM order of the siblings is. */
+.code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: var(--space-4);
+}
+
+.code-tabs__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.code-tabs__label {
+  order: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-sunken);
+  color: var(--color-ink-soft);
+  border: var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.code-tabs__label + .code-tabs__label {
+  margin-left: -1px;
+}
+
+.code-tabs__radio:checked + .code-tabs__label {
+  background: var(--color-paper);
+  border-bottom-color: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.code-tabs__radio:focus-visible + .code-tabs__label {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.code-tabs__panel {
+  order: 2;
+  flex-basis: 100%;
+  /* Without this a long line widens the flex item instead of scrolling. */
+  min-width: 0;
+  display: none;
+}
+
+.code-tabs__radio:checked + .code-tabs__label + .code-tabs__panel {
+  display: block;
+}
+
+.code-tabs__panel pre {
+  margin: 0;
+  border-top-left-radius: 0;
+}
+
+/* ------------------------------------------------------- breadcrumb and index */
+
+.breadcrumb {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li + li::before {
+  content: "/";
+  margin-right: var(--space-2);
+  color: var(--color-line);
+}
+
+.toc {
+  margin-top: var(--space-6);
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+}
+
+.toc ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.1em;
+}
+
+.toc a {
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+/* The heading's own anchor: always present, quiet, and never only on hover.
+   Its glyph is drawn here because the link carries no text of its own, so the
+   heading's text — and the "on this page" list built from it — stays clean. */
+.heading-anchor {
+  margin-left: var(--space-2);
+  color: var(--color-ink-soft);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.heading-anchor::after {
+  content: "#";
+}
+
+.heading-anchor:hover,
+.heading-anchor:focus-visible {
+  color: var(--color-accent);
+}
+
+/* ---------------------------------------------------------------- pager */
+
+.doc-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: var(--border);
+}
+
+.doc-pager__link {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.doc-pager__link:hover {
+  border-color: var(--color-accent);
+}
+
+.doc-pager__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.doc-pager__section {
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.doc-pager__label {
+  font-weight: 650;
+}
+
+@media (max-width: 40rem) {
+  .doc-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .doc-pager__link--next {
+    grid-column: 1;
+  }
+}
+
+/* ------------------------------------------------------------------- licence */
+
+.license-text {
+  max-width: var(--measure);
+  overflow-x: auto;
+  padding: var(--space-5);
+  background: var(--color-paper-sunken);
+  border: var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* -------------------------------------------------------------------- footer */
+
+.site-footer {
+  margin-top: var(--space-8);
+  border-top: var(--border);
+  padding-block: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: var(--color-ink-soft);
+}
+
+.site-footer a:hover {
+  color: var(--color-ink);
+}
+
+.site-footer__note {
+  margin: var(--space-3) 0 0;
+}

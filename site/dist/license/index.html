@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>License and notices · Ixaya Manager</title><meta name="description" content="MIT for Manager, plus the notices for the bundled third-party components, each with its holder and its license."><link rel="canonical" href="https://manager.ixaya.org/license"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="License and notices"><meta property="og:description" content="MIT for Manager, plus the notices for the bundled third-party components, each with its holder and its license."><meta property="og:url" content="https://manager.ixaya.org/license"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="license-and-notices">License and notices</h1>
+<h2 id="manager">Manager<a class="heading-anchor" href="#manager" aria-label="Link to this section: Manager"></a></h2>
+<p>Manager is released under the <strong>MIT license</strong>. The full text is in the <code>LICENSE</code> file at the root of the
+repository, and it reads:</p>
+<pre><code>MIT License
+
+Copyright (c) 2018 Ixaya
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</code></pre>
+<h2 id="the-framework-base">The framework base<a class="heading-anchor" href="#the-framework-base" aria-label="Link to this section: The framework base"></a></h2>
+<p>The package requires <code>nielbuys/framework</code> <code>^3.1.25</code> — a maintained fork of CodeIgniter 3 — so a project
+installs that base alongside Manager. It is MIT licensed, and the license text in that fork reads
+<code>Copyright (c) 2019 - 2022, CodeIgniter Foundation</code>
+(<a href="https://github.com/NielBuys/CodeIgniter/blob/3.1-stable/license.txt">license.txt in the fork</a>).</p>
+<h2 id="bundled-third-party-components">Bundled third-party components<a class="heading-anchor" href="#bundled-third-party-components" aria-label="Link to this section: Bundled third-party components"></a></h2>
+<p>Manager distributes the following components inside <code>system/third_party/</code>. Each file keeps its original
+header, unmodified: where the upstream shipped the full license text it is still there, and where it
+shipped a <code>@license</code> tag that tag is still there, backed by the package <code>LICENSE</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Files</th>
+<th>Holder</th>
+<th>License</th>
+<th>Upstream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modular Extensions – HMVC (MX) 5.5</td>
+<td><code>MX/Base.php</code>, <code>Ci.php</code>, <code>Config.php</code>, <code>Controller.php</code>, <code>Lang.php</code>, <code>Loader.php</code>, <code>Modules.php</code>, <code>Router.php</code></td>
+<td>© 2015 Wiredesignz (<code>Lang.php</code> carries © 2011)</td>
+<td>MIT, full text in each file</td>
+<td>The original project’s repository no longer resolves, so there is no live upstream to link</td>
+</tr>
+<tr>
+<td>Ion Auth</td>
+<td><code>BE/Ion_auth.php</code>, <code>BE/Ion_auth_model.php</code></td>
+<td>Ben Edmunds, Phil Sturgeon, Benoit VRIGNAUD; backported to this stack by Ixaya</td>
+<td>MIT</td>
+<td><a href="https://github.com/benedmunds/CodeIgniter-Ion-Auth">benedmunds/CodeIgniter-Ion-Auth</a></td>
+</tr>
+<tr>
+<td>REST server</td>
+<td><code>REST_Controller.php</code>, <code>RestServer/Rest_key_model.php</code></td>
+<td>Phil Sturgeon, Chris Kacerguis</td>
+<td>MIT</td>
+<td><a href="https://github.com/chriskacerguis/codeigniter-restserver">chriskacerguis/codeigniter-restserver</a></td>
+</tr>
+<tr>
+<td>REST server, response formatting</td>
+<td><code>RestServer/Format.php</code></td>
+<td>Phil Sturgeon, Chris Kacerguis, @softwarespot</td>
+<td>DBAD, the tag its upstream 3.0.0 carried</td>
+<td><a href="https://github.com/chriskacerguis/codeigniter-restserver">chriskacerguis/codeigniter-restserver</a></td>
+</tr>
+<tr>
+<td>Tettei Seeder</td>
+<td><code>Tettei/Seeder.php</code></td>
+<td>© 2015 Kenji Suzuki</td>
+<td>BSD 3-Clause</td>
+<td><a href="https://github.com/kenjis/codeigniter-tettei-apps">kenjis/codeigniter-tettei-apps</a></td>
+</tr>
+</tbody>
+</table>
+<p>Fifteen files live under <code>system/third_party/</code>. Fourteen carry a declared author and license. The
+exception is <code>MX/Migration.php</code>, which carries no third-party header because it is not third-party code:
+it is the framework’s own <code>CI_Migration</code> extension for multi-connection, per-module migrations, kept in
+that directory for the load path, not for attribution.</p>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

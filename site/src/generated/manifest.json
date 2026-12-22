@@ -1,0 +1,749 @@
+{
+  "site": {
+    "name": "Ixaya Manager",
+    "url": "https://manager.ixaya.org",
+    "defaultLocale": "en",
+    "product": "Manager",
+    "repository": "https://github.com/Ixaya/Manager"
+  },
+  "locales": [
+    {
+      "code": "en",
+      "label": "English",
+      "published": true
+    }
+  ],
+  "version": null,
+  "versionedRoot": null,
+  "pages": [
+    {
+      "key": "demo",
+      "route": "/demo",
+      "lang": "en",
+      "title": "Demo: what a fresh project answers",
+      "description": "The page, the headers and the API answers a new Manager project returns before you write a line of code — captured on a real instance, nothing simulated.",
+      "navLabel": "Demo",
+      "order": 8,
+      "gates": [
+        {
+          "card": "t_cd9acb78",
+          "text": "the landing page these captures show ships with the next release; publish /demo only together with it"
+        }
+      ]
+    },
+    {
+      "key": "home",
+      "route": "/",
+      "lang": "en",
+      "title": "PHP 8.3 HMVC framework with API engines and agent skills built in.",
+      "description": "HMVC for PHP 8.3: server-rendered pages, REST controllers with an error contract, and 11 agent skills shipped in the package.",
+      "navLabel": "Overview",
+      "order": 1,
+      "gates": []
+    },
+    {
+      "key": "how-it-works",
+      "route": "/how-it-works",
+      "lang": "en",
+      "title": "How Manager works",
+      "description": "How the package attaches to a project, how a framework class becomes your subclass, how a request travels, and how modules own their data.",
+      "navLabel": "How it works",
+      "order": 2,
+      "gates": []
+    },
+    {
+      "key": "license",
+      "route": "/license",
+      "lang": "en",
+      "title": "License and notices",
+      "description": "MIT for Manager, plus the notices for the bundled third-party components, each with its holder and its license.",
+      "navLabel": "License",
+      "order": 7,
+      "gates": [
+        {
+          "card": "t_bf9c24a7",
+          "text": "this page can only be published once LICENSE is committed to the repository. As of 2026-12-09 the file exists in the working tree but is untracked (`git status` shows `?? LICENSE`), and https://github.com/Ixaya/Manager/blob/master/LICENSE still answers 404. Notices measured at 8871cd1 (2.4.3 + 17 commits); `git diff --stat 2.4.3..HEAD -- system/third_party` is empty, so they hold for the 2.4.3 tag as well."
+        }
+      ]
+    },
+    {
+      "key": "manager-ui-react",
+      "route": "/manager-ui-react",
+      "lang": "en",
+      "title": "Manager UI for React 19",
+      "description": "The components of Ixaya Manager in React 19 — the same API, tokens and stylesheet as the Vue package, with a gallery that measures both.",
+      "navLabel": "Manager UI React",
+      "order": 71,
+      "gates": []
+    },
+    {
+      "key": "manager-ui-vue",
+      "route": "/manager-ui-vue",
+      "lang": "en",
+      "title": "Manager UI for Vue 3",
+      "description": "The components of Ixaya Manager in Vue 3 — module slots, permissions, the four states and the REST error envelope — with a live gallery.",
+      "navLabel": "Manager UI",
+      "order": 70,
+      "gates": []
+    },
+    {
+      "key": "modules-contract",
+      "route": "/modules/contract",
+      "lang": "en",
+      "title": "Module contract v1",
+      "description": "What contract v1 adds: a module.json read without executing code, declared versions, declared table prefixes, and a stable surface for packages.",
+      "navLabel": "Module contract",
+      "order": 6,
+      "gates": []
+    },
+    {
+      "key": "modules",
+      "route": "/modules",
+      "lang": "en",
+      "title": "Modules",
+      "description": "What a module is in Manager, how a module package is installed and enabled, what the module contract guarantees, and which modules ship in the package today.",
+      "navLabel": "Modules",
+      "order": 5,
+      "gates": []
+    },
+    {
+      "key": "playground",
+      "route": "/playground",
+      "lang": "en",
+      "title": "Playground: try it before installing",
+      "description": "Replay the answers a real Manager instance returns, validate your module.json against contract 1, and generate a module skeleton — in the browser.",
+      "navLabel": "Playground",
+      "order": 9,
+      "gates": []
+    },
+    {
+      "key": "start",
+      "route": "/start",
+      "lang": "en",
+      "title": "Start: install Manager and serve a page",
+      "description": "Require the package, scaffold the project, create the instance files, build the stack, migrate, and a request that answers 200.",
+      "navLabel": "Start",
+      "order": 3,
+      "gates": [
+        {
+          "card": "t_388b2f7f",
+          "text": "every command below is transcribed from system/docs/setup.md (sections 1-2, 5, 7-9 and 11). It was NOT executed by the author of this copy: this container has no PHP and no reachable Docker daemon. Publish this page only after the commands have been run in one pass with the output pasted, per MAPA-SITIO §7.4."
+        }
+      ]
+    },
+    {
+      "key": "tutorials",
+      "route": "/tutorials",
+      "lang": "en",
+      "title": "Tutorials",
+      "description": "Tutorials in order, each ending in something that runs: a page, a module, a table, REST, permissions, sessions, tenancy, cache, CLI, deploy and tests.",
+      "navLabel": "Tutorials",
+      "order": 4,
+      "gates": [
+        {
+          "card": "site build",
+          "text": "render the table from the `tutorials` array in frontmatter. Each row is `number | title | builds | minutes + \" min\" | requires`, following MAPA-SITIO §2.4. Render only rows whose document exists at sample/docs/tutorials/{slug}.md, so a row whose tutorial is not written yet stays out of the table. `minutes` values are reading-plus-running estimates, not measurements."
+        }
+      ]
+    }
+  ],
+  "nav": [
+    {
+      "route": "/how-it-works",
+      "label": "How it works"
+    },
+    {
+      "route": "/start",
+      "label": "Start"
+    },
+    {
+      "route": "/tutorials",
+      "label": "Tutorials"
+    },
+    {
+      "route": "/docs",
+      "label": "Docs"
+    },
+    {
+      "route": "/modules",
+      "label": "Modules"
+    },
+    {
+      "route": "/demo",
+      "label": "Demo"
+    },
+    {
+      "route": "/playground",
+      "label": "Playground"
+    },
+    {
+      "route": "/manager-ui-vue",
+      "label": "Manager UI"
+    },
+    {
+      "route": "/manager-ui-react",
+      "label": "Manager UI React"
+    }
+  ],
+  "routes": [
+    "/",
+    "/demo",
+    "/docs",
+    "/docs/admin-template",
+    "/docs/design-tokens",
+    "/docs/frontend-block",
+    "/docs/guides/api-practices",
+    "/docs/guides/auth",
+    "/docs/guides/cache-and-websockets",
+    "/docs/guides/cli-and-modules",
+    "/docs/guides/code-style",
+    "/docs/guides/docker-and-ops",
+    "/docs/guides/helpers-and-libraries",
+    "/docs/guides/migrations",
+    "/docs/guides/models",
+    "/docs/guides/pages-and-forms",
+    "/docs/guides/probes",
+    "/docs/guides/rest-endpoints",
+    "/docs/modules",
+    "/docs/modules/monorepo",
+    "/docs/support",
+    "/docs/templates",
+    "/docs/templates-site-portal",
+    "/docs/use-cases/admin-panel",
+    "/docs/use-cases/own-module",
+    "/docs/use-cases/site-with-forms",
+    "/docs/use-cases/token-api",
+    "/how-it-works",
+    "/license",
+    "/manager-ui-react",
+    "/manager-ui-vue",
+    "/modules",
+    "/modules/contract",
+    "/playground",
+    "/registry",
+    "/start",
+    "/tutorials",
+    "/tutorials/01-first-page",
+    "/tutorials/02-first-module",
+    "/tutorials/03-first-migration",
+    "/tutorials/04-first-endpoint",
+    "/tutorials/05-typed-model",
+    "/tutorials/06-users-and-groups",
+    "/tutorials/07-background-jobs"
+  ],
+  "documents": [
+    {
+      "id": "/modules/contract",
+      "route": "/modules/contract",
+      "label": "Module contract v1",
+      "title": "Module contract v1",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/01-first-page",
+      "route": "/tutorials/01-first-page",
+      "label": "01-first-page",
+      "title": "Up and running: serve your first page",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/02-first-module",
+      "route": "/tutorials/02-first-module",
+      "label": "02-first-module",
+      "title": "Your first module",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/03-first-migration",
+      "route": "/tutorials/03-first-migration",
+      "label": "03-first-migration",
+      "title": "Your first table and its migration",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/04-first-endpoint",
+      "route": "/tutorials/04-first-endpoint",
+      "label": "04-first-endpoint",
+      "title": "Your first REST endpoint",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/05-typed-model",
+      "route": "/tutorials/05-typed-model",
+      "label": "05-typed-model",
+      "title": "A typed model: CRUD with the base model",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/06-users-and-groups",
+      "route": "/tutorials/06-users-and-groups",
+      "label": "06-users-and-groups",
+      "title": "Users, groups and permissions",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/tutorials/07-background-jobs",
+      "route": "/tutorials/07-background-jobs",
+      "label": "07-background-jobs",
+      "title": "Background jobs and cron",
+      "kind": "doc",
+      "nav": null
+    },
+    {
+      "id": "/docs/admin-template",
+      "route": "/docs/admin-template",
+      "label": "Backoffice template",
+      "title": "The default backoffice template",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/design-tokens",
+      "route": "/docs/design-tokens",
+      "label": "Design tokens",
+      "title": "Design tokens",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/frontend-block",
+      "route": "/docs/frontend-block",
+      "label": "Module registry",
+      "title": "Module interfaces and the registry",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/guides/api-practices",
+      "route": "/docs/guides/api-practices",
+      "label": "API practices",
+      "title": "API practices",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/auth",
+      "route": "/docs/guides/auth",
+      "label": "Authentication",
+      "title": "Authentication, sessions and API keys",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/cache-and-websockets",
+      "route": "/docs/guides/cache-and-websockets",
+      "label": "Cache and websockets",
+      "title": "Cache and websockets",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/cli-and-modules",
+      "route": "/docs/guides/cli-and-modules",
+      "label": "CLI and modules",
+      "title": "CLI commands, background jobs and modules",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/code-style",
+      "route": "/docs/guides/code-style",
+      "label": "Code style",
+      "title": "Code style and the two gates",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/docker-and-ops",
+      "route": "/docs/guides/docker-and-ops",
+      "label": "Docker and operations",
+      "title": "Docker and operations",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/helpers-and-libraries",
+      "route": "/docs/guides/helpers-and-libraries",
+      "label": "Helpers and libraries",
+      "title": "Helpers and libraries",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/migrations",
+      "route": "/docs/guides/migrations",
+      "label": "Migrations",
+      "title": "Schema changes and migrations",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/models",
+      "route": "/docs/guides/models",
+      "label": "Models",
+      "title": "Models and database access",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/pages-and-forms",
+      "route": "/docs/guides/pages-and-forms",
+      "label": "Pages and forms",
+      "title": "Pages, views and forms",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/probes",
+      "route": "/docs/guides/probes",
+      "label": "Live probes",
+      "title": "Live probes",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/guides/rest-endpoints",
+      "route": "/docs/guides/rest-endpoints",
+      "label": "REST endpoints",
+      "title": "REST endpoints",
+      "kind": "doc",
+      "nav": "guides"
+    },
+    {
+      "id": "/docs/modules/monorepo",
+      "route": "/docs/modules/monorepo",
+      "label": "Adding a module",
+      "title": "Where a module is written",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/modules",
+      "route": "/docs/modules",
+      "label": "Module catalogue",
+      "title": "Module catalogue",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/support",
+      "route": "/docs/support",
+      "label": "Support",
+      "title": "Support matrix",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/templates-site-portal",
+      "route": "/docs/templates-site-portal",
+      "label": "Site and portal",
+      "title": "The public site and the customer area",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/templates",
+      "route": "/docs/templates",
+      "label": "Templates",
+      "title": "Templates and the slot contract",
+      "kind": "doc",
+      "nav": "reference"
+    },
+    {
+      "id": "/docs/use-cases/admin-panel",
+      "route": "/docs/use-cases/admin-panel",
+      "label": "Admin panel",
+      "title": "Use case: a backend with an admin panel",
+      "kind": "doc",
+      "nav": "use-cases"
+    },
+    {
+      "id": "/docs/use-cases/own-module",
+      "route": "/docs/use-cases/own-module",
+      "label": "Own module",
+      "title": "Use case: your own module, packaged and versioned",
+      "kind": "doc",
+      "nav": "use-cases"
+    },
+    {
+      "id": "/docs/use-cases/site-with-forms",
+      "route": "/docs/use-cases/site-with-forms",
+      "label": "Site with forms",
+      "title": "Use case: a site with pages and forms",
+      "kind": "doc",
+      "nav": "use-cases"
+    },
+    {
+      "id": "/docs/use-cases/token-api",
+      "route": "/docs/use-cases/token-api",
+      "label": "Token API",
+      "title": "Use case: an API with token authorization and no session",
+      "kind": "doc",
+      "nav": "use-cases"
+    }
+  ],
+  "docs": [
+    {
+      "route": "/docs/guides/auth",
+      "label": "Authentication",
+      "title": "Authentication, sessions and API keys",
+      "summary": "Login, the first admin credential, sessionless sign-in that returns a key, password reset by single-use code, and the invariants a cleanup must not remove.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/models",
+      "label": "Models",
+      "title": "Models and database access",
+      "summary": "One base class for every table: connection selection, tenant scoping, soft deletes, write stamps, and a failure signal that separates no rows from a bad query.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/migrations",
+      "label": "Migrations",
+      "title": "Schema changes and migrations",
+      "summary": "Typed columns that translate across engines, versioned per module, and a dry run before anything runs: how a table is created, altered and rolled back.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/rest-endpoints",
+      "label": "REST endpoints",
+      "title": "REST endpoints",
+      "summary": "Controllers under controllers/api/, an API key checked before your code runs, permission gating by group, and one response envelope for every answer.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/pages-and-forms",
+      "label": "Pages and forms",
+      "title": "Pages, views and forms",
+      "summary": "Web controllers, the layout every page renders inside, the four views the scaffold ships, and how a submitted form answers without losing the user's input.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/helpers-and-libraries",
+      "label": "Helpers and libraries",
+      "title": "Helpers and libraries",
+      "summary": "The utility functions and libraries the framework already ships, how to load them by name, and how to override one for a project.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/cache-and-websockets",
+      "label": "Cache and websockets",
+      "title": "Cache and websockets",
+      "summary": "Keep expensive results in the framework cache driver and push progress to a connected browser over a signed channel.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/cli-and-modules",
+      "label": "CLI and modules",
+      "title": "CLI commands, background jobs and modules",
+      "summary": "How a Manager project runs terminal commands, cron jobs and background work, and how feature code is organised into modules that load each other.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/code-style",
+      "label": "Code style",
+      "title": "Code style and the two gates",
+      "summary": "How code in a Manager project is typed, documented and formatted, and the two commands that must pass before a change is finished.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/docker-and-ops",
+      "label": "Docker and operations",
+      "title": "Docker and operations",
+      "summary": "Run the stack through docker_manage.sh: instances, database profiles, bind flags, commands inside a container, and the log channels.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/probes",
+      "label": "Live probes",
+      "title": "Live probes",
+      "summary": "Verify a behavioral change against a running instance with a throwaway controller in a gitignored module, called with a real API key.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/guides/api-practices",
+      "label": "API practices",
+      "title": "API practices",
+      "summary": "The error contract as this repository defines it, how change travels across releases, pagination that stays stable, and writes that survive a retry.",
+      "kind": "doc",
+      "section": "guides"
+    },
+    {
+      "route": "/docs/use-cases/admin-panel",
+      "label": "Admin panel",
+      "title": "Use case: a backend with an admin panel",
+      "summary": "Staff sign in on pages, manage records through a JSON API, and see only what their group allows — one module, one table, two front doors.",
+      "kind": "doc",
+      "section": "use-cases"
+    },
+    {
+      "route": "/docs/use-cases/token-api",
+      "label": "Token API",
+      "title": "Use case: an API with token authorization and no session",
+      "summary": "A JSON service for mobile and machine clients: login without a session, a key handed back once, group gates on the actions that matter, and no cookie anywhere.",
+      "kind": "doc",
+      "section": "use-cases"
+    },
+    {
+      "route": "/docs/use-cases/own-module",
+      "label": "Own module",
+      "title": "Use case: your own module, packaged and versioned",
+      "summary": "A feature that arrives as one directory: its own controllers, models, migrations and views, versioned per connection, and nothing added to the framework.",
+      "kind": "doc",
+      "section": "use-cases"
+    },
+    {
+      "route": "/docs/use-cases/site-with-forms",
+      "label": "Site with forms",
+      "title": "Use case: a site with pages and forms",
+      "summary": "A themed shell, server-rendered pages, a contact form that keeps what the user typed, and the JSON endpoint a script calls instead.",
+      "kind": "doc",
+      "section": "use-cases"
+    },
+    {
+      "route": "/docs/modules",
+      "label": "Module catalogue",
+      "title": "Module catalogue",
+      "summary": "The four modules that ship today, where each one lives, and the only two origins a module can come from — read from master at f43b360.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/modules/monorepo",
+      "label": "Adding a module",
+      "title": "Where a module is written",
+      "summary": "How a first-party module is added to the Ixaya/manager-modules monorepo, gated, released with a tag, and mirrored to its own package repository by the split.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/templates",
+      "label": "Templates",
+      "title": "Templates and the slot contract",
+      "summary": "What a slot is, what a template must declare, how the build refuses a template that leaves one out, and how to write a new template that any module works in.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/admin-template",
+      "label": "Backoffice template",
+      "title": "The default backoffice template",
+      "summary": "Renders nothing from PHP: a static Vue app that learns its navigation, routes and screens from GET /modules/api/registry and mounts bundles behind an integrity check.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/templates-site-portal",
+      "label": "Site and portal",
+      "title": "The public site and the customer area",
+      "summary": "Two templates for the two surfaces that are not the backoffice: one is generated to HTML at build time and indexed, the other is a signed-in surface that is never cached and never indexed.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/design-tokens",
+      "label": "Design tokens",
+      "title": "Design tokens",
+      "summary": "The colour, type, space and motion contract that the Vue and the React implementation of Ixaya Manager both read.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/frontend-block",
+      "label": "Module registry",
+      "title": "Module interfaces and the registry",
+      "summary": "How a module enables its own UI: the frontend block in module.json, the GET /modules/api/registry answer, and the four controls that keep third-party JavaScript safe.",
+      "kind": "doc",
+      "section": "reference"
+    },
+    {
+      "route": "/docs/support",
+      "label": "Support",
+      "title": "Support matrix",
+      "summary": "The database engines, authentication methods and runtime requirements this framework implements, with the file and line each row comes from.",
+      "kind": "doc",
+      "section": "reference"
+    }
+  ],
+  "versions": [],
+  "quickstart": [],
+  "tutorials": [
+    {
+      "id": "/tutorials/01-first-page",
+      "route": "/tutorials/01-first-page",
+      "label": "01-first-page",
+      "title": "Up and running: serve your first page"
+    },
+    {
+      "id": "/tutorials/02-first-module",
+      "route": "/tutorials/02-first-module",
+      "label": "02-first-module",
+      "title": "Your first module"
+    },
+    {
+      "id": "/tutorials/03-first-migration",
+      "route": "/tutorials/03-first-migration",
+      "label": "03-first-migration",
+      "title": "Your first table and its migration"
+    },
+    {
+      "id": "/tutorials/04-first-endpoint",
+      "route": "/tutorials/04-first-endpoint",
+      "label": "04-first-endpoint",
+      "title": "Your first REST endpoint"
+    },
+    {
+      "id": "/tutorials/05-typed-model",
+      "route": "/tutorials/05-typed-model",
+      "label": "05-typed-model",
+      "title": "A typed model: CRUD with the base model"
+    },
+    {
+      "id": "/tutorials/06-users-and-groups",
+      "route": "/tutorials/06-users-and-groups",
+      "label": "06-users-and-groups",
+      "title": "Users, groups and permissions"
+    },
+    {
+      "id": "/tutorials/07-background-jobs",
+      "route": "/tutorials/07-background-jobs",
+      "label": "07-background-jobs",
+      "title": "Background jobs and cron"
+    }
+  ],
+  "contract": {
+    "id": "/modules/contract",
+    "route": "/modules/contract"
+  },
+  "license": {
+    "source": "LICENSE"
+  },
+  "unpublished": [],
+  "errors": [],
+  "notices": [
+    "no release tag at HEAD and SITE_DOC_VERSION is unset: the versioned /docs/v{tag}/ tree and the Docs menu entry are not published",
+    "publication gate on /demo: t_cd9acb78",
+    "publication gate on /license: t_bf9c24a7",
+    "publication gate on /start: t_388b2f7f",
+    "publication gate on /tutorials: site build",
+    "licence text in site/src/content/pages/license.md matches LICENSE"
+  ]
+}

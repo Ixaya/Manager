@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Templates and the slot contract · Ixaya Manager</title><meta name="description" content="What a slot is, what a template must declare, how the build refuses a template that leaves one out, and how to write a new template that any module works in."><link rel="canonical" href="https://manager.ixaya.org/docs/templates"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Templates and the slot contract"><meta property="og:description" content="What a slot is, what a template must declare, how the build refuses a template that leaves one out, and how to write a new template that any module works in."><meta property="og:url" content="https://manager.ixaya.org/docs/templates"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates" aria-current="page">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Templates</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#what-a-slot-is">What a slot is</a></li><li><a href="#the-catalogue">The catalogue</a></li><li><a href="#what-a-template-declares">What a template declares</a></li><li><a href="#how-a-slot-is-declared">How a slot is declared</a></li><li><a href="#how-a-template-asks-the-host-for-data">How a template asks the host for data</a></li><li><a href="#the-gate">The gate</a></li><li><a href="#making-a-new-template">Making a new template</a></li><li><a href="#modules-that-mount-into-slots">Modules that mount into slots</a></li><li><a href="#catalogue">Catalogue</a></li><li><a href="#the-demo">The demo</a></li></ul></nav><h1 id="templates-and-the-slot-contract">Templates and the slot contract</h1>
+<p>A Manager project has one default template and can swap it. That sentence is only true if a
+module written for the default template keeps working in the second one, and that is the whole
+job of this contract: in WordPress a theme and a plugin both invent the same hooks, and changing
+the theme breaks the plugin. Here the hooks have names, the names are in one file, and a
+template that is missing one does not build.</p>
+<h2 id="what-a-slot-is">What a slot is<a class="heading-anchor" href="#what-a-slot-is" aria-label="Link to this section: What a slot is"></a></h2>
+<p>A slot is a <strong>named hole in the template’s armazón</strong> where the host mounts what it was given:
+the header, a navigation column, the strip above the content. The name is the contract. A module
+says <code>admin.nav.secondary</code>; every template of the <code>admin</code> surface has to offer a place with that
+name, wherever it decides to put it on the page.</p>
+<p>A template may lay those places out however it likes — a left column one day, a row of tabs the
+next — because the module never names a position, only a slot.</p>
+<h2 id="the-catalogue">The catalogue<a class="heading-anchor" href="#the-catalogue" aria-label="Link to this section: The catalogue"></a></h2>
+<p>Seven slots for the backoffice, and every one of them is required:</p>
+<table>
+<thead>
+<tr>
+<th>slot</th>
+<th>where</th>
+<th>what is mounted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin.shell.header</code></td>
+<td>page header</td>
+<td>logo, search, user menu</td>
+</tr>
+<tr>
+<td><code>admin.nav.primary</code></td>
+<td>primary navigation</td>
+<td>first-level sections</td>
+</tr>
+<tr>
+<td><code>admin.nav.secondary</code></td>
+<td>secondary navigation</td>
+<td>per-module subsections</td>
+</tr>
+<tr>
+<td><code>admin.content.top</code></td>
+<td>above the content</td>
+<td>notices, breadcrumbs</td>
+</tr>
+<tr>
+<td><code>admin.content.bottom</code></td>
+<td>below the content</td>
+<td>actions, activity</td>
+</tr>
+<tr>
+<td><code>admin.user.menu</code></td>
+<td>user menu</td>
+<td>profile, sessions, sign out</td>
+</tr>
+<tr>
+<td><code>admin.login.aside</code></td>
+<td>login screen</td>
+<td>brand, messages</td>
+</tr>
+</tbody>
+</table>
+<p>The public site requires <code>site.header</code>, <code>site.footer</code>, <code>site.content.top</code> and <code>site.content.bottom</code>;
+the customer area requires <code>portal.nav</code>, <code>portal.content.top</code> and <code>portal.content.bottom</code>.</p>
+<p>The list is a file, <code>contract/template-v1.json</code>, and nothing else repeats it: the templates, the
+modules and the gate all read it from there. Adding a required slot is a new contract version,
+because it invalidates every template written against the old one.</p>
+<h2 id="what-a-template-declares">What a template declares<a class="heading-anchor" href="#what-a-template-declares" aria-label="Link to this section: What a template declares"></a></h2>
+<p>A template is an npm package — <code>@ixaya/manager-template-&lt;slug&gt;</code> — with a manifest beside it:</p>
+<pre><code class="language-json">{
+  "template_contract": 1,
+  "surface": "admin",
+  "entry": "shell/AppShell.html",
+  "slots": ["admin.shell.header", "admin.nav.primary", "…"],
+  "ui": ["Button", "SearchField", "UserMenu"],
+  "data": ["page.title", "user.name", "site.name"],
+  "styles": ["shell/shell.css"],
+  "theme": { "tokens": ["theme/tokens.css"] }
+}
+</code></pre>
+<p><code>template_contract</code> is the version of this document the template was built for. <code>surface</code> decides
+which slots are required. <code>slots</code> is what the template offers; <code>ui</code> is what it consumes from
+<code>@ixaya/manager-ui-vue</code>; <code>data</code> is what it asks the host for. <code>theme.tokens</code> is the <strong>only</strong> file
+allowed to set token values — the theme composes the design tokens, it does not redefine them.</p>
+<h2 id="how-a-slot-is-declared">How a slot is declared<a class="heading-anchor" href="#how-a-slot-is-declared" aria-label="Link to this section: How a slot is declared"></a></h2>
+<p>The template marks the hole with the component the host registers:</p>
+<pre><code class="language-html">&lt;nav class="shell__side" aria-label="Sections"&gt;
+  &lt;TemplateSlot name="admin.nav.primary" /&gt;
+  &lt;TemplateSlot name="admin.nav.secondary" /&gt;
+&lt;/nav&gt;
+</code></pre>
+<p><code>slots</code> in the manifest and the markers in the armazón must say exactly the same thing. A slot
+listed and not marked is a lie the gate catches; a marker for a slot the manifest never listed is
+worse, because nothing knows to fill it.</p>
+<h2 id="how-a-template-asks-the-host-for-data">How a template asks the host for data<a class="heading-anchor" href="#how-a-template-asks-the-host-for-data" aria-label="Link to this section: How a template asks the host for data"></a></h2>
+<p>It never reads the host’s store. It names the values it needs where it needs them:</p>
+<pre><code class="language-html">&lt;h1 class="shell__title" data-host="page.title"&gt;Page title&lt;/h1&gt;
+&lt;span class="shell__user" data-host="user.name"&gt;Reader&lt;/span&gt;
+</code></pre>
+<p>The host fills them. A key used and not declared — or declared and never used — fails the gate, so
+the list in <code>template.json</code> is a real answer to “what does this template need to know?”.</p>
+<h2 id="the-gate">The gate<a class="heading-anchor" href="#the-gate" aria-label="Link to this section: The gate"></a></h2>
+<p><code>validate-template</code> takes a template directory and answers with fourteen rules. It is static: it
+never executes the template, the same way the module registry never executes <code>module.json</code>.</p>
+<pre><code class="language-bash">$ node bin/validate-template.mjs fixtures/template-admin-default
+@ixaya/manager-template-reference-sidebar 0.1.0 — admin template, contract 1
+validate-template: ok — 7 slot(s) offered, 0 error(s)
+</code></pre>
+<p>Remove <code>admin.nav.primary</code> from a template and the build stops with the name of the slot in the
+log, not with a blank region in a customer’s backoffice:</p>
+<pre><code class="language-text">$ node bin/validate-template.mjs &lt;the same template, minus admin.nav.primary&gt;
+@ixaya/manager-template-reference-sidebar 0.1.0 — admin template, contract 1
+  T5: required slot "admin.nav.primary" is not offered by @ixaya/manager-template-reference-sidebar
+validate-template: 1 error(s)
+</code></pre>
+<p>Both blocks are the real output of the reference shell that ships in the contract package — the
+second one is that template with the slot and its marker deleted, and it is also one of the tests.</p>
+<p>What the rules cover, in the order they fire: the package name (T1), the contract declared and
+implemented (T2, T3), the surface (T4), <strong>every required slot present and named one by one</strong> (T5),
+no invented slot and no slot of another surface (T6), declared slots that are marked and marks that
+are declared (T7, T8), the dependency on <code>@ixaya/manager-ui-vue</code> and
+<code>@ixaya/manager-design-tokens</code> (T9), the components it says it consumes actually consumed (T10),
+no vendored copy of either package (T11), no local definition of a consumed component (T12), token
+values only in the theme file (T13), and <code>data-host</code> in step with <code>data</code> (T14).</p>
+<p><code>--json</code> prints the same verdict as a document, including the version ranges the template was
+built against — that is what a project reads to know which templates work with its design system.</p>
+<p>One thing it does not prove: T12 catches a copy that keeps the component’s name. A copy renamed
+<code>MyButton</code> is not mechanically detectable, and no static rule pretends otherwise.</p>
+<h2 id="making-a-new-template">Making a new template<a class="heading-anchor" href="#making-a-new-template" aria-label="Link to this section: Making a new template"></a></h2>
+<ol>
+<li>Create the package <code>@ixaya/manager-template-&lt;slug&gt;</code> with
+<code>@ixaya/manager-ui-vue</code> and <code>@ixaya/manager-design-tokens</code> as peer dependencies.</li>
+<li>Copy the seven slot names of your surface from the catalogue into <code>template.json</code> — all of
+them, or the gate stops you at step 5.</li>
+<li>Write the armazón with one <code>&lt;TemplateSlot name="…" /&gt;</code> per slot, and <code>data-host</code> where the page
+needs a value the host owns.</li>
+<li>Put the visual identity in <code>theme/tokens.css</code> as token values, and the layout in <code>shell/</code>.
+Any component you need comes from <code>@ixaya/manager-ui-vue</code>: duplicating one is refused.</li>
+<li>Run <code>validate-template .</code> in your build. Green there means the template is installable: a module
+that works in the default template mounts in yours without a line of its code changing.</li>
+</ol>
+<h2 id="modules-that-mount-into-slots">Modules that mount into slots<a class="heading-anchor" href="#modules-that-mount-into-slots" aria-label="Link to this section: Modules that mount into slots"></a></h2>
+<p>A module declares the slots it fills in <code>module.json</code>:</p>
+<pre><code class="language-json">{
+  "name": "hello",
+  "slots": {
+    "admin.nav.secondary": "ui/nav.html",
+    "admin.content.top": "ui/notice.html"
+  }
+}
+</code></pre>
+<p>The host resolves those names against the catalogue <strong>before</strong> it loads anything. A module naming
+a slot the catalogue does not have is not loaded at all, and the host says which slot: an absent
+module with a message beats a module mounted halfway. A fragment whose slot <em>this</em> template does not
+offer is skipped and reported; the rest of the module keeps working.</p>
+<p>The declaration is the front half of the change: the framework’s manifest check still lists only
+<code>requires</code>, <code>provides</code>, <code>tables</code> and <code>entrypoint</code> as optional fields, so <code>manager/tools modules verify</code> reports <code>slots</code> as unknown until the registry learns the field — the same release that turns
+the host on. The catalogue is what both sides read, and it already exists.</p>
+<h2 id="catalogue">Catalogue<a class="heading-anchor" href="#catalogue" aria-label="Link to this section: Catalogue"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>License</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ixaya/manager-template-contract</code></td>
+<td>0.1.0</td>
+<td>MIT</td>
+<td><code>npm install --save-dev @ixaya/manager-template-contract</code></td>
+</tr>
+</tbody>
+</table>
+<p>The contract package is the catalogue and the gate, version 0.1.0, MIT. It is not on the public
+registry yet: until it is, the same command runs from the repository —
+<code>node bin/validate-template.mjs &lt;dir&gt;</code>. The default template,
+<code>@ixaya/manager-template-admin</code>, is its own package and repository, and joins this table when that
+repository exists; listing a version of it here before then would be a promise, not a measurement.</p>
+<h2 id="the-demo">The demo<a class="heading-anchor" href="#the-demo" aria-label="Link to this section: The demo"></a></h2>
+<p>The same module — <code>module.json</code>, three fragments, no template-specific code — mounted in two
+templates that share nothing but the slot names:</p>
+<p><img src="/templates/figures/reference-sidebar-1440.png" alt="The reference sidebar template: a header with the brand and the user menu, a left column with the host’s sections and the module’s subsections, the module’s notice above the content, the host’s activity below it."></p>
+<p><img src="/templates/figures/reference-topbar-1440.png" alt="The reference top-bar template: the same module in a dark chrome, the sections in a row, the module’s subsections as tabs under it, the same notice and the same activity list."></p>
+<p>Open them and use them: the checkbox in the frame draws the boundary of every slot, and the strip
+at the bottom is the host’s own report — which fragment went where, and which module it refused.</p>
+<ul>
+<li><a href="/templates/reference-sidebar">Sidebar template, 1440</a> · <a href="/templates/figures/reference-sidebar-375.png">the same at 375</a></li>
+<li><a href="/templates/reference-topbar">Top-bar template, 1440</a> · <a href="/templates/figures/reference-topbar-375.png">the same at 375</a></li>
+<li><a href="/templates/reference-sidebar-login">Sign-in frame, sidebar</a> · <a href="/templates/reference-topbar-login">sign-in frame, top-bar</a></li>
+</ul>
+<p>Two things in those captures are stand-ins, and say so on the page: the token values come from a
+local file because <code>@ixaya/manager-design-tokens</code> is not published yet, and components used as tags
+(<code>&lt;Button&gt;</code>) render inert in a static capture because <code>@ixaya/manager-ui-vue</code> is not published yet.
+The armazón, the slot mounting, the refusal and the data channel are the real code that ships with
+the contract package.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/modules/monorepo" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Adding a module</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/admin-template" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Backoffice template</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

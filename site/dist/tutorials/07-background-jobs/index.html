@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Background jobs and cron · Ixaya Manager</title><meta name="description" content="Start a command that takes seconds from a request that answers in milliseconds, keep its output in a log of its own, and see how a failure inside it stays…"><link rel="canonical" href="https://manager.ixaya.org/tutorials/07-background-jobs"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Background jobs and cron"><meta property="og:description" content="Start a command that takes seconds from a request that answers in milliseconds, keep its output in a log of its own, and see how a failure inside it stays…"><meta property="og:url" content="https://manager.ixaya.org/tutorials/07-background-jobs"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials" aria-current="page">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/tutorials">Tutorials</a></li><li aria-current="page">07-background-jobs</li></ol></nav><h1 id="background-jobs-and-cron">Background jobs and cron</h1>
+<p>Start a command that takes seconds from a request that answers in milliseconds,
+keep its output in a log of its own, and see how a failure inside it stays
+visible.</p>
+<p>This assumes <code>04-first-endpoint.md</code> (a key in <code>X-API-KEY</code>) and
+<code>05-typed-model.md</code> (the <code>message</code> model the job writes through).</p>
+<h2 id="a-cli-controller-is-a-controller">A CLI controller is a controller<a class="heading-anchor" href="#a-cli-controller-is-a-controller" aria-label="Link to this section: A CLI controller is a controller"></a></h2>
+<p>The command is a controller like any other, with one base class difference: it
+does not answer HTTP at all.</p>
+<p><code>application/modules/hello/controllers/Work.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Work extends APP_Cli_Controller
+{
+	public function run(string $seconds = '5'): void
+	{
+		$seconds = max(1, min(30, (int) $seconds));
+
+		echo date('Y-m-d H:i:s') . ' hello/work started (' . $seconds . 's)' . PHP_EOL;
+
+		sleep($seconds);
+
+		$this-&gt;load-&gt;model('hello/message');
+		$id = $this-&gt;message-&gt;create('Background job finished at ' . date('Y-m-d H:i:s'));
+
+		echo date('Y-m-d H:i:s') . ' hello/work finished: message ' . (int) $id . PHP_EOL;
+	}
+}
+</code></pre>
+<p><code>APP_Cli_Controller</code>’s constructor checks <code>is_cli()</code> and stops anything else, so
+the URL that would reach this method answers a <code>403</code> before the method exists.
+The class also carries a dispatch guard: an uncaught exception inside <code>run()</code>
+goes to stderr as a labelled block and the process exits <code>1</code>, which is what a
+scheduler reads.</p>
+<p>Run the same command in a shell and it blocks for its full duration — the
+contrast at the end of the tutorial measures it. A request that did that inline
+would hold the connection for as long as the job runs, and a proxy with a
+shorter timeout would cut it and retry, running the job twice. That is the case
+for handing it off.</p>
+<h2 id="1-the-wrapper-a-job-starts">1. The wrapper a job starts<a class="heading-anchor" href="#1-the-wrapper-a-job-starts" aria-label="Link to this section: 1. The wrapper a job starts"></a></h2>
+<p>The helper does not run the command itself: it starts <code>bin/cli_run.sh</code> — the
+same wrapper your own shell runs — from the process serving the request. That
+process is not in your project root: the scaffold’s router (<code>bin/router.php</code>)
+changes into the document root before the front controller loads, and the child
+inherits that directory. So <code>public_path</code> has to be absolute. With the relative
+value the previous tutorials leave in place, the job writes this and dies before
+PHP starts:</p>
+<pre><code class="language-text">Could not open input file: public/index.php
+</code></pre>
+<p>The wrapper ships the paths of the deployment it was written for. This is the
+file with its three paths pointing at your own project:</p>
+<pre><code class="language-text">#!/bin/bash
+
+# Path to php binary
+php_bin="$(command -v php)"
+# Path to website public folder
+public_path="$(cd "$(dirname "$0")/.." &amp;&amp; pwd)/public"
+# Deprecated in most cases: ENVIRONMENT is handled via .env; only use when a custom env file (e.g. .env.dev) is required
+# export CI_ENV=dev
+
+all_args=("$@")
+
+# Replace this shell with nice + php (saves a process)
+exec /bin/nice -n 10 $php_bin -f $public_path/index.php "${all_args[@]}"
+</code></pre>
+<p><code>public_path</code> resolves to your own <code>public/</code> from whichever directory the child
+starts in. The third path is <code>nice</code>, on the last line, and it is the one that
+fails first where a system keeps it somewhere else: the shell reports the
+missing binary and exits <code>127</code> before PHP is reached.</p>
+<pre><code class="language-text">$ bash bin/cli_run.sh manager/health_checks
+bin/cli_run.sh: line 13: /usr/bin/nice: No such file or directory
+$ echo $?
+127
+</code></pre>
+<pre><code class="language-bash">command -v nice
+</code></pre>
+<pre><code class="language-text">/bin/nice
+</code></pre>
+<p>That is why the <code>exec</code> line above reads <code>/bin/nice</code>: it is the path the
+environment this tutorial was run in has. Where <code>command -v nice</code> prints
+<code>/usr/bin/nice</code> — the shipped default, and the usual case — leave the line
+alone.</p>
+<p>One more value, in <code>.env</code> this time, decides where a job’s output goes. The
+helper logs one file per job under the project’s log root, and <code>MGR_LOG_PATH</code>
+moves that root from beside the project to inside it. From your project root:</p>
+<pre><code class="language-bash">sed -i "s|^MGR_LOG_PATH=.*|MGR_LOG_PATH=$PWD/application/logs|" .env
+sed -n '/^MGR_LOG_PATH/p' .env
+</code></pre>
+<pre><code class="language-text">MGR_LOG_PATH=/app/application/logs
+</code></pre>
+<p><code>mgr_log_path()</code> trims a trailing slash before appending the stream, so <code>…/logs</code>
+and <code>…/logs/</code> are the same value. The file name comes from the URI segments, so
+this job writes <code>application/logs/cli/hello_work_run.log</code>.</p>
+<h2 id="2-the-endpoint-that-queues-it">2. The endpoint that queues it<a class="heading-anchor" href="#2-the-endpoint-that-queues-it" aria-label="Link to this section: 2. The endpoint that queues it"></a></h2>
+<p><code>application/modules/hello/controllers/api/Jobs.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Jobs extends APP_Rest_Controller
+{
+	public function index_get(): void
+	{
+		$this-&gt;load-&gt;model('hello/message');
+
+		$rows = $this-&gt;message-&gt;get_all(fields: 'id, body', limit: 1, order_by: 'id DESC');
+
+		$this-&gt;response([
+			'status' =&gt; 1,
+			'message' =&gt; 'Latest message retrieved.',
+			'response' =&gt; ['latest_message' =&gt; $rows[0] ?? null],
+		], REST_Controller::HTTP_OK);
+	}
+
+	public function index_post(): void
+	{
+		$this-&gt;load-&gt;library('async_exec_lib');
+
+		$this-&gt;async_exec_lib-&gt;cli_run_uri('hello/work/run', [8]);
+
+		$this-&gt;response([
+			'status' =&gt; 1,
+			'message' =&gt; 'Job queued.',
+			'response' =&gt; ['job' =&gt; 'hello/work/run', 'seconds' =&gt; 8],
+		], REST_Controller::HTTP_ACCEPTED);
+	}
+}
+</code></pre>
+<p><code>cli_run_uri($uri, $args)</code> takes the same URI the command line takes, argument
+by argument. Each argument is URL-encoded and then shell-escaped, and the
+wrapper is invoked as <code>nohup … &gt;&gt; &lt;log&gt; 2&gt;&amp;1 &amp;</code>: nothing a caller sends can
+become a second shell command, and the request does not wait for the result. The
+response is <code>202 Accepted</code> — the job was accepted, not completed, which is the
+only honest status for a hand-off.</p>
+<h2 id="3-ask-for-it-and-watch-for-the-mark">3. Ask for it, and watch for the mark<a class="heading-anchor" href="#3-ask-for-it-and-watch-for-the-mark" aria-label="Link to this section: 3. Ask for it, and watch for the mark"></a></h2>
+<pre><code class="language-bash">curl -sS -i -w '\ntime_total=%{time_total}s\n' -H "X-API-KEY: $KEY" \
+  -H 'Accept: application/json' -X POST http://127.0.0.1:8000/hello/api/jobs
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 202 Accepted
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 11:19:33 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"Job queued.","response":{"job":"hello\/work\/run","seconds":8}}
+time_total=0.053869s
+</code></pre>
+<p>Fifty-four milliseconds. The job has not finished — it has just started, in a
+process the request no longer owns. The endpoint that reports the job’s mark
+reads the newest message, so it is <code>null</code> right now:</p>
+<pre><code class="language-bash">curl -sS -H "X-API-KEY: $KEY" -H 'Accept: application/json' \
+  http://127.0.0.1:8000/hello/api/jobs
+</code></pre>
+<pre><code class="language-text">{"status":1,"message":"Latest message retrieved.","response":{"latest_message":null}}
+</code></pre>
+<p>Eight seconds later, the same two commands tell a different story. First the
+mark:</p>
+<pre><code class="language-text">{"status":1,"message":"Latest message retrieved.","response":{"latest_message":{"id":1,"body":"Background job finished at 2026-12-09 05:19:42"}}}
+</code></pre>
+<p>and then the log the helper wrote for it:</p>
+<pre><code class="language-bash">cat application/logs/cli/hello_work_run.log
+</code></pre>
+<pre><code class="language-text">2026-12-09 05:19:34 hello/work started (8s)
+2026-12-09 05:19:42 hello/work finished: message 1
+</code></pre>
+<p>Two lines, one per <code>echo</code>, from a process that ran after the response was sent.
+The row it left is the proof that survives the log rotation:</p>
+<pre><code class="language-bash">psql -h 127.0.0.1 -p 55432 -U tutorial -d tutorial \
+  -c 'select id, body from message where deleted = 0 order by id;'
+</code></pre>
+<pre><code class="language-text"> id |                      body
+----+------------------------------------------------
+  1 | Background job finished at 2026-12-09 05:19:42
+(1 row)
+</code></pre>
+<h2 id="4-the-anti-patterns-this-replaces">4. The anti-patterns this replaces<a class="heading-anchor" href="#4-the-anti-patterns-this-replaces" aria-label="Link to this section: 4. The anti-patterns this replaces"></a></h2>
+<p><strong>Waiting for it inline.</strong> The same command in the foreground, timed:</p>
+<pre><code class="language-bash">/usr/bin/time -f 'wall=%es' bash bin/cli_run.sh hello/work/run 8
+</code></pre>
+<pre><code class="language-text">2026-12-09 05:19:44 hello/work started (8s)
+2026-12-09 05:19:52 hello/work finished: message 2
+wall=8.09s
+</code></pre>
+<p>Eight seconds of wall time, and the shell waited for all of it. Inline in a
+request that is eight seconds of a held connection, a proxy timeout waiting to
+happen, and a retry that runs the job a second time.</p>
+<p><strong><code>exec()</code> by hand.</strong> The shape looks shorter, and every one of these is wrong:</p>
+<pre><code class="language-php">exec('php public/index.php hello/work/run ' . $_POST['seconds']);
+</code></pre>
+<p>An argument from the request is concatenated into a shell command, so a caller
+who controls it controls the shell. The request waits for the whole job, and a
+retry runs it again. There is no log the next person can read, no exit code, and
+no escaping — every one of those is a decision the helper already made.</p>
+<p><strong>A CLI controller without the guard or an exit code.</strong> Take <code>extends CI_Controller</code> instead of <code>APP_Cli_Controller</code> and the same method answers over
+HTTP: the URL does not 403, it <em>runs the job</em> inside a web request, for whoever
+types it, with the web user’s identity. A controller that is meant for a
+scheduler has to say so in its first line of behaviour, not in a comment.</p>
+<p>A failure inside the job, by contrast, is loud. The guard writes the exception
+to the job’s own log and exits <code>1</code>:</p>
+<pre><code class="language-text">2026-12-09 05:19:52 hello/work_option started (1s)
+**ERROR(500)**
+status: 0
+message: ERROR: lastval is not yet defined in this session
+error[heading]: A Database Error Occurred
+error[errno]: 55000/7
+error[file]: vendor/ixaya/manager/system/core/MGR/Model.php
+error[line]: 819
+error[query]: SELECT LASTVAL() AS ins_id
+</code></pre>
+<p>That block came from a version of this job that stored its mark through
+<code>manager_option</code>, a key/value table with no id column: the model’s insert
+succeeded and then asked the database for an insert id that did not exist. The
+process exited <code>1</code>. The final command writes through the <code>message</code> model, whose
+table has one. The point of the block is the shape: a background job that fails
+is a log entry and a non-zero exit, which is what a scheduler or a monitor can
+act on.</p>
+<h2 id="5-the-scheduler-runs-the-same-uri">5. The scheduler runs the same URI<a class="heading-anchor" href="#5-the-scheduler-runs-the-same-uri" aria-label="Link to this section: 5. The scheduler runs the same URI"></a></h2>
+<p>The <code>cron</code> module that ships in the scaffold is a CLI controller called
+<code>Crons_example</code>, and its first line documents the whole contract:</p>
+<pre><code class="language-text">#crontab: */5 * * * * /bin/nice -n 10 /home/example/app/bin/cli_run.sh cron/crons_example/send_example &gt;&gt; /home/example/logs/crons/send_example.log
+</code></pre>
+<p>The scheduler calls the same wrapper with the same URI a request would use: one
+code path, two entries. What changes is only who starts it and where its output
+goes. The example’s own body is a sketch — it loads a model that does not ship —
+so the file to copy is its shape, not its content: read the last processed id
+from <code>manager_option</code>, process a bounded batch, write the new id back, and echo
+one line per run.</p>
+<h2 id="what-you-just-learned">What you just learned<a class="heading-anchor" href="#what-you-just-learned" aria-label="Link to this section: What you just learned"></a></h2>
+<ul>
+<li>A command is a controller that extends <code>APP_Cli_Controller</code>; the base refuses
+HTTP and the dispatch guard turns an exception into stderr plus exit <code>1</code>.</li>
+<li><code>cli_run_uri()</code> starts it with <code>nohup</code>, escaped arguments and one log file per
+job; the request answers <code>202</code> in milliseconds while the work continues.</li>
+<li>The child starts in the document root, not in your project root, so the
+wrapper needs an absolute <code>public_path</code>; <code>MGR_LOG_PATH</code> decides where the
+job’s output lands.</li>
+<li>The mark that proves a job ran belongs in the database, not only in the log.</li>
+<li><code>exec()</code> by hand buys you a shell injection, a blocked request and no exit
+code; a CLI controller without the guard runs the job for anyone with the URL.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><strong>Uploads and attachments</strong> — <code>08</code> turns a <code>multipart/form-data</code> request into a
+stored file with an attachment row and a versioned link, using the same API key
+and the same envelope you have used since <code>04</code>.</p>
+<h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to this section: Reference"></a></h2>
+<ul>
+<li>The <code>mgr-cli-modules</code> skill — CLI controllers in full: the module layout,
+cross-module loading, and the guard.</li>
+<li><code>system/libraries/MGR_Async_exec_lib.php</code> — <code>cli_run_uri()</code>,
+<code>cli_run_lib()</code>, and the log naming.</li>
+<li><code>system/package/modules/manager/controllers/Tools.php</code>, <code>cli_exec</code> — the
+in-process library entry point used in the previous tutorial.</li>
+<li><code>sample/application/modules/cron/controllers/Crons_example.php</code> — the cron
+shape, with its crontab line.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

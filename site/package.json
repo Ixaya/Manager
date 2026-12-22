@@ -1,0 +1,22 @@
+{
+  "name": "ixaya-manager-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/docs.mjs && astro dev",
+    "check": "node scripts/docs.mjs",
+    "build": "node scripts/docs.mjs && astro build && pagefind --site dist && node scripts/check-build.mjs",
+    "preview": "astro preview",
+    "search:build": "pagefind --site dist"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "pagefind": "1.6.0"
+  }
+}

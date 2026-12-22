@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>REST endpoints · Ixaya Manager</title><meta name="description" content="Controllers under controllers/api/, an API key checked before your code runs, permission gating by group, and one response envelope for every answer."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/rest-endpoints"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="REST endpoints"><meta property="og:description" content="Controllers under controllers/api/, an API key checked before your code runs, permission gating by group, and one response envelope for every answer."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/rest-endpoints"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints" aria-current="page">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">REST endpoints</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="rest-endpoints">REST endpoints</h1>
+<p>An endpoint extends <code>APP_Rest_Controller</code> and answers through one envelope, so authentication, HTTP-verb routing,
+content negotiation and the shape of a failure are decided once instead of in each action.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it for anything a client other than a browser session calls: a mobile app, a dashboard, a partner
+integration, a browser page reading JSON. It is also the right home for a small in-page endpoint that today might
+be a JSON response from a web controller.</p>
+<p>It is not the place for pages — those are <a href="/docs/guides/pages-and-forms">pages and forms</a> — and not for a shell
+command, which is <a href="/docs/guides/cli-and-modules">CLI and modules</a>.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="place-the-file-where-routing-expects-it">Place the file where routing expects it<a class="heading-anchor" href="#place-the-file-where-routing-expects-it" aria-label="Link to this section: Place the file where routing expects it"></a></h3>
+<pre><code>application/modules/{module}/controllers/api/{Name}.php
+</code></pre>
+<p>reached at <code>/{module}/api/{name}/{method}</code>. The <code>api</code> path segment is what makes it an endpoint instead of a page.</p>
+<p>Actions are named <code>{action}_{http_verb}</code>:</p>
+<pre><code>index_get       GET  /billing/api/invoices
+show_get        GET  /billing/api/invoices/show?id=1
+create_post     POST /billing/api/invoices/create
+update_post     POST /billing/api/invoices/update
+delete_post     POST /billing/api/invoices/delete
+</code></pre>
+<p>Reads are <code>GET</code>; everything that changes something is <code>POST</code>. <code>PUT</code> and <code>DELETE</code> verbs are not used.</p>
+<p>Name the controller in the plural — <code>Invoices</code>, not <code>Invoice</code>. A <code>Invoice</code> model and an <code>Invoice</code> controller in the
+same module are two classes with one name, which is a collision, not a style preference.</p>
+<h3 id="let-the-base-class-check-the-key">Let the base class check the key<a class="heading-anchor" href="#let-the-base-class-check-the-key" aria-label="Link to this section: Let the base class check the key"></a></h3>
+<pre><code class="language-php">class Invoices extends APP_Rest_Controller
+{
+    public function __construct()
+    {
+        parent::__construct();   // the key check runs here
+    }
+
+    public function index_get(): void
+    {
+        // ...
+    }
+}
+</code></pre>
+<p>By default every request must carry a valid key in the <code>X-API-KEY</code> header, checked against the keys table inside
+the constructor. That single step also fills in the caller: <code>$this-&gt;user_id</code> is the key’s user and
+<code>$this-&gt;logged_in_level</code> its highest group level, and the user row gets <code>last_api_date</code> stamped.</p>
+<p>The first credential comes from the one-shot claim on a fresh install:</p>
+<pre><code class="language-bash">bin/cli_run.sh manager/tools/claim_admin
+</code></pre>
+<p>It prints an identity and a generated password once, and only while the seeded admin still carries its factory
+hash. Keep it in a gitignored file. Never seed a user or a key with raw SQL, and never write the factory password
+into a document.</p>
+<p>Clients then get their own key from the model that owns the key table — never by inserting into it:</p>
+<pre><code class="language-php">$this-&gt;load-&gt;model('rest_key_model');
+$key = $this-&gt;rest_key_model-&gt;get_user_key($user_id, $device_uuid);   // newest usable key, or a new one
+if (empty($key)) {
+    $key = $this-&gt;rest_key_model-&gt;add_key(['user_id' =&gt; $user_id], $level, true, $device_uuid);
+}
+</code></pre>
+<h3 id="make-an-endpoint-public-on-purpose-before-the-parent-call">Make an endpoint public on purpose, before the parent call<a class="heading-anchor" href="#make-an-endpoint-public-on-purpose-before-the-parent-call" aria-label="Link to this section: Make an endpoint public on purpose, before the parent call"></a></h3>
+<pre><code class="language-php">public function __construct()
+{
+    $this-&gt;methods['*']['auth_override'] = 'none';   // BEFORE parent::__construct()
+    parent::__construct();
+}
+</code></pre>
+<p>The order is the whole rule. The parent constructor detects the key and reads the override, so an override set
+after it is dead code and the endpoint stays locked. Scope it to one action with the key of the method that runs:
+<code>$this-&gt;methods['index_get']['auth_override'] = 'none';</code>.</p>
+<p>Two values make an endpoint public, and they are not the same thing:</p>
+<ul>
+<li><strong><code>'none'</code></strong> skips the key lookup entirely. Nothing is identified, so <code>user_id</code> and <code>logged_in_level</code> stay empty.</li>
+<li><strong><code>'allow'</code></strong> still reads and looks up the header. An absent, unknown or revoked key passes as anonymous, but a
+valid one identifies the caller.</li>
+</ul>
+<p>Use <code>'allow'</code> for one endpoint that serves anonymous callers and personalizes for signed-in ones, instead of
+shipping a public endpoint and an authenticated twin.</p>
+<p>Login, registration and device pairing are the only legitimate <code>'none'</code> endpoints. Password reset goes through the
+library’s own code-based redemption, never through a path reachable with an email alone.</p>
+<h3 id="gate-by-group-or-level">Gate by group or level<a class="heading-anchor" href="#gate-by-group-or-level" aria-label="Link to this section: Gate by group or level"></a></h3>
+<pre><code class="language-php">public function __construct()
+{
+    $this-&gt;group_methods['*']['level'] = LEVEL_ADMIN;   // minimum group level
+    // $this-&gt;group_methods['*']['group'] = GROUP_ADMIN; // or a named group
+    parent::__construct();
+}
+</code></pre>
+<p>The check runs before the action and before the key is enforced, so a controller that declares it answers <code>401</code>
+first — including to a caller with no key at all: <code>validate_group()</code> fails closed when nothing has identified the
+caller, and <code>logged_in_level</code> stays empty without a key. A gated controller therefore never emits the <code>403</code> of the
+previous section; its first answer is always the gate’s own <code>401</code>.
+If both <code>level</code> and <code>group</code> are set, either one grants access — the gate refuses only when both fail. A per-method
+entry inherits the <code>'*'</code> entry it does not override, so overriding <code>level</code> alone keeps the shared <code>group</code>;
+<code>level = 0</code> and <code>group = 'none'</code> are the two values that opt out completely.</p>
+<p>Inside an action the same checks are available as <code>$this-&gt;validate_level()</code>, <code>$this-&gt;validate_group()</code> and
+<code>$this-&gt;validate_access()</code>.</p>
+<h3 id="load-libraries-where-you-use-them">Load libraries where you use them<a class="heading-anchor" href="#load-libraries-where-you-use-them" aria-label="Link to this section: Load libraries where you use them"></a></h3>
+<p>The constructor runs on every request to the controller. A library or model loaded there is loaded for actions
+that never touch it, so load at the point of use:</p>
+<pre><code class="language-php">public function report_get(): void
+{
+    $this-&gt;load-&gt;library('async_exec_lib');
+}
+</code></pre>
+<h3 id="read-the-request-through-the-controller">Read the request through the controller<a class="heading-anchor" href="#read-the-request-through-the-controller" aria-label="Link to this section: Read the request through the controller"></a></h3>
+<pre><code class="language-php">$this-&gt;get('key')       // query string
+$this-&gt;post('key')      // form or JSON body
+$this-&gt;put('key')
+$this-&gt;delete('key')
+$this-&gt;query('key')     // any of the above
+</code></pre>
+<p>Each accepts <code>null</code> to fetch everything, and a second flag to clean the value.</p>
+<p>List parameters come from one helper, with fallbacks instead of errors:</p>
+<pre><code class="language-php">$p = $this-&gt;build_list_params(default_order_by: 'id', default_order: 'ASC', default_limit: 10);
+// ['page' =&gt; int, 'limit' =&gt; int, 'search' =&gt; string, 'order' =&gt; 'ASC'|'DESC', 'order_by' =&gt; string]
+</code></pre>
+<p>It reads <code>page</code>, <code>limit</code>, <code>search_query</code>, <code>order</code> and <code>order_by</code> from the query string. <code>$this-&gt;get_platform()</code>
+returns <code>0</code> web, <code>1</code> iOS or <code>2</code> Android for a caller that has to be told apart.</p>
+<h3 id="answer-with-response">Answer with <code>response()</code><a class="heading-anchor" href="#answer-with-response" aria-label="Link to this section: Answer with response()"></a></h3>
+<pre><code class="language-php">$this-&gt;response(['status' =&gt; 1, 'message' =&gt; 'Invoice created.', 'response' =&gt; ['id' =&gt; $new_id]], REST_Controller::HTTP_OK);
+</code></pre>
+<p><code>response()</code> serializes, sends and <strong>exits</strong>, so code after it never runs and a guard clause needs no <code>return</code>:</p>
+<pre><code class="language-php">if ($folio === '') {
+    $this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'No data provided, please try again.'], REST_Controller::HTTP_BAD_REQUEST);
+}
+
+// the rest of the method, unindented
+</code></pre>
+<p>Four rules make the envelope predictable:</p>
+<ul>
+<li><strong><code>status</code> answers one question: did the request do what was asked?</strong> <code>1</code> or <code>0</code>, as integers. The <em>kind</em> of
+failure is the HTTP code, never a second tier in the body. The old <code>-1</code> tier is retired: do not emit it and do
+not branch on it.</li>
+<li><strong><code>status</code> and the HTTP class must agree.</strong> <code>1</code> with a 2xx, <code>0</code> with a 4xx or 5xx. Proxies, monitoring, APM and
+retry libraries read the status line and never the body, so a failure answered with <code>200</code> is invisible to all of
+them.</li>
+<li><strong><code>response</code> is the success payload, always an object or an array.</strong> Wrap a single value under a name —
+<code>['id' =&gt; $new_id]</code> — never a bare scalar or a boolean.</li>
+<li><strong>Use the constants</strong>, <code>REST_Controller::HTTP_OK</code>, <code>HTTP_BAD_REQUEST</code>, <code>HTTP_NOT_FOUND</code>, <code>HTTP_UNAUTHORIZED</code>,
+<code>HTTP_INTERNAL_SERVER_ERROR</code> and the rest, rather than bare integers.</li>
+</ul>
+<p>A list keeps its rows under a descriptive key, with <code>total</code> (ignores the search) and <code>filtered</code> (what the search
+matched) as siblings:</p>
+<pre><code class="language-php">$this-&gt;response([
+    'status'   =&gt; 1,
+    'response' =&gt; ['invoices' =&gt; $rows, 'total' =&gt; $total, 'filtered' =&gt; $filtered],
+], REST_Controller::HTTP_OK);
+</code></pre>
+<p>Anything extra joins as another sibling later, so existing keys never change shape.</p>
+<p><code>error</code> is the controller’s own space for detail a client can act on — which fields failed, which record
+conflicted. It is optional, it is an object, and it is exactly as safe in production as <code>message</code> because you chose
+what goes in it. Never put framework internals (class, file, line) in it, and never send <code>error</code> and <code>response</code>
+in the same body.</p>
+<p>The key is shared with the framework. <code>rest_message_field_name</code> ships as <code>error</code>, so the rejections the base class
+writes before your action runs put their <strong>text</strong> under the same name your controller uses for an object. A client
+has to accept both shapes; <a href="/docs/guides/api-practices">API practices</a> spells out which paths emit which.</p>
+<h3 id="do-not-catch-what-cannot-throw">Do not catch what cannot throw<a class="heading-anchor" href="#do-not-catch-what-cannot-throw" aria-label="Link to this section: Do not catch what cannot throw"></a></h3>
+<p>An uncaught exception already comes back as JSON: the framework’s exception handler renders it and logs it,
+answering <code>500</code> with nothing but <code>{status: 0, message: 'An unexpected error occurred.'}</code> — unless the client is
+allowed to see internals. That permission is not the environment: the handler discloses detail on the CLI or
+whenever <code>display_errors</code> is on, which is what the shipped <code>local</code> block turns on, and suppresses it otherwise.
+<code>ENVIRONMENT</code> is not the signal, so a project that turns <code>display_errors</code> on elsewhere does disclose. A <code>4xx</code> is
+never suppressed, in any environment.</p>
+<p>So a <code>try/catch</code> around a call that cannot throw only reimplements a worse version of that: it leaks the raw
+message to the client and skips the disclosure gate. The catch you do need is not for exceptions at all — it is
+for the nullable returns that signal failure:</p>
+<pre><code class="language-php">$count = $this-&gt;invoice-&gt;count_all();
+if ($count === null) {   // a failed query, not an empty table
+    $this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'Failed to load the dashboard.'], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
+}
+</code></pre>
+<p>When something genuinely can throw, catch <code>Exception</code>, answer the specific code and log through
+<code>mgr_process_exception($e)</code>.</p>
+<h3 id="keep-secrets-out-of-the-request-log">Keep secrets out of the request log<a class="heading-anchor" href="#keep-secrets-out-of-the-request-log" aria-label="Link to this section: Keep secrets out of the request log"></a></h3>
+<p>A logged request stores the messed parameters as JSON, with the value of every protected name replaced by <code>***</code> —
+at any depth, whatever the value holds. The protected names are the union of four layers that only add: the
+configured key header name, <code>authorization</code> and <code>cookie</code> as a floor in code; the project list
+(<code>REST_LOGS_PARAMS_PROTECTED</code>, <code>password</code> by default); <code>$this-&gt;methods['*']['log_protect']</code> for a whole
+controller; and <code>$this-&gt;methods['{method}_{verb}']['log_protect']</code> for one action.</p>
+<p>Declare a secret where it is sensitive. A reset code, a current password or a device token belongs in that
+controller’s <code>log_protect</code>, set in the constructor before the parent call:</p>
+<pre><code class="language-php">$this-&gt;methods['password_post']['log_protect'] = ['old_password', 'code'];
+</code></pre>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Three requests, in this order, because they prove three different things:</p>
+<ol>
+<li><strong>With a valid key, the happy path:</strong> <code>200</code> and <code>status: 1</code> with the payload under <code>response</code>.</li>
+<li><strong>Without the header:</strong> <code>403</code>, not <code>401</code>, with the framework’s own body —
+<code>{"status":false,"error":"Invalid API key "}</code>. That body comes from the key check itself: it answers
+<code>HTTP_FORBIDDEN</code>, writes the text under <code>error</code> (the shipped <code>rest_message_field_name</code>) with <code>status</code> as the
+boolean <code>false</code>, and the trailing space is the empty key landing on the <code>%s</code> of the language line. This is the
+default case, because a new endpoint declares no gate. It is the framework refusing an unauthenticated call,
+not evidence that authentication works — which is why step 1 exists.</li>
+<li><strong>With a valid key that does not clear the controller’s gate:</strong> <code>401</code>, written by the gate rather than by the
+key check — <code>{"status":0,"message":"User level not authorized"}</code> for <code>group_methods</code> with a <code>level</code>,
+<code>...User group not authorized...</code> with a <code>group</code>, and <code>...User not authorized...</code> when both axes are declared.
+The gate writes <code>status</code> and <code>message</code> literally instead of the configured field names, and <code>0</code> instead of
+<code>false</code>, so the two rejection paths do not share a body. A client that hardcodes one of them breaks on the other.</li>
+</ol>
+<p>Then break something on purpose: pass a column that does not exist in <code>order_by</code> and confirm the answer is a <code>4xx</code>
+with <code>status: 0</code>, not a <code>200</code> carrying an empty list. A failure that answers <code>200</code> is the defect this envelope
+exists to prevent.</p>
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>every request is refused with <code>403</code> although the override is set</td>
+<td>the override runs after <code>parent::__construct()</code></td>
+<td>move it before</td>
+</tr>
+<tr>
+<td>a public endpoint still rejects a request</td>
+<td><code>auth_override</code> was scoped to a key that does not resolve</td>
+<td>key it by the method that runs, <code>{action}_{verb}</code></td>
+</tr>
+<tr>
+<td><code>user_id</code> is empty on a public endpoint</td>
+<td><code>'none'</code> skips the lookup</td>
+<td>use <code>'allow'</code>, which identifies when a key is present</td>
+</tr>
+<tr>
+<td>code after <code>response()</code> still executes</td>
+<td><code>response()</code> exits — the code was inside another branch</td>
+<td>return early, or drop the <code>else</code></td>
+</tr>
+<tr>
+<td>the body says failure and the status line says <code>200</code></td>
+<td>the HTTP code was not passed</td>
+<td>pass the matching constant</td>
+</tr>
+<tr>
+<td><code>success: true</code> in the body</td>
+<td>an ad-hoc envelope</td>
+<td>the keys are <code>status</code>, <code>message</code>, <code>response</code></td>
+</tr>
+<tr>
+<td>a bare string arrives where the client expects an object</td>
+<td>a scalar was passed as <code>response</code></td>
+<td>wrap it: <code>['id' =&gt; $id]</code></td>
+</tr>
+<tr>
+<td>the raw exception message reaches a client</td>
+<td>a <code>try/catch</code> around code that cannot throw</td>
+<td>drop the catch, or answer the specific code and log</td>
+</tr>
+<tr>
+<td>a non-empty response with an empty list</td>
+<td><code>null</code> was checked with <code>empty()</code></td>
+<td>compare with <code>=== null</code></td>
+</tr>
+<tr>
+<td>a password or token appears in the request log</td>
+<td>the name is not protected</td>
+<td>add it to the matching <code>log_protect</code></td>
+</tr>
+<tr>
+<td><code>405</code> on a <code>PUT</code> or <code>DELETE</code></td>
+<td>only <code>GET</code> and <code>POST</code> are used</td>
+<td>rename the action to <code>{action}_post</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><a href="/docs/guides/api-practices">API practices</a> takes the envelope further: versioning, pagination, idempotency and
+what must never reach an endpoint. The model behind a list endpoint is
+<a href="/docs/guides/models">models and database access</a>, and the authentication flow around the key lives in
+<a href="/docs/guides/auth">authentication</a>. The shipped reference controller, action by action, is
+<code>sample/application/modules/admin/controllers/api/Sysusers.php</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/migrations" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Migrations</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/pages-and-forms" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Pages and forms</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

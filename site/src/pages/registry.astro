@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import cases from '../data/registry-cases.json';
+---
+
+<BaseLayout
+	title="Registry playground: what a module may mount"
+	description="Replay the six answers GET /modules/api/registry returned on a real instance: a module mounted after the operator authorized it, a module left out, 401 and 403."
+	path="/registry"
+>
+	<article class="registry" id="registry-root">
+		<h1>Registry playground</h1>
+
+		<p class="lead">
+			Six answers <code>GET /modules/api/registry</code> gave on a real instance, one click apart. Every
+			body below is copied byte for byte from that run; the instance itself is not reachable from your
+			browser, so the buttons replay the recording instead of calling it.
+		</p>
+
+		<p class="note">
+			<strong>What is real here.</strong> The status line, the body and the refusal messages are the
+			recorded ones, and the captions say who asked and what the framework did about it. Nothing is
+			simulated: the module named <code>wiki_ui</code>, the four modules that were refused and the
+			three signed-in callers all existed on the instance, with the permissions the captions name.
+		</p>
+
+		<div class="choices" role="group" aria-label="Recorded requests">
+			{
+				cases.map((item, index) => (
+					<button type="button" class="choice" data-case={index} aria-pressed={index === 0 ? 'true' : 'false'}>
+						<span class="badge">{item.status}</span> {item.label}
+					</button>
+				))
+			}
+		</div>
+
+		{
+			cases.map((item, index) => (
+				<section class="exchange" data-panel={index} data-hidden={index === 0 ? 'false' : 'true'}>
+					<p class="run">
+						<span class="prompt" aria-hidden="true">$</span>
+						<code>{item.command}</code>
+					</p>
+					<pre class="response" tabindex="0">{item.response}</pre>
+					<p class="caption">{item.caption}</p>
+				</section>
+			))
+		}
+
+		<p class="next">
+			How the block is declared, which three filters run before a module reaches the answer, and what
+			the host owes a bundle: <a href="/docs/frontend-block">Module interfaces and the registry</a>.
+			The slot names a bundle fills are in <a href="/docs/templates">the slot contract</a>.
+		</p>
+	</article>
+</BaseLayout>
+
+<style>
+	.registry {
+		max-width: var(--measure);
+		margin: 0 auto;
+		padding: var(--space-6) var(--space-4) var(--space-8);
+	}
+	.note {
+		border-left: 3px solid var(--color-accent);
+		background: var(--color-paper-sunken);
+		padding: var(--space-3);
+		font-size: var(--text-sm);
+	}
+	.choices {
+		display: grid;
+		gap: var(--space-2);
+		margin: var(--space-4) 0;
+	}
+	.choice {
+		text-align: left;
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius);
+		background: transparent;
+		color: var(--color-ink);
+		cursor: pointer;
+		font: inherit;
+	}
+	.choice[aria-pressed='true'] {
+		border-color: var(--color-accent);
+		box-shadow: inset 0 0 0 1px var(--color-accent);
+	}
+	.choice:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+	.badge {
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+		margin-right: var(--space-2);
+	}
+	.exchange {
+		margin-top: var(--space-4);
+	}
+	.exchange[data-hidden='true'] {
+		display: none;
+	}
+	.run {
+		display: flex;
+		gap: var(--space-2);
+		background: var(--color-code-surface);
+		color: var(--color-code-ink);
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius) var(--radius) 0 0;
+		margin-bottom: 0;
+		overflow-x: auto;
+	}
+	.prompt {
+		color: var(--color-accent);
+		user-select: none;
+	}
+	.response {
+		background: var(--color-code-surface);
+		color: var(--color-code-ink);
+		padding: var(--space-3);
+		border-radius: 0 0 var(--radius) var(--radius);
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		margin-top: 0;
+		min-height: 4rem;
+		white-space: pre-wrap;
+	}
+	.caption {
+		font-size: var(--text-sm);
+		color: var(--color-ink-soft);
+	}
+	.next {
+		margin-top: var(--space-6);
+		border-top: 1px solid var(--color-line);
+		padding-top: var(--space-4);
+	}
+</style>
+
+<script is:inline src="/site/playground.js" defer></script>

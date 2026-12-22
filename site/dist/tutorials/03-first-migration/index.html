@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your first table and its migration · Ixaya Manager</title><meta name="description" content="Give the hello module a table of its own, created and versioned by a migration that runs unchanged on PostgreSQL and on MariaDB. This assumes…"><link rel="canonical" href="https://manager.ixaya.org/tutorials/03-first-migration"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Your first table and its migration"><meta property="og:description" content="Give the hello module a table of its own, created and versioned by a migration that runs unchanged on PostgreSQL and on MariaDB. This assumes…"><meta property="og:url" content="https://manager.ixaya.org/tutorials/03-first-migration"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials" aria-current="page">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/tutorials">Tutorials</a></li><li aria-current="page">03-first-migration</li></ol></nav><h1 id="your-first-table-and-its-migration">Your first table and its migration</h1>
+<p>Give the <code>hello</code> module a table of its own, created and versioned by a
+migration that runs unchanged on PostgreSQL and on MariaDB.</p>
+<p>This assumes <code>02-first-module.md</code>: the <code>hello</code> module with its controller and
+view.</p>
+<h2 id="where-a-migration-lives">Where a migration lives<a class="heading-anchor" href="#where-a-migration-lives" aria-label="Link to this section: Where a migration lives"></a></h2>
+<pre><code class="language-text">application/modules/{module}/migrations/{connection}/{YmdHis}_{Name}.php
+</code></pre>
+<p>A migration belongs to the module that owns the table, in the directory of the
+connection it runs on (<code>default</code>, the group configured in
+<code>application/config/database.php</code>). A project created before modules owned
+their tables may also carry app-level migrations under
+<code>application/database/migrations/</code>: those are frozen history — what is already
+applied there stays, and new migrations never go in.</p>
+<p>Two names come from that rule, and neither is yours to invent: the file’s
+timestamp orders it, and the class name carries the module — a <code>message</code> table
+owned by <code>hello</code> is <code>Migration_Hello_message</code>, so two modules can both have a
+<code>message</code> table without fighting over one class name.</p>
+<h2 id="1-generate-the-file">1. Generate the file<a class="heading-anchor" href="#1-generate-the-file" aria-label="Link to this section: 1. Generate the file"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migration_file message hello default
+</code></pre>
+<p>The command writes nothing itself. It prints a shell command that does, so the
+file is created by your own shell — under the Docker stack’s live-code bind a
+process inside a container cannot persist a write to <code>application/</code>:</p>
+<pre><code class="language-text">mkdir -p application/modules/hello/migrations/default &amp;&amp; cat &gt; application/modules/hello/migrations/default/20261209014638_Hello_message.php &lt;&lt;'MGR_EOF'
+&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Migration_Hello_message extends MGR_Migration_builder {
+	protected $table_name = 'message';
+	public function up() {
+		$this-&gt;dbforge-&gt;add_field([
+			...$this-&gt;field_id('id'),
+			...$this-&gt;field(name: 'create_date', type: MgrFieldType::Timestamp, nullable: true),
+			...$this-&gt;field(name: 'last_update', type: MgrFieldType::Timestamp, nullable: true),
+		]);
+
+		$this-&gt;dbforge-&gt;add_key('id', true);
+		$this-&gt;dbforge-&gt;create_table($this-&gt;table_name);
+
+		$this-&gt;modify_field_timestamp(table: $this-&gt;table_name, column: 'last_update');
+		$this-&gt;modify_field_timestamp(table: $this-&gt;table_name, column: 'create_date', on_update: false);
+	}
+
+	public function down() {
+		$this-&gt;dbforge-&gt;drop_table($this-&gt;table_name);
+	}
+
+}
+MGR_EOF
+</code></pre>
+<p>Paste it into your shell. The timestamp is the moment you ran the command; the
+rest of the name is fixed. What you get is a create migration that already
+carries the columns the scaffold gives a new table — an <code>id</code> primary key,
+<code>create_date</code> stamped on insert, and <code>last_update</code> restamped on every update:
+a trigger on PostgreSQL, the column’s <code>ON UPDATE</code> attribute on MySQL and
+MariaDB.</p>
+<pre><code class="language-text">$ ls application/modules/hello/migrations/default
+20261209014638_Hello_message.php
+</code></pre>
+<h2 id="2-add-the-column-your-table-needs">2. Add the column your table needs<a class="heading-anchor" href="#2-add-the-column-your-table-needs" aria-label="Link to this section: 2. Add the column your table needs"></a></h2>
+<p>The skeleton is a table with no data of its own yet. Add one column inside the
+<code>add_field()</code> array:</p>
+<pre><code class="language-php">...$this-&gt;field(name: 'body', type: MgrFieldType::VarChar, constraint: 255),
+</code></pre>
+<p>The file, with your column in place:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Migration_Hello_message extends MGR_Migration_builder {
+	protected $table_name = 'message';
+	public function up() {
+		$this-&gt;dbforge-&gt;add_field([
+			...$this-&gt;field_id('id'),
+			...$this-&gt;field(name: 'body', type: MgrFieldType::VarChar, constraint: 255),
+			...$this-&gt;field(name: 'create_date', type: MgrFieldType::Timestamp, nullable: true),
+			...$this-&gt;field(name: 'last_update', type: MgrFieldType::Timestamp, nullable: true),
+		]);
+
+		$this-&gt;dbforge-&gt;add_key('id', true);
+		$this-&gt;dbforge-&gt;create_table($this-&gt;table_name);
+
+		$this-&gt;modify_field_timestamp(table: $this-&gt;table_name, column: 'last_update');
+		$this-&gt;modify_field_timestamp(table: $this-&gt;table_name, column: 'create_date', on_update: false);
+	}
+
+	public function down() {
+		$this-&gt;dbforge-&gt;drop_table($this-&gt;table_name);
+	}
+
+}
+</code></pre>
+<p><code>MgrFieldType::VarChar</code> is a name for a kind of column, not for a database
+type: the builder turns it into <code>character varying(255)</code> on PostgreSQL and
+<code>varchar(255)</code> on MySQL and MariaDB. That indirection is the whole reason
+<code>MGR_Migration_builder</code> exists, so no engine name appears in a migration.
+Omitting <code>nullable:</code> means NOT NULL on create and on modify alike.</p>
+<h2 id="3-look-before-you-apply">3. Look before you apply<a class="heading-anchor" href="#3-look-before-you-apply" aria-label="Link to this section: 3. Look before you apply"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/plan
+</code></pre>
+<pre><code class="language-text">vendor:ixaya:manager:system:package:modules:manager:default current:20261118120000 latest:20261118120000 pending:0
+application:default      current:- latest:- pending:0
+modules:hello:default    current:- latest:20261209014638 pending:1
+       hint: if already applied -&gt; tools version_set 20261209014638 modules:hello default
+</code></pre>
+<p><code>plan</code> reads and reports; it applies nothing. Each line is a target — one
+published row per module and connection — with the version recorded as
+current, the newest version on disk, and how many are pending. Your module is
+<code>modules:hello</code>, and the label is the argument the other commands take.</p>
+<h2 id="4-apply-it">4. Apply it<a class="heading-anchor" href="#4-apply-it" aria-label="Link to this section: 4. Apply it"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migrate
+</code></pre>
+<pre><code class="language-text">[ ok ] vendor:ixaya:manager:system:package:modules:manager:default -&gt; 20261118120000
+[ ok ] modules:hello:default -&gt; 20261209014638
+</code></pre>
+<p><code>migrate</code> runs every target forward. The package resource is reported again
+because it is still on the list, but nothing ran for it: it was already
+current.</p>
+<h2 id="5-confirm-the-recorded-version">5. Confirm the recorded version<a class="heading-anchor" href="#5-confirm-the-recorded-version" aria-label="Link to this section: 5. Confirm the recorded version"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/version_list modules:hello default
+</code></pre>
+<pre><code class="language-text">20261209014638_Hello_message.php (current)
+</code></pre>
+<p>One line per migration file in that directory, and <code>(current)</code> on the one the
+database is at. That marker is the answer to “did it actually run” — a
+migration that failed leaves the version where it was.</p>
+<h2 id="6-the-same-file-on-a-second-engine">6. The same file, on a second engine<a class="heading-anchor" href="#6-the-same-file-on-a-second-engine" aria-label="Link to this section: 6. The same file, on a second engine"></a></h2>
+<p>Nothing in that file mentions a database engine, so a second one is a
+configuration change, not a code change. On a MariaDB instance, create an
+empty database for the project, copy the MariaDB row of the <code>.env.sample</code>
+comment into <code>.env</code> (port, <code>DB_DRIVER=pdo/mysql</code>, <code>utf8mb4</code>, and the two
+<code>utf8mb4_uca1400_nopad_as_*</code> collations), and run the same two commands:</p>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migrate
+</code></pre>
+<pre><code class="language-text">[ ok ] vendor:ixaya:manager:system:package:modules:manager:default -&gt; 20261118120000
+[ ok ] modules:hello:default -&gt; 20261209014638
+</code></pre>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/version_list modules:hello default
+</code></pre>
+<pre><code class="language-text">20261209014638_Hello_message.php (current)
+</code></pre>
+<p>The table differs where the engines do: <code>id</code> is <code>bigint</code> on PostgreSQL and
+<code>int unsigned</code> with auto-increment on MariaDB, and <code>body</code> is
+<code>character varying(255)</code> against <code>varchar(255)</code>. The migration says neither.
+The MariaDB side above ran on 11.4.9.</p>
+<h2 id="what-you-just-learned">What you just learned<a class="heading-anchor" href="#what-you-just-learned" aria-label="Link to this section: What you just learned"></a></h2>
+<ul>
+<li>A migration is a PHP class in the module that owns the table, ordered by its
+file’s timestamp and named after module and table.</li>
+<li>Columns are declared by meaning (<code>MgrFieldType</code>), and the builder emits the
+engine’s SQL — one file, every engine the project runs on.</li>
+<li><code>plan</code> is the dry run, <code>migrate</code> applies, <code>version_list</code> proves it landed:
+the <code>(current)</code> marker is the record, kept per module and per connection so
+two modules can advance independently.</li>
+<li><code>down()</code> reverses <code>up()</code>, and an applied migration is never edited — a
+change is a new migration beside it.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p>The module has a page and a table. What it does not have is a way for another
+program to read or write that table: that is a REST endpoint over an
+<code>APP_Rest_Controller</code>, behind an API key. The package’s
+<code>system/docs/setup.md</code>, “Claim the seeded admin account”, is how you obtain a
+first key, and the <code>mgr-rest-controller</code> and <code>mgr-auth</code> skills are the contract
+for the endpoint itself.</p>
+<h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to this section: Reference"></a></h2>
+<ul>
+<li>The <code>mgr-migrations</code> skill — the builder in full: typed fields, indexes,
+foreign keys, key surgery, multi-step migrations.</li>
+<li>The package’s <code>system/docs/setup.md</code>, “Run migrations” — the same commands
+in the Docker stack, plus the version-override paths for adopting an
+existing database.</li>
+<li><code>docs/development/database.md</code> — the per-engine values, case sensitivity,
+and the cross-engine quirks worth knowing before switching.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

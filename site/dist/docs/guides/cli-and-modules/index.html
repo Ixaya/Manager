@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CLI commands, background jobs and modules · Ixaya Manager</title><meta name="description" content="How a Manager project runs terminal commands, cron jobs and background work, and how feature code is organised into modules that load each other."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/cli-and-modules"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="CLI commands, background jobs and modules"><meta property="og:description" content="How a Manager project runs terminal commands, cron jobs and background work, and how feature code is organised into modules that load each other."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/cli-and-modules"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules" aria-current="page">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">CLI and modules</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="cli-commands-background-jobs-and-modules">CLI commands, background jobs and modules</h1>
+<p>A terminal command, a cron job and a background task are all the same thing here: a controller dispatched
+through the framework’s single entry point by the <code>cli_run.sh</code> script in the project’s <code>bin/</code> directory.
+Feature code lives in modules, each self-contained, and one module can load another’s models and libraries by
+naming it.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Use it when adding a command an operator runs by hand, a cron job, a fire-and-forget background task, a new
+module, or a model or library load that crosses module boundaries.</p>
+<p>Do not use it for HTTP endpoints (that is the REST guide), for schema changes (migrations and scaffolding
+commands already exist in the <code>manager/tools</code> controller), or for status endpoints — <code>manager/health_checks</code>
+already covers those in both CLI and API form.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="extend-the-cli-base-class">Extend the CLI base class<a class="heading-anchor" href="#extend-the-cli-base-class" aria-label="Link to this section: Extend the CLI base class"></a></h3>
+<p>A CLI controller extends <code>APP_Cli_Controller</code>, which is <code>sample/application/core/APP_Cli_Controller.php</code> in
+the scaffold; a project scaffolded before that file existed has none in <code>application/core/</code> and gets it
+copied from there. It is a thin extension of <code>MGR_Cli_Controller</code>
+(<code>system/core/MGR_Cli_Controller.php</code>), which refuses HTTP in its constructor and applies the dispatch guard
+from <code>system/core/MGR/Controller/Dispatch_guard.php</code>.</p>
+<p>Never extend a web controller base and hand-write the client check: that form answers a request over HTTP as
+if it were a normal page.</p>
+<h3 id="call-the-parent-constructor-first">Call the parent constructor first<a class="heading-anchor" href="#call-the-parent-constructor-first" aria-label="Link to this section: Call the parent constructor first"></a></h3>
+<pre><code class="language-php">public function __construct()
+{
+    parent::__construct();  // first: it refuses HTTP before anything loads
+
+    $this-&gt;load-&gt;library('reports/report_lib');  // cross-module load: {module}/{lib}
+}
+</code></pre>
+<p>Nothing may run before <code>parent::__construct()</code>: the refusal is the point of the base class. Libraries and
+models that the command uses are loaded here or at the point of use, and each one loaded through
+<code>$this-&gt;load</code> needs a <code>@property</code> tag on the class docblock, which is how static analysis resolves the magic
+property.</p>
+<h3 id="write-the-command-as-a-method">Write the command as a method<a class="heading-anchor" href="#write-the-command-as-a-method" aria-label="Link to this section: Write the command as a method"></a></h3>
+<p>URI segments bind positionally to method arguments: <code>manager/tools/migrate 20240101000000 reports</code> calls
+<code>Tools::migrate('20240101000000', 'reports')</code>. Because of that, a parameter’s default is only reachable by
+omitting every parameter after it — there is no way to skip a middle argument and still supply a later one.
+Give an optional parameter a real sentinel default (<code>string $module_key = 'all'</code>) instead of <code>?Type = null</code>
+for “not supplied”, and reserve <code>?Type</code> for a value that genuinely means something distinct once resolved.</p>
+<p>The contrast is real: <code>Tools::migrate(string $version = 'latest', string $module_key = 'all', string $confirm_downgrade = '0')</code> in <code>system/package/modules/manager/controllers/Tools.php</code> against
+<code>MGR_Migration_module_lib::migrate_target(string $conn, ?string $key, ?string $version = null, bool $confirm_downgrade = false)</code> in <code>system/libraries/MGR_Migration_module_lib.php</code>, where <code>null</code> means “the
+application target” and “this target’s own latest”.</p>
+<h3 id="write-results-to-stdout-and-fail-by-throwing">Write results to stdout and fail by throwing<a class="heading-anchor" href="#write-results-to-stdout-and-fail-by-throwing" aria-label="Link to this section: Write results to stdout and fail by throwing"></a></h3>
+<p>Results go to stdout with <code>echo ... . PHP_EOL</code>; a CLI controller renders no view and returns no response
+object. A failure is thrown, or raised through <code>show_error()</code>: it reaches stderr with exit status 1, which is
+what a scheduler or a wrapper script checks. <code>system/core/MGR/Exceptions.php</code> writes the CLI error block to
+stderr and calls <code>exit(1)</code>.</p>
+<p>An echoed error followed by <code>return</code> exits 0 — a success as far as the caller is concerned, whatever the text
+says.</p>
+<h3 id="schedule-a-cron-job">Schedule a cron job<a class="heading-anchor" href="#schedule-a-cron-job" aria-label="Link to this section: Schedule a cron job"></a></h3>
+<p>A cron job is the same controller pattern in the <code>cron</code> module, named <code>Crons_{name}</code>, invoked by the system
+scheduler through the same script. The scaffold’s cron controller,
+<code>sample/application/modules/cron/controllers/Crons_example.php</code>, carries the crontab entry as a <code>//crontab:</code>
+comment above the method — the same <code>cli_run.sh</code> call with <code>nice</code>, and the job’s output appended to a log file
+— so the schedule travels with the code.</p>
+<p>An incremental job keeps a checkpoint between runs instead of scanning everything again: that file reads and
+writes <code>example_last_sync</code> and <code>example_last_id</code> through <code>manager_option</code> (<code>get_value()</code> and <code>save_value()</code> in
+<code>system/models/MGR_Manager_option.php</code>, and <code>delete()</code> from <code>MGR_Model</code>, which resolves the option <code>key</code> as
+its primary key), and a <code>force_restart</code> argument deletes both keys to resync from the beginning.</p>
+<h3 id="dispatch-background-work-through-the-library">Dispatch background work through the library<a class="heading-anchor" href="#dispatch-background-work-through-the-library" aria-label="Link to this section: Dispatch background work through the library"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;library('async_exec_lib');   // load at point of use
+
+$this-&gt;async_exec_lib-&gt;cli_run_uri('manager/tools/plan');                // run a controller URI
+$this-&gt;async_exec_lib-&gt;cli_run_uri('reports/sync/full', [$client_id]);   // with arguments
+$this-&gt;async_exec_lib-&gt;cli_run_lib('reports', 'report_lib', 'build', $id);
+</code></pre>
+<p><code>system/libraries/MGR_Async_exec_lib.php</code> spawns a detached process through the project’s CLI entry script,
+escapes each argument individually, and appends both streams to a per-job log file under the CLI log
+directory; <code>cli_run_lib()</code> routes through the <code>manager/tools/cli_exec</code> command. Do not hand-build an <code>exec()</code>
+or <code>shell_exec()</code> line with a redirection: escaping, logging and the correct PHP binary are what the library
+is for.</p>
+<h3 id="lay-out-a-module">Lay out a module<a class="heading-anchor" href="#lay-out-a-module" aria-label="Link to this section: Lay out a module"></a></h3>
+<p>Each module under the project’s <code>application/modules/{name}/</code> is self-contained, and holds only the
+directories it needs: <code>controllers/</code> (with <code>controllers/api/</code> for REST endpoints), <code>models/</code>, <code>views/</code>,
+<code>libraries/</code>, <code>helpers/</code>, <code>language/</code>, <code>config/</code> and <code>migrations/{connection}/</code>, the last versioned
+independently per connection. Add language files per locale directory (<code>english</code>, <code>spanish</code>, <code>japanese</code>) when
+the module has UI text; the locale list comes from <code>MGR_LANGUAGES</code>, read in
+<code>system/package/config/manager.php</code>.</p>
+<h3 id="load-across-modules">Load across modules<a class="heading-anchor" href="#load-across-modules" aria-label="Link to this section: Load across modules"></a></h3>
+<pre><code class="language-php">$this-&gt;load-&gt;model('admin/user');          // -&gt; $this-&gt;user
+$this-&gt;load-&gt;model(['user', 'user_key']);  // same-module or app-level, several at once
+$this-&gt;load-&gt;library('reports/report_lib');
+
+Modules::run('module/controller/method', $args);  // embed another module's controller output (rare)
+</code></pre>
+<p>Routing is <code>/{module}/{controller}/{method}</code>, and a controller under <code>controllers/api/</code> adds the <code>api</code>
+segment: <code>/{module}/api/{controller}/{method}</code>. Package modules are registered as an extra module location in
+<code>system/config/config.php</code> under <code>modules_locations</code>, which is why <code>manager</code> is reachable the same way as a
+project module — and why a project module of the same name can shadow it.</p>
+<h3 id="read-the-command-list-before-writing-a-new-command">Read the command list before writing a new command<a class="heading-anchor" href="#read-the-command-list-before-writing-a-new-command" aria-label="Link to this section: Read the command list before writing a new command"></a></h3>
+<p>The framework ships exactly one module, <code>manager</code>, holding the tools, the migrations runner, seeds, health
+checks and the WebSocket server. Its command list, with each command’s required <code>&lt;arg&gt;</code>, optional <code>[arg]</code> and
+a one-line description, is printed at runtime by <code>manager/tools/help</code>; read that instead of any prose
+enumeration, including this page. Everything else under <code>application/modules/</code> belongs to the project.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Run <code>bin/cli_run.sh manager/tools/help</code>. The project’s <code>bin/</code> script and its Docker management script are the
+scaffold’s <code>sample/bin/cli_run.sh</code> and <code>sample/docker_manage.sh</code>, copied to the project root; the observation
+is the header line</p>
+<pre><code class="language-text">Available commands (php index.php manager/tools/&lt;command&gt;) — &lt;arg&gt; required, [arg] optional
+</code></pre>
+<p>followed by one line per command: the invocation padded to a fixed width, then its description. A command
+that is unknown, non-public, underscore-prefixed, or named after an inherited controller method is not
+dispatched at all — the request ends with a 404 written to stderr and exit status 1. A command that throws
+writes the CLI error block to stderr and exits 1 as well, while a command that succeeds writes only its own
+result to stdout.</p>
+<!-- verify: the dispatch, 404 and exit-status behaviour of a live CLI run; no PHP runtime in this environment -->
+<p>In the container stack the same call is run through the project’s Docker management script:</p>
+<pre><code class="language-bash">./docker_manage.sh -e &lt;instance&gt; exec php bash /var/www/html/bin/cli_run.sh manager/tools/help
+</code></pre>
+<!-- verify: the docker_manage.sh invocation and its output; Docker is not available in this environment -->
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a CLI URI answers <code>200</code> over HTTP</td>
+<td>the controller extends a web base and ends with an <code>exit()</code> string</td>
+<td>extend <code>APP_Cli_Controller</code></td>
+</tr>
+<tr>
+<td>an exception prints nothing, and the wrapper reports success</td>
+<td>the class has no dispatch guard</td>
+<td>extend <code>APP_Cli_Controller</code>, or <code>use MGR_Controller_Dispatch_guard;</code> after requiring <code>system/core/MGR/Controller/Dispatch_guard.php</code></td>
+</tr>
+<tr>
+<td>an exception thrown in the constructor prints nothing</td>
+<td>the constructor runs before dispatch, outside the guard</td>
+<td>validate inside the command method instead</td>
+</tr>
+<tr>
+<td>the guard stops working in a subclass</td>
+<td>the subclass defines its own <code>_remap()</code></td>
+<td>delete it; only the nearest <code>_remap()</code> is dispatched</td>
+</tr>
+<tr>
+<td><code>ERROR: ...</code> on stdout with exit status 0</td>
+<td><code>echo</code> followed by <code>return</code> reports success</td>
+<td>throw, or call <code>show_error()</code></td>
+</tr>
+<tr>
+<td>a <code>404</code> on stderr for a method you know exists</td>
+<td>the method is underscore-prefixed, non-public, or inherited from the base controller</td>
+<td>rename it, or raise its visibility</td>
+</tr>
+<tr>
+<td>an argument never arrives as supplied</td>
+<td>positional binding, a skipped middle argument</td>
+<td>give the parameter a sentinel default</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><code>/docs/guides/migrations</code> continues with the migration and scaffolding commands this page told you not to
+reinvent, and <code>/docs/guides/cache-and-websockets</code> covers the WebSocket server that ships in the same <code>manager</code>
+module. The repository document behind the migration commands is <code>framework/docs/modules/migrations.md</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/cache-and-websockets" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Cache and websockets</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/code-style" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Code style</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

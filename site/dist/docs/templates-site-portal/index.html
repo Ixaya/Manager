@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The public site and the customer area · Ixaya Manager</title><meta name="description" content="Two templates for the two surfaces that are not the backoffice: one is generated to HTML at build time and indexed, the other is a signed-in surface that is never cached and never indexed."><link rel="canonical" href="https://manager.ixaya.org/docs/templates-site-portal"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="The public site and the customer area"><meta property="og:description" content="Two templates for the two surfaces that are not the backoffice: one is generated to HTML at build time and indexed, the other is a signed-in surface that is never cached and never indexed."><meta property="og:url" content="https://manager.ixaya.org/docs/templates-site-portal"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Reference"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal" aria-current="page">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Reference</li><li aria-current="page">Site and portal</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#the-public-site">The public site</a></li><li><a href="#the-customer-area">The customer area</a></li><li><a href="#install-and-run">Install and run</a></li><li><a href="#the-demo">The demo</a></li><li><a href="#out-of-scope">Out of scope</a></li></ul></nav><h1 id="the-public-site-and-the-customer-area">The public site and the customer area</h1>
+<p>The backoffice is a surface you look at while you work. These two are not: the public site is read
+by people who have no account, and the customer area is read by a person the server has already
+identified. That is why they are two packages and not one package with flags — a flag would give you
+one armazón with two behaviours, and the behaviours contradict each other at the level of the build.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>@ixaya/manager-template-site</code></th>
+<th><code>@ixaya/manager-template-portal</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>who reads it</td>
+<td>anyone, including a crawler</td>
+<td>a signed-in customer</td>
+</tr>
+<tr>
+<td>how it is built</td>
+<td>every route rendered to HTML at build time</td>
+<td>one shell, rendered in the browser</td>
+</tr>
+<tr>
+<td>without JavaScript</td>
+<td>the page is complete</td>
+<td>there is no page until the session is confirmed</td>
+</tr>
+<tr>
+<td>cache</td>
+<td><code>public, max-age=600</code></td>
+<td><code>no-store</code></td>
+</tr>
+<tr>
+<td>indexing</td>
+<td><code>sitemap.xml</code>, <code>robots.txt</code>, canonical URL</td>
+<td><code>noindex</code> in the document and in <code>X-Robots-Tag</code></td>
+</tr>
+<tr>
+<td>the API it reads</td>
+<td><code>/api/site/*</code>, no session</td>
+<td><code>/api/portal/*</code>, signed cookie</td>
+</tr>
+</tbody>
+</table>
+<p>Both declare <code>template_contract: 1</code>, offer the slots the catalogue requires of their surface, and are
+drawn with <code>@ixaya/manager-ui-vue</code> from <code>@ixaya/manager-design-tokens</code>. What they do not share is the
+armazón, and that is the point.</p>
+<h2 id="the-public-site">The public site<a class="heading-anchor" href="#the-public-site" aria-label="Link to this section: The public site"></a></h2>
+<p>The content lives in the API (the content module), and the build reads it once:</p>
+<pre><code class="language-bash">API_BASE=https://api.example.com SITE_URL=https://example.com npm run build
+</code></pre>
+<p>Every route the API lists becomes one HTML file, written with <code>vue/server-renderer</code> — the same
+components that hydrate it later. The build also writes <code>sitemap.xml</code> and <code>robots.txt</code> from the same
+list, so a page that exists is in the sitemap and a page in the sitemap exists.</p>
+<p>What it refuses, with the build stopping instead of warning:</p>
+<ul>
+<li>a page with no <code>&lt;h1&gt;</code>, or with more than one;</li>
+<li>a document with no <code>lang</code>, no description or no canonical;</li>
+<li>a second <code>&lt;script&gt;</code> in the document (the hydrating bundle is the only one);</li>
+<li>a subresource from another origin;</li>
+<li>a page the API listed that did not end up on disk.</li>
+</ul>
+<p>The build prints what it wrote, with its weight, because “it builds” is not a measurement:</p>
+<pre><code class="language-text">build: 3 route(s), 3 page(s) from the API, base /site/, canonical https://…/site
+  /                        index.html                   8.0 kB  gzip 2.2 kB
+  /static-generation/      static-generation/index.html 7.6 kB  gzip 2.1 kB
+  /slots-and-modules/      slots-and-modules/index.html 7.0 kB  gzip 1.9 kB
+  assets/main-….js  75.1 kB  gzip 29.7 kB
+  assets/main-….css 64.3 kB  gzip  8.0 kB
+  total 162.0 kB (gzip 43.8 kB) · sitemap 3 URL(s)
+</code></pre>
+<p>Measured on the published demo with <code>curl</code>, no browser involved:</p>
+<pre><code class="language-bash">curl -s https://manager-templates-demo.pages.dev/site/ | grep -c '&lt;h1'
+</code></pre>
+<p>That answers <code>1</code>. The heading, the body copy and the navigation the content module mounts are all in
+the first response: a landing page that needs a script to print its own heading is a product bug, and
+so is a link preview that arrives empty.</p>
+<h2 id="the-customer-area">The customer area<a class="heading-anchor" href="#the-customer-area" aria-label="Link to this section: The customer area"></a></h2>
+<p>It asks the API who is asking before it draws anything:</p>
+<ol>
+<li><code>GET /api/portal/me</code> — a 401 means the sign-in screen, and that is the only thing it means;</li>
+<li><code>GET /api/portal/nav</code> — the sections this account may open, already filtered by the server;</li>
+<li>the section named in the URL, fetched from <code>/api/portal/screens/:id</code>.</li>
+</ol>
+<p>The published file is a shell with an empty container, <code>noindex</code>, and the host adds
+<code>Cache-Control: no-store</code>. Nothing about a customer can be served from a shared cache, because there
+is nothing in the file to serve: the build fails if the container is not empty.</p>
+<h3 id="the-navigation-comes-from-the-server">The navigation comes from the server<a class="heading-anchor" href="#the-navigation-comes-from-the-server" aria-label="Link to this section: The navigation comes from the server"></a></h3>
+<p>A module appears in the portal only when it declares <code>surfaces: ["portal"]</code> <strong>and</strong> the account holds
+the permission the module asks for. Both conditions are decided by the server, and the template never
+sees the modules it cannot draw. In the demo, one account sees the invoices the billing module
+contributes and a second one also sees the activity log; the backoffice reports module declares
+<code>surfaces: ["admin"]</code>, so it is absent for both — and it is absent from the API answer, not hidden by
+CSS.</p>
+<h3 id="anonymity-is-a-property-of-the-template-not-of-a-page">Anonymity is a property of the template, not of a page<a class="heading-anchor" href="#anonymity-is-a-property-of-the-template-not-of-a-page" aria-label="Link to this section: Anonymity is a property of the template, not of a page"></a></h3>
+<p>Without a session, every section renders the sign-in screen — including a section that does not
+exist. The gate is one function with a test:</p>
+<pre><code class="language-ts">gate(false, 'billing')         // → { area: 'signin', … }
+gate(false, 'does-not-exist')  // → { area: 'signin', … }
+</code></pre>
+<p>The notice on that screen never names the section that was asked for, and the API answers every
+anonymous portal path with the same 401 body — <code>/screens/billing</code> and <code>/screens/does-not-exist</code> are
+indistinguishable. A sign-in screen that says «that screen is not there» is an inventory of the
+customer area for anybody who asks.</p>
+<h3 id="what-the-sections-say-when-they-have-nothing">What the sections say when they have nothing<a class="heading-anchor" href="#what-the-sections-say-when-they-have-nothing" aria-label="Link to this section: What the sections say when they have nothing"></a></h3>
+<ul>
+<li><strong>Passkeys</strong>: the account has none in the demo, and the screen says «No passkeys on this account
+yet» with what will appear there when one is registered. Hiding the section would read as «this
+product has no passkeys».</li>
+<li><strong>Devices</strong>: the session in use is marked and is never revocable from the list; the honest way to
+end it is «Sign out». Closing another device updates the list from the response, not from a guess.</li>
+<li><strong>A module screen that refuses</strong>: 403 renders the server’s sentence; 404 says the section is not
+published; anything else offers «Try again». Three failures, three answers.</li>
+</ul>
+<p>The navigation is a <code>&lt;nav&gt;</code> with one list and <code>aria-current="page"</code>, the content takes focus on every
+change of section, and every state is reachable with the keyboard. At 375 px the page does not
+overflow (<code>scrollWidth == innerWidth</code>, measured in the browser); the table scrolls inside its own box.</p>
+<h2 id="install-and-run">Install and run<a class="heading-anchor" href="#install-and-run" aria-label="Link to this section: Install and run"></a></h2>
+<p>Each template is its own repository and its own build:</p>
+<pre><code class="language-bash">npm install @ixaya/manager-template-site @ixaya/manager-ui-vue @ixaya/manager-design-tokens
+npm install @ixaya/manager-template-portal @ixaya/manager-ui-vue @ixaya/manager-design-tokens
+</code></pre>
+<p>A template ships its shell, its styles and its <code>template.json</code>; the host supplies the data. To check
+that a template still offers what the contract requires:</p>
+<pre><code class="language-bash">npx validate-template .
+</code></pre>
+<h2 id="the-demo">The demo<a class="heading-anchor" href="#the-demo" aria-label="Link to this section: The demo"></a></h2>
+<p>Both surfaces are published from one host so they can be opened from one link, and the API they read
+is a real HTTP endpoint on the same origin — not a fixture baked into either bundle:</p>
+<ul>
+<li>public site: <a href="https://manager-templates-demo.pages.dev/site/">manager-templates-demo.pages.dev/site/</a></li>
+<li>customer area: <a href="https://manager-templates-demo.pages.dev/portal/">manager-templates-demo.pages.dev/portal/</a></li>
+</ul>
+<p>The API behind them is a Cloudflare Pages Function in the demo repository, with fictional accounts
+and data; the two example accounts are printed on the sign-in screen. <strong>It is not the PHP framework</strong>:
+this deployment exists to prove that both templates build and behave against a real HTTP API with a
+real signed cookie, and it says so on the page instead of pretending to be a Manager installation.</p>
+<p>What the demo’s own check script asserts, against the public deployment — 37 checks, all passing:</p>
+<ul>
+<li>the public API answers without a session and is cacheable;</li>
+<li>every anonymous portal path answers the same 401, with <code>no-store</code>;</li>
+<li>a wrong password and an unknown account answer identically;</li>
+<li>the cookie is <code>HttpOnly</code>, and the navigation of each account matches its permissions;</li>
+<li>a screen the account may not read answers 403 from the server;</li>
+<li>the session in use is refused when it is closed from the list;</li>
+<li>sign out clears the cookie and ends access.</li>
+</ul>
+<h2 id="out-of-scope">Out of scope<a class="heading-anchor" href="#out-of-scope" aria-label="Link to this section: Out of scope"></a></h2>
+<p>Multi-tenant by domain, alternative visual themes and third-party CMSs are not part of either
+template. The public site reads content from the API; it does not ship an editor.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/admin-template" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Backoffice template</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/design-tokens" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Reference</span><span class="doc-pager__label">Design tokens</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your first module · Ixaya Manager</title><meta name="description" content="Add a module of your own, with one controller and one view, answered at /hello/index over HTTP and from the command line. This assumes 01-first-page.md …"><link rel="canonical" href="https://manager.ixaya.org/tutorials/02-first-module"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Your first module"><meta property="og:description" content="Add a module of your own, with one controller and one view, answered at /hello/index over HTTP and from the command line. This assumes 01-first-page.md …"><meta property="og:url" content="https://manager.ixaya.org/tutorials/02-first-module"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials" aria-current="page">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/tutorials">Tutorials</a></li><li aria-current="page">02-first-module</li></ol></nav><h1 id="your-first-module">Your first module</h1>
+<p>Add a module of your own, with one controller and one view, answered at
+<code>/hello/index</code> over HTTP and from the command line.</p>
+<p>This assumes <code>01-first-page.md</code>: a project that answers on
+<code>127.0.0.1:8000</code>.</p>
+<h2 id="how-a-module-is-put-together">How a module is put together<a class="heading-anchor" href="#how-a-module-is-put-together" aria-label="Link to this section: How a module is put together"></a></h2>
+<p>A module is a directory under <code>application/modules/</code>. Inside it, the
+subdirectories the framework looks in are the same ones an application has —
+<code>controllers/</code>, <code>views/</code>, <code>models/</code>, <code>libraries/</code>, <code>helpers/</code>, <code>config/</code>,
+<code>language/</code>, <code>migrations/</code> — created only when the module needs them:</p>
+<pre><code class="language-text">application/modules/hello/
+├── controllers/
+└── views/
+</code></pre>
+<p>Everything the module needs sits inside that directory, which is what makes a
+module a unit you can read, copy, or remove as one.</p>
+<h2 id="1-create-the-controller">1. Create the controller<a class="heading-anchor" href="#1-create-the-controller" aria-label="Link to this section: 1. Create the controller"></a></h2>
+<p><code>application/modules/hello/controllers/Hello.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Hello extends APP_Site_Controller
+{
+	public function index(): void
+	{
+		$this-&gt;load_view('index', ['title' =&gt; 'Hello from a module']);
+	}
+}
+</code></pre>
+<pre><code class="language-text">$ ls application/modules/hello/controllers
+Hello.php
+</code></pre>
+<p>The file name is the class name — the framework finds a controller by its
+file — and the <code>BASEPATH</code> guard in the first lines is what keeps the file from
+being executed straight off the web server.</p>
+<p><code>APP_Site_Controller</code> is the scaffold’s page controller: it sets the <code>site</code>
+container and nothing else, so a page rendered through it is wrapped by
+<code>application/views/site/layout.php</code>. <code>load_view()</code> is the framework’s way in —
+it resolves that layout, renders the view inside it, and passes your data
+along; <code>$this-&gt;load-&gt;view()</code> would skip the layout entirely.</p>
+<h2 id="2-create-the-view">2. Create the view<a class="heading-anchor" href="#2-create-the-view" aria-label="Link to this section: 2. Create the view"></a></h2>
+<p><code>application/modules/hello/views/index.php</code>:</p>
+<pre><code class="language-php">&lt;h1&gt;&lt;?= html_escape($title) ?&gt;&lt;/h1&gt;
+&lt;p&gt;This page is served by the &lt;code&gt;hello&lt;/code&gt; module.&lt;/p&gt;
+</code></pre>
+<pre><code class="language-text">$ find application/modules/hello -type f | sort
+application/modules/hello/controllers/Hello.php
+application/modules/hello/views/index.php
+</code></pre>
+<p><code>$title</code> is the value the controller passed. A view name resolves inside the
+module that renders it first, so <code>index</code> here is the module’s own view and not
+a same-named one at the application level. Views are exempt from the
+<code>BASEPATH</code> guard: they are only ever included by a controller.</p>
+<h2 id="3-ask-for-the-page-over-http">3. Ask for the page over HTTP<a class="heading-anchor" href="#3-ask-for-the-page-over-http" aria-label="Link to this section: 3. Ask for the page over HTTP"></a></h2>
+<p>The server from the first tutorial is still running. Ask it for the page:</p>
+<pre><code class="language-bash">curl -sS -i http://127.0.0.1:8000/hello/index
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 07:46:38 GMT
+Connection: close
+X-Powered-By: PHP/8.5.8
+Content-type: text/html; charset=UTF-8
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+	&lt;meta charset="utf-8"&gt;
+	&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+	&lt;title&gt;Hello from a module&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;/header&gt;
+&lt;h1&gt;Hello from a module&lt;/h1&gt;
+&lt;p&gt;This page is served by the &lt;code&gt;hello&lt;/code&gt; module.&lt;/p&gt;
+&lt;footer&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>No entry in <code>application/config/routes.php</code> was involved. The URI is
+<code>/{module}/{controller}/{method}</code>, the controller named after the module may
+be left out, and the method defaults to <code>index</code>: <code>/hello/index</code> is
+<code>Hello::index</code>. <code>/hello</code> alone answers the same page.</p>
+<h2 id="4-run-the-same-controller-from-the-command-line">4. Run the same controller from the command line<a class="heading-anchor" href="#4-run-the-same-controller-from-the-command-line" aria-label="Link to this section: 4. Run the same controller from the command line"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh hello/index
+</code></pre>
+<pre><code class="language-text">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+	&lt;meta charset="utf-8"&gt;
+...
+&lt;h1&gt;Hello from a module&lt;/h1&gt;
+&lt;p&gt;This page is served by the &lt;code&gt;hello&lt;/code&gt; module.&lt;/p&gt;
+&lt;footer&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>The command line takes the same URI the browser did, and gets the same page
+out of the same class: nothing in <code>Hello</code> knows which entry point called it.
+That is what makes a scheduled job and a page share one code path — the job
+runs <code>hello/index</code> and receives exactly what a browser would. The longer form
+<code>bash bin/cli_run.sh hello/hello/index</code> works too: same controller, spelled
+out.</p>
+<h2 id="what-you-just-learned">What you just learned<a class="heading-anchor" href="#what-you-just-learned" aria-label="Link to this section: What you just learned"></a></h2>
+<ul>
+<li>A module is a self-contained directory; the controller named after it is
+reachable at <code>/{module}/{method}</code>, with no routing table to maintain.</li>
+<li><code>load_view()</code> renders a page inside the container’s layout, and a view name
+resolves inside the module that renders it.</li>
+<li>One controller answers both entries, because the URI is the same on both
+sides.</li>
+<li>The inverse also exists: a command that must never be reachable over the
+web extends <code>APP_Cli_Controller</code>, whose constructor refuses HTTP outright.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><strong>Your first table and its migration</strong> — <code>03-first-migration.md</code>: the module
+gets a table of its own, versioned by a migration.</p>
+<h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to this section: Reference"></a></h2>
+<ul>
+<li>The <code>mgr-web-controllers</code> skill — the page controller contract: containers,
+layouts, <code>load_view()</code>, request language.</li>
+<li>The <code>mgr-cli-modules</code> skill — CLI controllers, the module layout, and
+cross-module loading.</li>
+<li><code>docs/development/frontend-theming.md</code> — turning the shipped bare layout
+into a real theme.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

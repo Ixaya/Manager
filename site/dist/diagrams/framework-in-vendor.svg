@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 334" width="420" height="334" role="img" aria-labelledby="fv-title fv-desc">
+  <!-- Canvas 420 wide, drawing inset 18, type never below 14: at 375 px the plate renders at 0.82, so 14 px keeps the smallest label above 11 px. The paper the drawing sits on is part of the file, so it reads the same on a dark page. `site/scripts/check-build.mjs` fails if a colour is not a design token or a label goes under 11 px. -->
+  <title id="fv-title">Where the framework lives in a consuming project</title>
+  <desc id="fv-desc">Your project holds application/, the code you edit, and composer.json with its lock file. Composer installs the framework into vendor/ixaya/manager, which is loaded at boot and never copied into the project and never edited; composer update moves the framework.</desc>
+  <rect x="0" y="0" width="420" height="334" rx="5" fill="#fcfbf8"/>
+  <rect x="18" y="18" width="384" height="152" rx="6" fill="#fcfbf8" stroke="#8f8a80" stroke-width="1"/>
+  <text x="32" y="40" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#4c5560" text-anchor="start">your project</text>
+  <rect x="32" y="50" width="170" height="92" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/>
+  <text x="46" y="78" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">application/</text>
+  <text x="46" y="104" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">modules/ config/</text>
+  <text x="46" y="128" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">the code you edit</text>
+  <rect x="218" y="50" width="170" height="92" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/>
+  <text x="232" y="78" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">composer.json</text>
+  <text x="232" y="104" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">ixaya/manager</text>
+  <text x="232" y="128" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">and its lock file</text>
+  <path d="M210 170 V208" fill="none" stroke="#4c5560" stroke-width="1.5"/>
+  <path d="M210 216 L205.5 208 L214.5 208 Z" fill="#4c5560"/>
+  <text x="220" y="196" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">composer update</text>
+  <rect x="18" y="216" width="384" height="100" rx="5" fill="#f3f1ec" stroke="#d6d2ca" stroke-width="1"/>
+  <text x="32" y="244" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">vendor/ixaya/manager/</text>
+  <text x="388" y="244" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="end">never edit</text>
+  <text x="32" y="270" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">the framework: system/, sample/</text>
+  <text x="32" y="292" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">loaded at boot, never copied in</text>
+</svg>

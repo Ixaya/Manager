@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A typed model: CRUD with the base model · Ixaya Manager</title><meta name="description" content="Give the message table a model of its own: create, read, edit, a delete that keeps the row in the table, and one history row for every change. This…"><link rel="canonical" href="https://manager.ixaya.org/tutorials/05-typed-model"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="A typed model: CRUD with the base model"><meta property="og:description" content="Give the message table a model of its own: create, read, edit, a delete that keeps the row in the table, and one history row for every change. This…"><meta property="og:url" content="https://manager.ixaya.org/tutorials/05-typed-model"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials" aria-current="page">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/tutorials">Tutorials</a></li><li aria-current="page">05-typed-model</li></ol></nav><h1 id="a-typed-model-crud-with-the-base-model">A typed model: CRUD with the base model</h1>
+<p>Give the <code>message</code> table a model of its own: create, read, edit, a delete that
+keeps the row in the table, and one history row for every change.</p>
+<p>This assumes <code>03-first-migration.md</code> (the <code>message</code> table with its <code>body</code>
+column) and <code>04-first-endpoint.md</code> (a key in <code>X-API-KEY</code>).</p>
+<h2 id="what-the-base-model-already-does">What the base model already does<a class="heading-anchor" href="#what-the-base-model-already-does" aria-label="Link to this section: What the base model already does"></a></h2>
+<p>Every model extends <code>MY_Model</code>, the project’s alias of <code>MGR_Model</code>. Before
+writing a line, know what you inherit:</p>
+<ul>
+<li><strong>The table name is the class name, lowercased.</strong> <code>class Message</code> reads and
+writes <code>message</code>; no configuration, unless the table is named otherwise.</li>
+<li><strong>Rows come back as associative arrays</strong>, not objects: <code>$row['body']</code>.</li>
+<li><strong><code>last_update</code> is stamped on every write</strong> — you do not set it.</li>
+<li><strong><code>$soft_delete = true</code></strong> makes every read add <code>WHERE deleted = 0</code> and turns
+<code>delete()</code> into an update of <code>deleted = 1, enabled = 0</code>.</li>
+<li><strong>A failed read is <code>null</code>, an empty one is <code>[]</code>.</strong> <code>get()</code> returns <code>null</code> both
+for a missing row and for a query that failed, so a caller that must tell them
+apart reads the log, not the return value.</li>
+</ul>
+<h2 id="1-write-the-model">1. Write the model<a class="heading-anchor" href="#1-write-the-model" aria-label="Link to this section: 1. Write the model"></a></h2>
+<p><code>application/modules/hello/models/Message.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Message extends MY_Model
+{
+	protected bool $soft_delete = true;
+
+	public function create(string $body): int|string|bool
+	{
+		$id = $this-&gt;insert(['body' =&gt; $body]);
+		if ($id === false) {
+			return false;
+		}
+
+		$this-&gt;write_history((int) $id, 'created', $body);
+
+		return $id;
+	}
+
+	public function edit(int $id, string $body): bool
+	{
+		if ($this-&gt;get($id) === null) {
+			return false;
+		}
+
+		if (!$this-&gt;update(['body' =&gt; $body], $id)) {
+			return false;
+		}
+
+		$this-&gt;write_history($id, 'edited', $body);
+
+		return true;
+	}
+
+	public function remove(int $id): bool
+	{
+		$row = $this-&gt;get($id);
+		if ($row === null) {
+			return false;
+		}
+
+		if (!$this-&gt;delete($id)) {
+			return false;
+		}
+
+		$this-&gt;write_history($id, 'deleted', (string) $row['body']);
+
+		return true;
+	}
+
+	private function write_history(int $message_id, string $action, string $body): void
+	{
+		$this-&gt;load-&gt;model('hello/message_history');
+		$this-&gt;message_history-&gt;insert([
+			'message_id' =&gt; $message_id,
+			'action' =&gt; $action,
+			'body' =&gt; $body,
+		]);
+	}
+}
+</code></pre>
+<p>Nothing above sets <code>$table_name</code>: the class name lowercased is the table. Each
+public method is one use case and returns the model’s own failure signal —
+<code>false</code> from <code>insert()</code> or <code>update()</code>, <code>null</code> from <code>get()</code> — so the controller
+can answer <code>status: 0</code> with the right code instead of reporting success on a
+write that did not happen.</p>
+<h2 id="2-add-the-two-columns-soft-delete-needs">2. Add the two columns soft delete needs<a class="heading-anchor" href="#2-add-the-two-columns-soft-delete-needs" aria-label="Link to this section: 2. Add the two columns soft delete needs"></a></h2>
+<p><code>$soft_delete</code> reads and writes <code>deleted</code> and <code>enabled</code>, so the table needs
+them. The generator writes the file, and because <code>message</code> already has a
+migration it opens a modification instead of a create:</p>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migration_file message hello default
+</code></pre>
+<pre><code class="language-text">mkdir -p application/modules/hello/migrations/default &amp;&amp; cat &gt; application/modules/hello/migrations/default/20261209044859_Hello_message_v2.php &lt;&lt;'MGR_EOF'
+&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Migration_Hello_message_v2 extends MGR_Migration_builder {
+	protected $table_name = 'message';
+	public function up() {
+	}
+
+	public function down() {
+	}
+
+}
+MGR_EOF
+</code></pre>
+<p>Paste it into your shell, then fill the two methods:</p>
+<pre><code class="language-php">	public function up() {
+		$this-&gt;dbforge-&gt;add_column($this-&gt;table_name, [
+			...$this-&gt;field(name: 'deleted', type: MgrFieldType::TinyInt, nullable: false, default: 0),
+			...$this-&gt;field(name: 'enabled', type: MgrFieldType::TinyInt, nullable: false, default: 1),
+		]);
+	}
+
+	public function down() {
+		$this-&gt;dbforge-&gt;drop_column($this-&gt;table_name, 'deleted');
+		$this-&gt;dbforge-&gt;drop_column($this-&gt;table_name, 'enabled');
+	}
+</code></pre>
+<p><code>add_column()</code> takes one array of field definitions, and <code>field()</code> returns a
+definition keyed by its own name — that is why the calls are spread into a
+single array instead of passed as a list of arrays. <code>TinyInt</code> is a kind of
+column, not a type: the builder emits <code>smallint</code> on PostgreSQL and <code>tinyint</code> on
+MySQL and MariaDB. Both columns are <code>NOT NULL</code> with a default, so the rows
+already in the table get a value without a data migration.</p>
+<h2 id="3-give-the-history-a-table-of-its-own">3. Give the history a table of its own<a class="heading-anchor" href="#3-give-the-history-a-table-of-its-own" aria-label="Link to this section: 3. Give the history a table of its own"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migration_file message_history hello default
+</code></pre>
+<pre><code class="language-text">mkdir -p application/modules/hello/migrations/default &amp;&amp; cat &gt; application/modules/hello/migrations/default/20261209044917_Hello_message_history.php &lt;&lt;'MGR_EOF'
+&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Migration_Hello_message_history extends MGR_Migration_builder {
+	protected $table_name = 'message_history';
+	public function up() {
+		$this-&gt;dbforge-&gt;add_field([
+			...$this-&gt;field_id('id'),
+			...$this-&gt;field(name: 'create_date', type: MgrFieldType::Timestamp, nullable: true),
+			...$this-&gt;field(name: 'last_update', type: MgrFieldType::Timestamp, nullable: true),
+		]);
+
+		$this-&gt;dbforge-&gt;add_key('id', true);
+		$this-&gt;dbforge-&gt;create_table($this-&gt;table_name);
+
+		$this-&gt;modify_field_timestamp(table: $this-&gt;table_name, column: 'last_update');
+		$this-&gt;modify_field_timestamp(table: $this-&gt;table_name, column: 'create_date', on_update: false);
+	}
+
+	public function down() {
+		$this-&gt;dbforge-&gt;drop_table($this-&gt;table_name);
+	}
+
+}
+MGR_EOF
+</code></pre>
+<p>Paste it, then add the three columns a history row needs, above <code>create_date</code>:</p>
+<pre><code class="language-php">			...$this-&gt;field(name: 'message_id', type: MgrFieldType::BigInt),
+			...$this-&gt;field(name: 'action', type: MgrFieldType::VarChar, constraint: 16),
+			...$this-&gt;field(name: 'body', type: MgrFieldType::VarChar, constraint: 255),
+</code></pre>
+<p>and one index, after <code>create_table()</code>:</p>
+<pre><code class="language-php">		$this-&gt;add_index(table: $this-&gt;table_name, columns: ['message_id']);
+</code></pre>
+<p>The history table gets a model too, and that is the whole file — the class name
+lowercased is <code>message_history</code>:</p>
+<p><code>application/modules/hello/models/Message_history.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Message_history extends MY_Model
+{
+}
+</code></pre>
+<h2 id="4-apply-both-migrations">4. Apply both migrations<a class="heading-anchor" href="#4-apply-both-migrations" aria-label="Link to this section: 4. Apply both migrations"></a></h2>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/plan
+</code></pre>
+<pre><code class="language-text">vendor:ixaya:manager:system:package:modules:manager:default current:20261118120000 latest:20261118120000 pending:0
+application:default      current:- latest:- pending:0
+modules:hello:default    current:20261209044639 latest:20261209044917 pending:2
+</code></pre>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/migrate
+</code></pre>
+<pre><code class="language-text">[ ok ] vendor:ixaya:manager:system:package:modules:manager:default -&gt; 20261118120000
+[ ok ] modules:hello:default -&gt; 20261209044917
+</code></pre>
+<pre><code class="language-bash">bash bin/cli_run.sh manager/tools/version_list modules:hello default
+</code></pre>
+<pre><code class="language-text">20261209044639_Hello_message.php
+20261209044859_Hello_message_v2.php
+20261209044917_Hello_message_history.php (current)
+</code></pre>
+<h2 id="5-the-endpoints">5. The endpoints<a class="heading-anchor" href="#5-the-endpoints" aria-label="Link to this section: 5. The endpoints"></a></h2>
+<p><code>application/modules/hello/controllers/api/Messages.php</code>:</p>
+<pre><code class="language-php">&lt;?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+class Messages extends APP_Rest_Controller
+{
+	public function index_get(): void
+	{
+		$this-&gt;load-&gt;model('hello/message');
+
+		$rows = $this-&gt;message-&gt;get_all(
+			fields: 'id, body, create_date, last_update',
+			order_by: 'id DESC'
+		);
+
+		$this-&gt;response([
+			'status' =&gt; 1,
+			'message' =&gt; 'Messages retrieved successfully.',
+			'response' =&gt; ['messages' =&gt; $rows ?? []],
+		], REST_Controller::HTTP_OK);
+	}
+
+	public function create_post(): void
+	{
+		$this-&gt;load-&gt;model('hello/message');
+
+		$body = trim((string) $this-&gt;post('body'));
+		if ($body === '') {
+			$this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'The `body` field is required.'], REST_Controller::HTTP_BAD_REQUEST);
+		}
+
+		$id = $this-&gt;message-&gt;create($body);
+		if ($id === false) {
+			$this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'The message could not be stored.'], REST_Controller::HTTP_INTERNAL_SERVER_ERROR);
+		}
+
+		$this-&gt;response([
+			'status' =&gt; 1,
+			'message' =&gt; 'Message created.',
+			'response' =&gt; ['id' =&gt; (int) $id],
+		], REST_Controller::HTTP_CREATED);
+	}
+
+	public function update_post(): void
+	{
+		$this-&gt;load-&gt;model('hello/message');
+
+		$id = (int) $this-&gt;post('id');
+		$body = trim((string) $this-&gt;post('body'));
+		if ($id &lt; 1 || $body === '') {
+			$this-&gt;response(['status' =&gt; 0, 'message' =&gt; '`id` and `body` are required.'], REST_Controller::HTTP_BAD_REQUEST);
+		}
+
+		if (!$this-&gt;message-&gt;edit($id, $body)) {
+			$this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'No message with that id.'], REST_Controller::HTTP_NOT_FOUND);
+		}
+
+		$this-&gt;response(['status' =&gt; 1, 'message' =&gt; 'Message updated.'], REST_Controller::HTTP_OK);
+	}
+
+	public function delete_post(): void
+	{
+		$this-&gt;load-&gt;model('hello/message');
+
+		$id = (int) $this-&gt;post('id');
+		if ($id &lt; 1) {
+			$this-&gt;response(['status' =&gt; 0, 'message' =&gt; '`id` is required.'], REST_Controller::HTTP_BAD_REQUEST);
+		}
+
+		if (!$this-&gt;message-&gt;remove($id)) {
+			$this-&gt;response(['status' =&gt; 0, 'message' =&gt; 'No message with that id.'], REST_Controller::HTTP_NOT_FOUND);
+		}
+
+		$this-&gt;response(['status' =&gt; 1, 'message' =&gt; 'Message deleted.'], REST_Controller::HTTP_OK);
+	}
+}
+</code></pre>
+<p>Four methods, one table, no SQL. The write verbs are <code>POST</code> segments named after
+the action — <code>create_post</code>, <code>update_post</code>, <code>delete_post</code> — which is the codebase
+convention: <code>GET</code> reads, <code>POST</code> changes. Each method loads the model where it
+uses it, because the constructor runs on every request to the controller and
+most of them do not need a model.</p>
+<h2 id="6-create-then-read">6. Create, then read<a class="heading-anchor" href="#6-create-then-read" aria-label="Link to this section: 6. Create, then read"></a></h2>
+<pre><code class="language-bash">curl -sS -i -H "X-API-KEY: $KEY" -H 'Accept: application/json' \
+  -X POST --data-urlencode 'body=First message' \
+  http://127.0.0.1:8000/hello/api/messages/create
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 201 Created
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 10:58:52 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"Message created.","response":{"id":1}}
+</code></pre>
+<pre><code class="language-bash">curl -sS -H "X-API-KEY: $KEY" -H 'Accept: application/json' \
+  http://127.0.0.1:8000/hello/api/messages
+</code></pre>
+<pre><code class="language-text">{"status":1,"message":"Messages retrieved successfully.","response":{"messages":[{"id":1,"body":"First message","create_date":"2026-12-09 04:58:52.264996-06","last_update":"2026-12-09 04:58:52-06"}]}}
+</code></pre>
+<p>The row carries <code>id</code>, <code>body</code> and the two timestamps, because the endpoint asks
+for those four fields and nothing else — <code>deleted</code> and <code>enabled</code> exist so the
+model can filter on them, not so they show up in an API.</p>
+<h2 id="7-edit-it">7. Edit it<a class="heading-anchor" href="#7-edit-it" aria-label="Link to this section: 7. Edit it"></a></h2>
+<pre><code class="language-bash">curl -sS -i -H "X-API-KEY: $KEY" -H 'Accept: application/json' \
+  -X POST --data-urlencode 'id=1' \
+  --data-urlencode 'body=First message, edited' \
+  http://127.0.0.1:8000/hello/api/messages/update
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 10:58:52 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"Message updated."}
+</code></pre>
+<p>Reading it again shows the new <code>body</code> and the <code>last_update</code> the model stamped:</p>
+<pre><code class="language-text">{"status":1,"message":"Messages retrieved successfully.","response":{"messages":[{"id":1,"body":"First message, edited","create_date":"2026-12-09 04:58:52.264996-06","last_update":"2026-12-09 04:58:52.358367-06"}]}}
+</code></pre>
+<h2 id="8-delete-it-then-look-at-the-table">8. Delete it, then look at the table<a class="heading-anchor" href="#8-delete-it-then-look-at-the-table" aria-label="Link to this section: 8. Delete it, then look at the table"></a></h2>
+<pre><code class="language-bash">curl -sS -i -H "X-API-KEY: $KEY" -H 'Accept: application/json' \
+  -X POST --data-urlencode 'id=1' \
+  http://127.0.0.1:8000/hello/api/messages/delete
+</code></pre>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Wed, 09 Dec 2026 10:58:52 GMT
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{"status":1,"message":"Message deleted."}
+</code></pre>
+<p>The endpoint answers with an empty list, because the model filters what it
+deleted:</p>
+<pre><code class="language-text">{"status":1,"message":"Messages retrieved successfully.","response":{"messages":[]}}
+</code></pre>
+<p>The row never left the table:</p>
+<pre><code class="language-bash">psql -h 127.0.0.1 -p 55432 -U tutorial -d tutorial \
+  -c 'select id, body, deleted, enabled from message;'
+</code></pre>
+<pre><code class="language-text"> id |         body          | deleted | enabled
+----+-----------------------+---------+---------
+  1 | First message, edited |       1 |       0
+(1 row)
+</code></pre>
+<h2 id="9-the-history-has-its-rows">9. The history has its rows<a class="heading-anchor" href="#9-the-history-has-its-rows" aria-label="Link to this section: 9. The history has its rows"></a></h2>
+<pre><code class="language-bash">psql -h 127.0.0.1 -p 55432 -U tutorial -d tutorial \
+  -c 'select id, message_id, action, body from message_history order by id;'
+</code></pre>
+<pre><code class="language-text"> id | message_id | action  |         body
+----+------------+---------+-----------------------
+  1 |          1 | created | First message
+  2 |          1 | edited  | First message, edited
+  3 |          1 | deleted | First message, edited
+(3 rows)
+</code></pre>
+<p>Three rows for one record: what it was, what it became, and what was deleted.
+The <code>body</code> on the delete row is the value the model read before hiding the row —
+that is the whole reason <code>remove()</code> reads first.</p>
+<p>Those two <code>psql</code> lines are the same queries the tutorial ran, with the
+connection the <code>.env</code> holds; on a host without the client, the instance’s own
+one answers identically (<code>docker exec &lt;database container&gt; psql -U tutorial -d tutorial -c '&lt;same query&gt;'</code>).</p>
+<p>That history is written by the model, not by the base class. <code>MGR_Model</code>
+declares a <code>$save_history</code> flag, but in this version nothing in it writes a
+history row — the insert in <code>write_history()</code> is what makes the table move.
+Leave it there: one private method called from the three mutators is the seam to
+change when the way history is stored changes, and the flag’s promise stays out
+of the code until the framework keeps it.</p>
+<h2 id="what-you-just-learned">What you just learned<a class="heading-anchor" href="#what-you-just-learned" aria-label="Link to this section: What you just learned"></a></h2>
+<ul>
+<li>A model is a class whose lowercased name is its table, and its CRUD methods
+return the model’s own failure signals: <code>false</code> from a write, <code>null</code> from a
+read that found nothing.</li>
+<li><code>$soft_delete = true</code> turns <code>delete()</code> into an update and adds the filter to
+every read: the row stays, the API stops seeing it, and the columns it needs
+arrive as a modification migration, never as an edit to the create one.</li>
+<li><code>last_update</code> is stamped for you; <code>create_date</code> comes from the column default.</li>
+<li>History is a table and one insert. Keeping the write in the model means the
+controller never learns that it exists.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><strong>Users, groups and permissions</strong> — <code>06-users-and-groups.md</code>: a group, a user
+and an endpoint that answers only the caller who holds the group — the same key
+gets a different status either way.</p>
+<h2 id="reference">Reference<a class="heading-anchor" href="#reference" aria-label="Link to this section: Reference"></a></h2>
+<ul>
+<li>The <code>mgr-models</code> skill — the full model API: filters, joins, pagination,
+tenant scoping with <code>override_column</code>, dynamic queries in <code>MGR_Model_Dyn</code>.</li>
+<li>The <code>mgr-migrations</code> skill — <code>add_column()</code> versus <code>add_field()</code>, indexes,
+foreign keys, and the modification branch the generator opened for you.</li>
+<li><code>docs/development/database.md</code> — what <code>TinyInt</code> and <code>VarChar</code> become on each
+engine.</li>
+</ul>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

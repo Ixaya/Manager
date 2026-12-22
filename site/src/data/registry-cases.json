@@ -1,0 +1,50 @@
+[
+	{
+		"id": "no-session",
+		"label": "No session at all",
+		"command": "curl -sS -i http://127.0.0.1:8940/modules/api/registry",
+		"status": "HTTP 401",
+		"response": "{\"status\":0,\"message\":\"A session is required.\"}",
+		"caption": "The endpoint answers on a session, not on an API key, so a request with none is refused before any key logic runs."
+	},
+	{
+		"id": "before-opt-in",
+		"label": "A module ships a bundle; nobody authorized it",
+		"command": "curl -sS -b session.txt http://127.0.0.1:8940/modules/api/registry",
+		"status": "HTTP 200",
+		"response": "schema=1 modules=[]",
+		"caption": "ref-user holds modules.registry, so the call succeeds. The module's bundle is third-party and no operator ran `modules trust wiki_ui`, so nothing is mounted and the reason is written to the error log."
+	},
+	{
+		"id": "authorized",
+		"label": "After `modules trust wiki_ui`",
+		"command": "curl -sS -b session.txt http://127.0.0.1:8940/modules/api/registry",
+		"status": "HTTP 200",
+		"response": "{\n\"schema\": 1,\n\"modules\": [\n  {\n    \"name\": \"wiki_ui\",\n    \"version\": \"0.4.2\",\n    \"contract\": 1,\n    \"frontend\": {\n      \"package\": \"@ixaya/manager-module-wiki-ui\",\n      \"version\": \"^0.4\",\n      \"entry\": \"https://cdn.example/ixaya-manager-module-wiki-ui/0.4.2/entry.js\",\n      \"integrity\": \"sha384-pY6AVV+4KL/0ITFEIMzoSrQVebNAqgvTLhAvrLsh9HOiEYj+1pZEMfSHvcCjdGMz\",\n      \"surfaces\": [\n        \"admin\",\n        \"portal\"\n      ],\n      \"routes\": [\n        {\n          \"path\": \"/wiki\",\n          \"label\": \"Wiki\",\n          \"permission\": \"wiki.read\",\n          \"icon\": \"book\"\n        }\n      ],\n      \"slots\": [\n        \"admin.nav.secondary\",\n        \"portal.page.header\"\n      ]\n    }\n  }\n]\n}",
+		"caption": "One module, its contract, its version and its frontend block. The modules that declare contract 99, an incompatible manager constraint or a malformed integrity are absent, and so is the module with no frontend block."
+	},
+	{
+		"id": "no-route-permission",
+		"label": "Same call, a reader without the route's permission",
+		"command": "curl -sS -b member.txt http://127.0.0.1:8940/modules/api/registry",
+		"status": "HTTP 200",
+		"response": "HTTP 200 modules=[]",
+		"caption": "This caller may read the registry but does not hold wiki.read, so the module contributes no interface to this caller and is left out — a hidden button would leave the URL reachable."
+	},
+	{
+		"id": "no-registry-permission",
+		"label": "A session without modules.registry",
+		"command": "curl -sS -b reader.txt http://127.0.0.1:8940/modules/api/registry",
+		"status": "HTTP 403",
+		"response": "{\"status\":0,\"message\":\"You are not allowed to see the module registry.\"}",
+		"caption": "The endpoint itself is gated by an RBAC v1 slug. Grant modules.registry to the groups that build navigation."
+	},
+	{
+		"id": "integrity-refused",
+		"label": "The operator trusts a bundle with a malformed digest",
+		"command": "bin/cli_run.sh manager/tools modules trust bad_integrity",
+		"status": "exit 1",
+		"response": "MGR_Module_lib: module 'bad_integrity' is invalid: bad_integrity: frontend.integrity: sha256-, sha384- or sha512- followed by the base64 hash of that algorithm",
+		"caption": "A bundle cannot be authorized without a subresource integrity digest, and the command exits non-zero saying which rule it broke."
+	}
+]

@@ -1,0 +1,53 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import DocPager from '../components/DocPager.astro';
+import DocSidebar from '../components/DocSidebar.astro';
+import { SITE } from '../config/site.mjs';
+import { ui } from '../i18n/index.mjs';
+import { site } from '../lib/manifest';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  locale?: string;
+}
+
+const { title, description, path, locale = SITE.defaultLocale } = Astro.props as Props;
+const strings = ui(locale);
+const labels: Record<string, string> = strings.docs.sections;
+const current = site.docs.find((entry) => entry.route === path);
+// The index is a documentation page too: the search results label it with the
+// documentation's own name instead of leaving the section blank.
+const section = current
+  ? (labels[current.section] ?? current.section)
+  : path === '/docs'
+    ? strings.docs.label
+    : undefined;
+// The strings `/site/docs.js` needs travel on the root element, so the script
+// carries no copy of its own and the site keeps one dictionary.
+const runtime = JSON.stringify({
+  copy: strings.docs.copy.label,
+  copied: strings.docs.copy.done,
+  failed: strings.docs.copy.failed,
+  search: strings.docs.search,
+});
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	path={path}
+	locale={locale}
+	docsSection={section}
+	docStrings={runtime}
+>
+	<div class="shell doc-shell">
+		<DocSidebar current={path} locale={locale} />
+		<div class="doc-main">
+			<slot />
+			<DocPager current={path} locale={locale} />
+		</div>
+	</div>
+	<script is:inline src="/site/docs.js" defer></script>
+</BaseLayout>

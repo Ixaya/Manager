@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en" data-doc-strings="{&quot;copy&quot;:&quot;Copy&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Copy failed&quot;,&quot;search&quot;:{&quot;label&quot;:&quot;Search the documentation&quot;,&quot;placeholder&quot;:&quot;Search&quot;,&quot;hint&quot;:&quot;Press / to search&quot;,&quot;loading&quot;:&quot;Searching…&quot;,&quot;empty&quot;:&quot;No page matches&quot;,&quot;failed&quot;:&quot;Search is unavailable on this page&quot;,&quot;count&quot;:&quot;results&quot;,&quot;one&quot;:&quot;result&quot;}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Code style and the two gates · Ixaya Manager</title><meta name="description" content="How code in a Manager project is typed, documented and formatted, and the two commands that must pass before a change is finished."><link rel="canonical" href="https://manager.ixaya.org/docs/guides/code-style"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Code style and the two gates"><meta property="og:description" content="How code in a Manager project is typed, documented and formatted, and the two commands that must pass before a change is finished."><meta property="og:url" content="https://manager.ixaya.org/docs/guides/code-style"><meta property="og:locale" content="en"><meta data-pagefind-meta="section[content]" content="Guides by task"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs" aria-current="page">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell doc-shell"><details class="doc-panel" open data-doc-panel data-pagefind-ignore><summary class="doc-panel__summary"><span class="doc-panel__title">Documentation</span></summary><div class="doc-panel__body"><div class="doc-search" data-doc-search><label class="doc-search__label" for="doc-search-input">Search the documentation</label><div class="doc-search__field"><input id="doc-search-input" class="doc-search__input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-describedby="doc-search-hint" data-doc-search-input><kbd class="doc-search__kbd" aria-hidden="true">/</kbd></div><p id="doc-search-hint" class="doc-search__hint meta">Press / to search</p><p class="doc-search__status meta" role="status" aria-live="polite" data-doc-search-status></p><ol class="doc-search__results" data-doc-search-results></ol></div><nav class="doc-nav" aria-label="Documentation"><div class="doc-nav__section"><p class="doc-nav__group">Guides by task</p><ul><li><a href="/docs/guides/auth">Authentication</a></li><li><a href="/docs/guides/models">Models</a></li><li><a href="/docs/guides/migrations">Migrations</a></li><li><a href="/docs/guides/rest-endpoints">REST endpoints</a></li><li><a href="/docs/guides/pages-and-forms">Pages and forms</a></li><li><a href="/docs/guides/helpers-and-libraries">Helpers and libraries</a></li><li><a href="/docs/guides/cache-and-websockets">Cache and websockets</a></li><li><a href="/docs/guides/cli-and-modules">CLI and modules</a></li><li><a href="/docs/guides/code-style" aria-current="page">Code style</a></li><li><a href="/docs/guides/docker-and-ops">Docker and operations</a></li><li><a href="/docs/guides/probes">Live probes</a></li><li><a href="/docs/guides/api-practices">API practices</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Use cases</p><ul><li><a href="/docs/use-cases/admin-panel">Admin panel</a></li><li><a href="/docs/use-cases/token-api">Token API</a></li><li><a href="/docs/use-cases/own-module">Own module</a></li><li><a href="/docs/use-cases/site-with-forms">Site with forms</a></li></ul></div><div class="doc-nav__section"><p class="doc-nav__group">Reference</p><ul><li><a href="/docs/modules">Module catalogue</a></li><li><a href="/docs/modules/monorepo">Adding a module</a></li><li><a href="/docs/templates">Templates</a></li><li><a href="/docs/admin-template">Backoffice template</a></li><li><a href="/docs/templates-site-portal">Site and portal</a></li><li><a href="/docs/design-tokens">Design tokens</a></li><li><a href="/docs/frontend-block">Module registry</a></li><li><a href="/docs/support">Support</a></li></ul></div></nav></div></details><div class="doc-main"><article class="prose"><nav class="breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore><ol><li><a href="/docs">Docs</a></li><li>Guides by task</li><li aria-current="page">Code style</li></ol></nav><nav class="toc" aria-label="On this page" data-pagefind-ignore><p class="meta">On this page</p><ul><li><a href="#when-to-use-this">When to use this</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-to-check-it-works">How to check it works</a></li><li><a href="#common-errors">Common errors</a></li><li><a href="#next">Next</a></li></ul></nav><h1 id="code-style-and-the-two-gates">Code style and the two gates</h1>
+<p>New code has to be indistinguishable in style from the code already in the tree, which is why one file sets
+the example and two commands decide whether a change is finished. The page covers typing, PHPDoc, comments,
+formatting, error handling, and where a written explanation belongs.</p>
+<h2 id="when-to-use-this">When to use this<a class="heading-anchor" href="#when-to-use-this" aria-label="Link to this section: When to use this"></a></h2>
+<p>Read it before the first write or edit of any PHP, shell, YAML, env-template or SQL file, not only new files.
+It applies whenever you add a comment or a PHPDoc block, or hide a failure from a caller: a swallowed
+exception, a discarded return value, a generic error response.</p>
+<p>It does not apply to Markdown, which follows the documentation standard instead. It also does not decide
+<em>what</em> to build: models, endpoints, migrations and cache each have their own guide.</p>
+<h2 id="steps">Steps<a class="heading-anchor" href="#steps" aria-label="Link to this section: Steps"></a></h2>
+<h3 id="read-the-exemplar-before-writing">Read the exemplar before writing<a class="heading-anchor" href="#read-the-exemplar-before-writing" aria-label="Link to this section: Read the exemplar before writing"></a></h3>
+<p>The style reference is <code>system/core/MGR/Model.php</code>. The two files that show the same rules applied to schema
+building and query building are <code>system/libraries/MGR_Migration_builder.php</code> and
+<code>system/core/MGR_Model_Dyn.php</code>. Read the method you are about to imitate before writing a new one.</p>
+<h3 id="type-every-surface">Type every surface<a class="heading-anchor" href="#type-every-surface" aria-label="Link to this section: Type every surface"></a></h3>
+<p>Everything is typed: properties, parameters and returns, including unions (<code>int|string|bool</code>) and nullables
+(<code>?array</code>). No untyped signature in new code. Typed properties with initializers sit at the top of the class,
+configuration properties before state properties, as in <code>MGR_Model</code>:</p>
+<pre><code class="language-php">protected ?object $my_db = null;
+protected MgrDriver $my_db_driver;
+
+protected string $table_name = '';
+protected string $primary_key = 'id';
+</code></pre>
+<p>Beyond typing, the language level is the 8.4 era on an 8.3 floor: enums, <code>readonly</code>, promoted constructors,
+<code>match</code>, named arguments, first-class callables, DNF types, spread of string-keyed arrays and typed class
+constants are allowed. Property hooks, asymmetric visibility and the pipe operator need a newer runtime and
+are not.</p>
+<h3 id="keep-phpdoc-to-what-a-caller-needs">Keep PHPDoc to what a caller needs<a class="heading-anchor" href="#keep-phpdoc-to-what-a-caller-needs" aria-label="Link to this section: Keep PHPDoc to what a caller needs"></a></h3>
+<p>One summary line, <code>@throws</code> when the method throws, and <code>@param</code>/<code>@return</code> only where they carry something
+the signature cannot: an array shape, or a by-reference role. A self-explanatory function gets the summary
+alone. This is the shape used across <code>MGR_Model</code>:</p>
+<pre><code class="language-php">/**
+ * Resolves the id of the row just inserted.
+ *
+ * @return int|string|bool The new id, or false if it could not be read back.
+ */
+protected function insert_id(): int|string|bool
+</code></pre>
+<p>A by-reference output parameter (<code>?string &amp;$error = null</code>) returns a second value beside the primary return.</p>
+<h3 id="name-the-arguments-at-the-call-site">Name the arguments at the call site<a class="heading-anchor" href="#name-the-arguments-at-the-call-site" aria-label="Link to this section: Name the arguments at the call site"></a></h3>
+<p>Named arguments are mandatory for boolean arguments and when skipping defaults, and standard for calls with
+three or more arguments. Both signatures below take exactly these names:</p>
+<pre><code class="language-php">$this-&gt;set_alter_keys(data: $data, delete: true);
+
+$this-&gt;field(name: 'email', type: MgrFieldType::VarChar, constraint: 254);
+</code></pre>
+<p><code>set_alter_keys(array &amp;$data, bool $delete = false)</code> is declared in <code>system/core/MGR/Model.php</code>; <code>field()</code> is
+declared in <code>system/libraries/MGR_Migration_builder.php</code>.</p>
+<h3 id="use-guard-clauses-strict-comparisons-and-match">Use guard clauses, strict comparisons and <code>match</code><a class="heading-anchor" href="#use-guard-clauses-strict-comparisons-and-match" aria-label="Link to this section: Use guard clauses, strict comparisons and match"></a></h3>
+<p>No <code>else</code> after <code>return</code> or <code>throw</code>. Compare with <code>===</code> and <code>!==</code> — older files mix <code>==</code>, and that is not a
+pattern to copy. Map values with <code>match</code> rather than <code>switch</code>, as <code>MGR_Model::insert_id()</code> does:</p>
+<pre><code class="language-php">$sql = match ($this-&gt;my_db_driver) {
+    MgrDriver::MySQL, MgrDriver::MariaDB =&gt; 'SELECT LAST_INSERT_ID() AS id',
+    MgrDriver::SQLite                    =&gt; 'SELECT last_insert_rowid() AS id',
+    default                              =&gt; null,
+};
+</code></pre>
+<p>Names are descriptive rather than short: <code>$connection_name</code>, not <code>$conn</code>; <code>get_unique_hash()</code>, not <code>uhash()</code>.
+Loop variables and tiny closures may stay short. Methods, properties and variables are snake_case; enums and
+value-object classes are PascalCase (<code>MgrFieldType</code>, <code>MgrDriver</code>). Identifiers and comments are English only.</p>
+<h3 id="make-invalid-state-impossible">Make invalid state impossible<a class="heading-anchor" href="#make-invalid-state-impossible" aria-label="Link to this section: Make invalid state impossible"></a></h3>
+<p>Validate at construction and fail loud, with a class-prefixed message and an <code>InvalidArgumentException</code>;
+mark a class <code>final</code> when it is not designed for extension; give a value object <code>readonly</code> promoted properties
+and build it with named arguments:</p>
+<pre><code class="language-php">final class MGR_Model_Dyn_join
+{
+    public function __construct(
+        private readonly string                  $table,
+        private readonly MGR_Model_Dyn_join_type $type,
+        private readonly array                   $on,
+    ) {
+        $this-&gt;_validate();
+    }
+}
+</code></pre>
+<p><code>MgrFieldBuilder::_validate()</code> in <code>system/libraries/MGR_Migration_builder.php</code> is the same shape for a column
+definition. Never silently skip input that failed validation.</p>
+<h3 id="write-two-kinds-of-comment-both-short">Write two kinds of comment, both short<a class="heading-anchor" href="#write-two-kinds-of-comment-both-short" aria-label="Link to this section: Write two kinds of comment, both short"></a></h3>
+<p>A function header serves whoever calls the function: enough to use it without reading the body. An inline
+comment serves whoever edits the function next, and only when the code cannot say it itself — a non-obvious
+constraint, an assumption, a <em>why</em>. One or two lines, up to four for a constraint stated as a direct effect
+(“must stay above X, or Y breaks”). No pointer to another document, no dates, no review or phase labels, and
+no line that restates what the next line does.</p>
+<p>The same rules apply to <code>#</code> and <code>--</code> comments in shell, YAML, env templates and SQL. An env template gets
+terse fragments; a full sentence is reserved for a gotcha the value cannot show, such as the session URL in
+<code>sample/docker/env/sample.priv.env</code> being parsed with <code>auth=</code> rather than <code>password=</code>.</p>
+<h3 id="log-every-failure-you-suppress">Log every failure you suppress<a class="heading-anchor" href="#log-every-failure-you-suppress" aria-label="Link to this section: Log every failure you suppress"></a></h3>
+<p>A change that hides detail from its caller — a generic error response, a swallowed exception, a discarded
+return — writes a log entry in the same change. An error path that leaves no trace is worse than the
+disclosure it was meant to prevent. <code>log_message()</code> accepts the levels <code>error</code>, <code>debug</code>, <code>info</code> and <code>all</code>;
+<code>'warning'</code> is not one of them, so the entry is dropped.</p>
+<!-- verify: the accepted level list and the dropped-entry behaviour live in the vendored log handler, which is not present in this checkout -->
+<h3 id="put-the-access-guard-on-the-first-lines">Put the access guard on the first lines<a class="heading-anchor" href="#put-the-access-guard-on-the-first-lines" aria-label="Link to this section: Put the access guard on the first lines"></a></h3>
+<p>Every controller, model, library, helper, config file, migration and language file starts with
+<code>defined('BASEPATH') or exit('No direct script access allowed');</code> directly below <code>&lt;?php</code>, within the first
+three lines and never below a header comment. Seeds and views are exempt.</p>
+<h3 id="run-the-two-gates">Run the two gates<a class="heading-anchor" href="#run-the-two-gates" aria-label="Link to this section: Run the two gates"></a></h3>
+<p><code>php-cs-fixer fix</code> applies PSR-12 with tabs, LF line endings and short array syntax, configured in
+<code>.php-cs-fixer.php</code> for the trees <code>sample/application/</code>, <code>extras/</code> and <code>system/</code>. <code>phpstan analyse</code> runs at
+level 5 as configured in <code>phpstan.neon</code>. Both must pass before a change is finished.</p>
+<!-- verify: neither command can run in this environment (no PHP runtime), so its console output is unproven here -->
+<h3 id="record-the-decision-where-the-scope-lives">Record the decision where the scope lives<a class="heading-anchor" href="#record-the-decision-where-the-scope-lives" aria-label="Link to this section: Record the decision where the scope lives"></a></h3>
+<p>A non-obvious choice — an algorithm, an external workaround, a schema tradeoff — gets one dated line in the
+Decisions section of the document that owns the area, the project’s <code>docs/modules/&lt;module&gt;.md</code> for a
+module-scoped choice. Documentation never lives beside the code it describes, and a method’s PHPDoc block is
+its documentation. The standard for the whole repository is <code>framework/docs/documentation.md</code>, shipped to
+projects as <code>sample/docs/documentation.md</code>.</p>
+<h2 id="how-to-check-it-works">How to check it works<a class="heading-anchor" href="#how-to-check-it-works" aria-label="Link to this section: How to check it works"></a></h2>
+<p>Run <code>php-cs-fixer fix</code> from the repository root. The observation is a clean tree afterwards: a second run
+reports no file changed, because the first already applied tabs, LF and short arrays everywhere the finder
+looks. Then run <code>phpstan analyse</code>: the observation is exit status 0 with no diagnostic.</p>
+<!-- verify: exit status of both commands and the "no file changed" observation; no PHP runtime in this environment -->
+<h2 id="common-errors">Common errors<a class="heading-anchor" href="#common-errors" aria-label="Link to this section: Common errors"></a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why it happens</th>
+<th>What to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>phpstan analyse</code> reports a missing type on a new method</td>
+<td>the signature was written without types</td>
+<td>type the parameter, the return, or both</td>
+</tr>
+<tr>
+<td><code>php-cs-fixer fix</code> rewrites every line of your file</td>
+<td>spaces instead of tabs, or CRLF endings</td>
+<td>run the fixer before finishing; keep tabs and LF</td>
+</tr>
+<tr>
+<td>every request answers <code>No direct script access allowed</code></td>
+<td>the guard sits below a header comment, or is missing</td>
+<td>move it directly under <code>&lt;?php</code></td>
+</tr>
+<tr>
+<td>a <code>log_message('warning', ...)</code> call leaves no entry</td>
+<td><code>warning</code> is not an accepted level</td>
+<td>use <code>error</code>, <code>debug</code> or <code>info</code></td>
+</tr>
+<tr>
+<td>an error path returns a generic message and the log is empty</td>
+<td>the failure was suppressed without a trace</td>
+<td>add the log entry in the same change</td>
+</tr>
+<tr>
+<td>the fixer rewrites files you never opened</td>
+<td>the finder covers whole trees, not a diff</td>
+<td>expected; the rewrite is the formatter’s, not a defect</td>
+</tr>
+</tbody>
+</table>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p>The same change usually ends with a deployment or a live check: <code>/docs/guides/docker-and-ops</code> covers running
+the stack, and <code>/docs/guides/probes</code> covers proving a running instance answers. The full documentation
+standard this page follows is <code>framework/docs/documentation.md</code>.</p>
+</article><nav class="doc-pager" aria-label="Previous and next"><a class="doc-pager__link" href="/docs/guides/cli-and-modules" rel="prev"><span class="meta">Previous</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">CLI and modules</span></a><a class="doc-pager__link doc-pager__link--next" href="/docs/guides/docker-and-ops" rel="next"><span class="meta">Next</span><span class="doc-pager__section">Guides by task</span><span class="doc-pager__label">Docker and operations</span></a></nav></div></div><script src="/site/docs.js" defer></script></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Start: install Manager and serve a page · Ixaya Manager</title><meta name="description" content="Require the package, scaffold the project, create the instance files, build the stack, migrate, and a request that answers 200."><link rel="canonical" href="https://manager.ixaya.org/start"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:image" content="https://manager.ixaya.org/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ixaya Manager — PHP 8.3 HMVC framework with API engines and agent skills"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website"><meta property="og:site_name" content="Ixaya Manager"><meta property="og:title" content="Start: install Manager and serve a page"><meta property="og:description" content="Require the package, scaffold the project, create the instance files, build the stack, migrate, and a request that answers 200."><meta property="og:url" content="https://manager.ixaya.org/start"><meta property="og:locale" content="en"><link rel="stylesheet" href="/_astro/BaseLayout.DpbWFPDY.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header" data-pagefind-ignore><div class="shell site-header__inner"><a class="brand" href="/"><img src="/brand/manager/ixaya-manager-icon.svg" width="40" height="40" alt="">Manager</a><nav class="site-nav" aria-label="Main"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start" aria-current="page">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/docs">Docs</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li></ul></nav></div></header><main id="main" tabindex="-1"><div class="shell"><article class="prose"><h1 id="start">Start</h1>
+<p>This is the shortest path that works: a project on the Docker stack the package ships, migrated, answering
+a request on <code>localhost</code>. The complete reference (tests, live-code binding, tooling, optional services) is
+<code>system/docs/setup.md</code> inside the package.</p>
+<h2 id="requirements">Requirements<a class="heading-anchor" href="#requirements" aria-label="Link to this section: Requirements"></a></h2>
+<p>Docker. PHP 8.3 or newer and Composer, for step 1 only: after the scaffold, every Composer call runs inside
+the stack, so the host needs neither a database engine nor PHP extensions.</p>
+<h2 id="five-steps">Five steps<a class="heading-anchor" href="#five-steps" aria-label="Link to this section: Five steps"></a></h2>
+<figure class="diagram" data-pagefind-ignore><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 554" width="420" height="554" role="img" aria-labelledby="pp-title pp-desc"> <!-- Canvas 420 wide, drawing inset 18, type never below 14: at 375 px the plate renders at 0.82, so 14 px keeps the smallest label above 11 px. The paper the drawing sits on is part of the file, so it reads the same on a dark page. `site/scripts/check-build.mjs` fails if a colour is not a design token or a label goes under 11 px. --> <title id="pp-title">From the package to the page the stack serves</title> <desc id="pp-desc">Five steps of the quickstart and what each one leaves in place: the package arrives in vendor/ixaya/manager, the scaffold creates the project, the environment files and their secrets are created, the stack comes up healthy, and the migrations put the schema in place. The first request to the stack answers 200 with a JSON body.</desc> <rect x="0" y="0" width="420" height="554" rx="5" fill="#fcfbf8"/> <path d="M29 49 V385" fill="none" stroke="#8f8a80" stroke-width="1.5"/> <circle cx="29" cy="49" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/> <text x="29" y="54" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">1</text> <text x="48" y="46" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Require the package</text> <text x="48" y="68" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">vendor/ixaya/manager/</text> <circle cx="29" cy="133" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/> <text x="29" y="138" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">2</text> <text x="48" y="130" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Scaffold the project</text> <text x="48" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">application/ · public/ · docker/</text> <circle cx="29" cy="217" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/> <text x="29" y="222" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">3</text> <text x="48" y="214" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Create the env files</text> <text x="48" y="236" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">four files and their secrets</text> <circle cx="29" cy="301" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/> <text x="29" y="306" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">4</text> <text x="48" y="298" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Build and start the stack</text> <text x="48" y="320" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">every service healthy</text> <circle cx="29" cy="385" r="11" fill="#fcfbf8" stroke="#0e4a67" stroke-width="1.5"/> <text x="29" y="390" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#0e4a67" text-anchor="middle">5</text> <text x="48" y="382" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#11161b" text-anchor="start">Run the migrations</text> <text x="48" y="404" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#4c5560" text-anchor="start">schema in place, version recorded</text> <path d="M29 396 V423" fill="none" stroke="#4c5560" stroke-width="1.5"/> <path d="M29 431 L24.5 423 L33.5 423 Z" fill="#4c5560"/> <rect x="18" y="432" width="384" height="104" rx="5" fill="#0e4a67" stroke="#0e4a67" stroke-width="1"/> <text x="32" y="462" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#fcfbf8" text-anchor="start">curl -sSi http://localhost:8080/</text> <text x="32" y="492" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#fcfbf8" text-anchor="start">200 OK</text> <text x="32" y="516" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="14" font-weight="400" fill="#fcfbf8" text-anchor="start">{&quot;status&quot;:1,&quot;message&quot;:&quot;API running&quot;}</text> </svg><figcaption>What each step leaves in place, from an empty project to a <code>200</code> from the stack. The five commands follow below, in order.</figcaption></figure>
+<p><strong>1. Require the package.</strong></p>
+<pre><code class="language-bash">composer require ixaya/manager
+</code></pre>
+<p>If <code>composer.json</code> already lists <code>ixaya/manager</code>, skip this step. Re-running it can reset a version
+constraint somebody pinned on purpose.</p>
+<p><strong>2. Scaffold the project, once.</strong></p>
+<pre><code class="language-bash">cp -r vendor/ixaya/manager/sample/. .
+</code></pre>
+<p>This copies your application’s starting structure, not the framework. Then reconcile the template’s
+<code>require-dev</code> block into your own <code>composer.json</code> (<code>diff composer.json vendor/ixaya/manager/sample/composer.json.sample</code>).</p>
+<p><strong>3. Create the environment files and secrets.</strong></p>
+<pre><code class="language-bash">cp .env.sample                    .env.local
+cp docker/env/sample.env          docker/env/local.env
+cp docker/env/sample.docker.env   docker/env/local.docker.env
+cp docker/env/sample.priv.env     docker/env/local.priv.env
+chmod 600 docker/env/local.priv.env
+
+openssl rand -hex 24 &gt; docker/secrets/local.valkey_password
+openssl rand -hex 24 &gt; docker/secrets/local.db_password
+openssl rand -hex 24 &gt; docker/secrets/local.db_root_password
+chmod 600 docker/secrets/local.*
+</code></pre>
+<p>Paste the two generated passwords into <code>docker/env/local.priv.env</code>, and set the database block in
+<code>docker/env/local.env</code> to your engine: the template ships PostgreSQL’s row; MySQL’s and MariaDB’s are in
+the comment above it. <code>docker_manage.sh</code> aborts if any of these files is missing.</p>
+<p>Then size the encryption key to the cipher: <code>docker/env/local.priv.env</code> takes the key in <code>CF_ENCRYPTION_KEY</code>
+and <code>.env.local</code> takes the cipher in <code>CF_ENCRYPTION_CIPHER</code>, which ships as <code>aes-128</code>.</p>
+<pre><code class="language-bash">openssl rand -hex 16   # 16 bytes, for aes-128
+openssl rand -hex 32   # 32 bytes, for aes-256
+</code></pre>
+<p>Pick the cipher before the instance holds data: changing it, or the key, later leaves whatever was
+encrypted under the old one unreadable.</p>
+<p><strong>4. Build the stack and start it.</strong></p>
+<pre><code class="language-bash">./docker_manage.sh -e local --profile tools build tools
+./docker_manage.sh -e local run --rm tools composer update
+./docker_manage.sh -e local build
+./docker_manage.sh -e local --profile postgres up -d
+./docker_manage.sh -e local ps   # every service should report healthy
+</code></pre>
+<p><code>composer update</code>, not <code>install</code>: the scaffold ships a lock that predates the <code>require-dev</code> block you merged
+in step 2. From here on, Composer only runs through the <code>tools</code> service, which carries the same PHP version
+as the runtime containers.</p>
+<p><strong>5. Run the migrations.</strong></p>
+<pre><code class="language-bash">./docker_manage.sh -e local run --rm cli -c "bash /var/www/html/bin/cli_run.sh manager/tools/migrate"
+</code></pre>
+<h2 id="check-it-works">Check it works<a class="heading-anchor" href="#check-it-works" aria-label="Link to this section: Check it works"></a></h2>
+<pre><code class="language-bash">curl -sSi http://localhost:8080/
+</code></pre>
+<p>A <code>200 OK</code> with a JSON body such as <code>{"status":1,"message":"API running"}</code> means the stack is up and the
+schema is in place.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong<a class="heading-anchor" href="#if-something-goes-wrong" aria-label="Link to this section: If something goes wrong"></a></h2>
+<ul>
+<li><strong>A bare <code>500</code> with an empty body on the first request.</strong> That is the expected state of an unmigrated
+schema. Run step 5 before judging whether the build is wrong.</li>
+<li><strong><code>composer</code> complains about an incorrectly merged lock.</strong> You ran <code>install</code> against the scaffold’s old
+lock after merging <code>require-dev</code>. Run <code>composer update</code> once, through the <code>tools</code> service, and never edit
+the lock by hand.</li>
+<li><strong>A container exits or the stack starts without a database.</strong> Check that you passed
+<code>--profile postgres|mysql|mariadb</code> on <code>up</code>, and that the three env files exist; the wrapper wires them
+from the instance name.</li>
+</ul>
+<h2 id="next">Next<a class="heading-anchor" href="#next" aria-label="Link to this section: Next"></a></h2>
+<p><a href="/how-it-works">How it works</a> explains what you just booted. The <a href="/tutorials">tutorials</a> start with a page
+of your own, then a module, a table and a REST endpoint.</p>
+</article></div></main><footer class="site-footer" data-pagefind-ignore><div class="shell"><nav aria-label="Footer"><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/start">Start</a></li><li><a href="/tutorials">Tutorials</a></li><li><a href="/modules">Modules</a></li><li><a href="/demo">Demo</a></li><li><a href="/playground">Playground</a></li><li><a href="/manager-ui-vue">Manager UI</a></li><li><a href="/manager-ui-react">Manager UI React</a></li><li><a href="/license">License</a></li><li><a href="https://github.com/Ixaya/Manager" rel="noopener">Source on GitHub</a></li></ul></nav><p class="site-footer__note">© 2018 Ixaya. Manager is released under the MIT license.</p></div></footer></body></html>

@@ -1,0 +1,10 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import { editorial } from '../lib/pages';
+
+const { entry, Content } = await editorial('/how-it-works');
+---
+
+<EditorialLayout title={entry.data.title} description={entry.data.description} path="/how-it-works">
+	<Content />
+</EditorialLayout>
