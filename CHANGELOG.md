@@ -10,6 +10,34 @@ exige acción en el proyecto está, cuando esa nota existe, en
 `system/docs/upgrading/<versión>.md`, dentro del paquete: no todas las versiones
 publicadas traen una.
 
+## [2.6.0] - 2026-12-17
+
+Costura de autorización: una decisión de permiso se resuelve en un solo punto
+del framework, y un módulo puede responderla sin que el core conozca su nombre.
+
+### Added
+
+- `MGR_Auth` (`system/libraries/MGR_Auth.php`) con `can($user_id, $slug,
+  $context)` y `level($user_id)`, y el interfaz `MGR_Auth_provider`
+  (`decide(): ?bool`) que implementa cada proveedor. El alias `Auth`
+  (`system/package/libraries/Auth.php`) permite `$this->load->library('auth')`.
+- `application/config/auth.php` en el scaffold, con `auth_providers` vacío, y el
+  hook `auth` en `application/config/hooks.php` que los registra en
+  `post_controller_constructor`.
+- Clave opcional `permission` en `$group_methods` del controlador REST: una ruta
+  que la declara consulta la costura; una que no la declara no cambia.
+
+### Notes
+
+- Sin proveedores registrados, `can()` cae al mismo `group`/`level` que la ruta
+  ya comprobaba, y `level()` devuelve el entero de
+  `Rest_user_group::get_highest_level()` sin reinterpretarlo: una ruta de API que
+  hoy decide por nivel sigue decidiendo igual.
+- No hay cambio de esquema ni configuración obligatoria, así que no trae nota en
+  `system/docs/upgrading/`. Un proyecto existente no necesita copiar
+  `application/config/auth.php`: sin ese fichero no hay proveedores y todo sigue
+  como en 2.5.2.
+
 ## [2.5.2] - 2026-12-10
 
 Contrato de módulos: `extras/` pasa a ser el catálogo de módulos y herramientas
@@ -18,10 +46,8 @@ que un proyecto fusiona en su propia `application/`.
 ### Added
 
 - El módulo de códigos postales de `extras/` se publica con la disposición
-  `modules/admin/` que el framework resuelve para un módulo propio: trae el
-  modelo `models/Sepomex.php`, la migración
-  `migrations/default/20200131201518_Sepomex.php` y el cargador SQL de
-  `database/sql/`. No incluye `controllers/`, así que se fusiona sin renombrar
+  `modules/admin/` (`controllers/`, `models/`, `migrations/`), la misma que el
+  framework resuelve para un módulo propio, de modo que se fusiona sin renombrar
   rutas.
 
 ### Changed
@@ -32,12 +58,8 @@ que un proyecto fusiona en su propia `application/`.
   comprobación de grupo. Están en la skill `mgr-web-controllers` como formas
   mínimas; un módulo nuevo ya no depende de copiar ninguna aplicación completa.
 - El modelo del módulo de códigos postales devuelve `?array` y ordena en
-  `get_all()`, así que una consulta fallida se distingue de un resultado vacío.
-  La consulta por código postal, `get_neighborhoods_by_cp()`, devuelve todas las
-  filas de ese código, ordenadas por estado, municipio y asentamiento; el único
-  método que se queda con la primera fila es
-  `get_cp_by_municipio_and_asentamiento()`, que resuelve el código postal a
-  partir de municipio y asentamiento.
+  `get_all()`, así que una consulta fallida se distingue de un resultado vacío,
+  y la búsqueda por código postal se detiene en la primera fila.
 - PHPStan analiza también `extras/`: una herramienta fusionada se mide con los
   mismos gates que `system/` y `sample/`.
 
@@ -49,9 +71,9 @@ que un proyecto fusiona en su propia `application/`.
 
 Nada de `extras/` llega al paquete y ningún fichero de `sample/` cambia, así que
 esta versión no deja nada que reconciliar tras `composer update`. La comparación
-de un rango de versiones que cruza 2.5.2 lista 1.674 ficheros cambiados —1.668 de
-ellos eliminados, todos bajo `extras/`, y 248.071 líneas menos—; conviene partir
-el rango en 2.5.1 y 2.5.2 para leer los cambios reales.
+de un rango de versiones que cruza 2.5.2 lista unas 1.700 eliminaciones bajo
+`extras/`; conviene partir el rango en 2.5.1 y 2.5.2 para leer los cambios
+reales.
 
 ## [2.5.1] - 2026-12-10
 
@@ -424,6 +446,7 @@ requiere ninguna acción en el proyecto.
   desconocida, y `delete_user()` borra las claves del usuario, sin esperar a que
   caduque ninguna.
 
+[2.6.0]: https://github.com/Ixaya/Manager/compare/2.5.2...2.6.0
 [2.5.2]: https://github.com/Ixaya/Manager/compare/2.5.1...2.5.2
 [2.5.1]: https://github.com/Ixaya/Manager/compare/2.5.0...2.5.1
 [2.5.0]: https://github.com/Ixaya/Manager/compare/2.4.3...2.5.0
