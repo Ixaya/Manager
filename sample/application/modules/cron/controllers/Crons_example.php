@@ -6,7 +6,7 @@ class Crons_example extends APP_Cli_Controller
 {
 	public function send_example($force_restart = 0)
 	{
-		//crontab: */5  *  *  *  * /bin/nice -n 10 /home/example/app/bin/cli_run.sh cron/crons_example/send_example >> /home/example/logs/crons/send_example.log
+		//crontab: */5  *  *  *  * /bin/nice -n 10 /path/to/app/bin/cli_run.sh cron/crons_example/send_example >> /path/to/app/logs/crons/send_example.log
 
 		// 'example' stands in for the project model that feeds the sync; none ships, so
 		// this stops at "Unable to locate the model" until one is written

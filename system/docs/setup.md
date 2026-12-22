@@ -13,10 +13,12 @@ with `composer update`. Framework code is never copied into or edited
 inside a project — see the scaffolded project's
 `docs/development/upgrading.md` for what to reconcile after an upgrade.
 
-**Prerequisites:** Docker, plus PHP 8.3+ and Composer if you run the initial
-install yourself (step 1). After scaffolding, everything else — including
-Composer, the dependency resolution, and the test tools — runs through the
-Docker stack, so no host database engine or PHP extensions are required.
+**Requirements:** Docker is mandatory to run the stack; PHP 8.3+ and Composer
+are needed only to install the package.
+
+After scaffolding, everything else — including Composer, the dependency
+resolution, and the test tools — runs through the Docker stack, so no host
+database engine or PHP extensions are required.
 
 Throughout, `local` is the standard name for your own Docker instance — use
 it literally unless you have a specific reason to run several instances side
@@ -227,6 +229,17 @@ before anything that invokes it.
 ```bash
 cp .env.sample .env.local
 ```
+
+`.env.local` is the instance env file: `docker_manage.sh` hands it to Compose
+as the base `env_file:`, so the containers receive every key in it as a real
+process environment variable.
+
+A bare-host run does not read it. `Env_lib` picks the file with `CI_ENV`: with
+`CI_ENV` unset the loader reads `.env` / `.env.priv`, and `.env.local` /
+`.env.local.priv` are read only when `CI_ENV=local` is exported. Editing
+`.env.local` for a host run without that export changes nothing, silently.
+`manager/tools/env_check` prints the file each value came from (`source=...`),
+which is how you confirm it.
 
 Set `CF_ENCRYPTION_CIPHER` to the cipher the step 5 key was sized for (the
 template ships `aes-128`). The `DB_*` engine keys here (`DB_DRIVER`,

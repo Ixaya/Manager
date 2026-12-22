@@ -13,11 +13,11 @@ The framework is **always consumed as a Composer dependency**: your project boot
 - CodeIgniter base upgradeable through Composer
 - HMVC, organize your code into self-contained modules, each with its own controllers, models and views
 - Modern, typed PHP (8.3+) codebase — enums, `match`, named parameters, readonly value objects
-- Support for MySQL/MariaDB, PostgreSQL, SQL Server, SQLite, or any database supported by CodeIgniter 3
+- Support for MySQL/MariaDB, PostgreSQL and SQL Server
 - Different Database connection/technology per Model. (you can have a model that loads a Database from Postgres and another Model that loads a Database from MySQL)
 - Typed base model (`MY_Model`) with soft deletes, audit history, tenant scoping, and a dynamic query builder
 - REST framework with API-key auth, group/level permissions, and content-negotiated JSON errors
-- Cross-engine migration builder — one migration runs on MySQL/MariaDB, PostgreSQL, SQL Server, and SQLite
+- Cross-engine migration builder — one migration runs on MySQL/MariaDB, PostgreSQL and SQL Server
 - Per-module migration versioning with plan/dry-run tooling
 - Redis-augmented cache (lists, sets, hashes, pub/sub) and a WebSocket server for real-time notifications
 - Login protected Admin module
@@ -32,10 +32,8 @@ The framework is **always consumed as a Composer dependency**: your project boot
 
 This is the quick version. If you want a more in depth guide follow `system/docs/setup.md` instead, which covers this setup in full.
 
-### Requirements
-
-- PHP 8.3+
-- Composer
+**Requirements:** Docker is mandatory to run the stack; PHP 8.3+ and Composer
+are needed only to install the package.
 
 ### 1. Install via Composer
 
@@ -64,6 +62,28 @@ Open both files and fill in the required fields:
 
 - `.env` — general settings: app name, base URL, environment, database credentials, cache, mail.
 - `.env.priv` — sensitive secrets: API keys, tokens, private credentials. **Never commit this file.**
+
+This pair is what a bare-host run reads. The Docker path does not read it: the
+stack takes its configuration from per-instance files (`.env.local`,
+`docker/env/local.*`), created as described in the scaffolded
+`docs/development/docker.md`.
+
+### 4. Run it
+
+Docker is the supported way to run the stack: build it, start it with a
+database profile, and migrate — the [Docker Setup](#docker-setup) section
+below is the entry point, and `curl -sSi http://localhost:8080/` then answers
+`200` with `{"status":1,"message":"API running"}`.
+
+The scaffold also ships `bin/server.sh`, which boots the framework on a bare
+host with PHP's built-in server and its router. Use it for a smoke check:
+until migrations have run against a reachable database there is no schema, so
+the framework answers a JSON error rather than a page.
+
+```bash
+bash bin/server.sh                 # php -S 127.0.0.1:8000 -t public/ -f bin/router.php
+bash bin/server.sh 127.0.0.1:9000  # a different address/port
+```
 
 ### Suggested packages
 
