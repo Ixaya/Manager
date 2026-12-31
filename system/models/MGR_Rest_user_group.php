@@ -74,7 +74,7 @@ class MGR_Rest_user_group extends MY_Model
 	}
 
 	/**
-	 * Returns $user_id's highest group level, or 0 if they belong to no group.
+	 * Returns $user_id's highest non-null group level, or 0 if no group they belong to has a level.
 	 *
 	 * @param int|string $user_id
 	 * @return int
@@ -83,12 +83,13 @@ class MGR_Rest_user_group extends MY_Model
 	{
 		$rows = $this->get_all_join(
 			fields: 'group.level',
-			where: ['user_group.user_id' => $user_id],
+			// NULLs sort first under DESC on PostgreSQL, last on MySQL/MariaDB.
+			where: ['user_group.user_id' => $user_id, 'group.level !=' => null],
 			limit: 1,
 			order_by: 'group.level DESC',
 			join_table: 'group',
 			join_where: 'group.id = user_group.group_id',
-			join_method: 'left',
+			join_method: 'inner',
 		);
 
 		return $rows ? $rows[0]['level'] : 0;
