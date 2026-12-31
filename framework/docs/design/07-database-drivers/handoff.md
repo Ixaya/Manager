@@ -28,9 +28,10 @@ Live-tested on `pdo/pgsql` and `pdo/mysql`; native `postgre`, MariaDB and
 SQL Server not separately exercised.
 
 **PDO is the default and the recommendation; the native drivers stay fully
-supported.** `sample/.env.sample` ships `DB_DRIVER=pdo/mysql` — the
-2026-08-09 ruling in `decisions.md`, superseding this initiative's original
-native-first one — and `sample/docker/Dockerfile` installs `mysqli`,
+supported.** `sample/.env.sample` ships `DB_DRIVER=pdo/pgsql` — the
+2026-08-09 ruling in `decisions.md` made PDO the default, superseding this
+initiative's original native-first one, and the 2026-10-15 ruling made
+PostgreSQL the engine — and `sample/docker/Dockerfile` installs `mysqli`,
 `pgsql`, `pdo_mysql` and `pdo_pgsql`, so moving between them needs no image
 change. Details in `sample/docs/development/database.md`'s "PDO is the
 default" section and `framework/docs/development/database.md`'s "Database extensions"

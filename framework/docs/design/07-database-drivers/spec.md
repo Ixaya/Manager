@@ -32,8 +32,10 @@ foundation and a permanent record to extend.
 
 Native drivers (`mysqli`/`postgre`) ship as the default; `pdo/mysql` and
 `pdo/pgsql` are fully supported, opt-in alternatives at performance parity.
-Full rationale in `decisions.md`; measured data in
-`driver-matrix-benchmark.md` and `driver-matrix-types.md` beside this file.
+*Superseded: new projects now default to `pdo/pgsql`; see the 2026-08-09 and
+2026-10-15 entries in `decisions.md`.* Full rationale in `decisions.md`;
+measured data in `driver-matrix-benchmark.md` and `driver-matrix-types.md`
+beside this file.
 
 ## Explicitly out of scope
 
