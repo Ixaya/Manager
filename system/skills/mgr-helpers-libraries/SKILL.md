@@ -93,6 +93,7 @@ signatures). Load in the method that uses the library, not the constructor
 | `migration_module_lib` | Per-module migration plan/run/version API — used through `manager/tools` (see mgr-migrations) |
 | `log_prune_lib` | Age/size retention over caller-passed log directories (`prune_app`, `prune_cli`) and the REST `api_log` table (`prune_api`, given a connection and table); thresholds from `lib_log_prune.php` as public properties a caller may override — used through `manager/tools/log_prune` |
 | `ion_auth` | Authentication, users and groups (see mgr-auth) |
+| `permission_lib` | Whether a caller holds a permission slug: `can($user_id, $slug, $context)`. Each registered provider allows, denies or abstains: a deny or a throw denies, and one allow grants without the fallback, so a provider that only restricts never answers allow. When all abstain, the `group` / `level` in `$context` decide as the REST gate does; with neither, the call denies and logs `error`. That fallback never passes a `null` caller. Providers come from `lib_permission.php` `providers` (class => file), built when the library loads, or from `register_provider()`. REST routes reach it through the `group_methods` `permission` key. Writing or registering a provider, or `Interface "MGR_Permission_provider" not found`: `references/permission-providers.md` beside this file |
 | `format`, `seeder` | REST output formatting (used internally by `response()`); DB seeding base class for `application/database/seeds/` |
 
 **Upload defaults.** Without an `upload_config`, `upload_file()` accepts
@@ -245,7 +246,7 @@ The package ships ready-made models in
 | `manager_option` | **Key/value app settings** — `get_value($key, $default)` / `save_value($key, $value)`. Use for persisted app state (sync cursors, feature flags) instead of inventing one-off tables; the cron jobs use it this way |
 | `rest_key_model` | API key issuance/lifecycle (see mgr-rest-controller) |
 | `rest_user` | REST user get |
-| `rest_user_group` | REST group/level checks: `validate_group()`, `get_highest_level()` — used by the framework's `_remap()` gating |
+| `rest_user_group` | REST group/level checks: `validate_group()` (`_remap()`'s group gate) and `get_highest_level()` (the highest non-null level among the user's groups, `permission_lib`'s level fallback). The level gate itself reads `logged_in_level`, the same maximum taken over Ion Auth's `get_users_groups()` |
 | `attachment` | Rows behind `attachment_lib` |
 | `domain` / `theme` | Per-domain theming/redirects, web layer (see mgr-web-controllers) |
 | `ion_auth_model` | Ion Auth internals — prefer the `ion_auth` library API |

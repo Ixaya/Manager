@@ -10,7 +10,7 @@ class MGR_Rest_Controller extends REST_Controller
 	protected $user_id = null;
 	/** @var string|null */
 	protected $time_zone = null;
-	/** @var array<string, array{level?: int, group?: mixed, permission?: mixed}> */
+	/** @var array<string, array{level?: int, group?: mixed, permission?: string}> */
 	protected array $group_methods = [];
 	public int $logged_in_level = 0;
 
@@ -204,10 +204,10 @@ class MGR_Rest_Controller extends REST_Controller
 	 * Resolves the level/group gate configured for the called action in
 	 * $group_methods (falling back to the '*' wildcard), then responds 401
 	 * before the action runs if the caller doesn't satisfy it. An entry that
-	 * declares `permission` hands that decision to the MGR_Auth seam instead,
-	 * with its own group/level as the seam's legacy fallback.
+	 * declares `permission` hands that decision to permission_lib instead,
+	 * with its own group/level as the fallback.
 	 *
-	 * level=0 and group='none' are the "no gate on this axis" sentinels
+	 * level=0, group='none' and permission='none' are the "no gate on this axis" sentinels
 	 *
 	 * @param string $object_called Base method name being routed to, without the HTTP verb suffix.
 	 * @param array  $arguments     Arguments CI will pass to the routed method.
@@ -221,6 +221,7 @@ class MGR_Rest_Controller extends REST_Controller
 		try {
 			$controller_method = $this->_resolve_controller_method($object_called);
 
+			// Same sentinels (level 0, group 'none') and either-axis rule as MGR_Permission_lib::legacy_can(): keep in sync.
 			$level = 0;
 			if (isset($this->group_methods[$controller_method]['level'])) {
 				$level = $this->group_methods[$controller_method]['level'];
@@ -240,9 +241,17 @@ class MGR_Rest_Controller extends REST_Controller
 				$permission = $this->group_methods['*']['permission'] ?? null;
 			}
 
+			// After the '*' fallback on purpose: mgr_provided('none') is true, so a method's 'none' never reaches '*'.
+			if ($permission === 'none') {
+				$permission = null;
+			}
+
 			if (mgr_provided($permission)) {
-				// Opt-in slug: the seam decides, and this entry's group/level is the fallback it applies.
-				if (!$this->can_permission((string) $permission, (int) $level, $group)) {
+				if (!is_string($permission)) {
+					log_message('error', "MGR_Rest_Controller: group_methods permission for '{$controller_method}' is not a string — denied.");
+				}
+
+				if (!is_string($permission) || !$this->can_permission($permission, (int) $level, $group)) {
 					$this->response(['status' => 0, 'message' => $this->lang->line('text_rest_user_unauthorized')], REST_Controller::HTTP_UNAUTHORIZED);
 				}
 			} elseif ($level > 0 || $group !== 'none') {
@@ -368,22 +377,21 @@ class MGR_Rest_Controller extends REST_Controller
 	}
 
 	/**
-	 * Resolves whether the identified caller holds $slug, through the MGR_Auth seam.
-	 * $level and $group are the route's declared gate, which the seam applies only
-	 * when neither a provider nor the permission catalogue defines the slug.
+	 * Resolves whether the caller (null when unidentified) holds $slug, through
+	 * permission_lib. $level and $group are the route's declared gate, which
+	 * permission_lib applies only when no provider decides the slug.
 	 *
 	 * @param mixed $group Group name or list of names, as the route declares it.
-	 * @return bool
 	 */
 	protected function can_permission(string $slug, int $level, mixed $group): bool
 	{
 		$ci = &get_instance();
-		$ci->load->library('auth');
+		$ci->load->library('permission_lib');
 
-		/** @var MGR_Auth $auth */
-		$auth = $ci->auth;
+		/** @var MGR_Permission_lib $permission_lib */
+		$permission_lib = $ci->permission_lib;
 
-		return $auth->can($this->user_id, $slug, ['group' => $group, 'level' => $level]);
+		return $permission_lib->can($this->user_id, $slug, ['group' => $group, 'level' => $level]);
 	}
 
 	/**

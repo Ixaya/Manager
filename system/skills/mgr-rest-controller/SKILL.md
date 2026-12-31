@@ -25,6 +25,8 @@ Source of truth (only read if something here is insufficient):
   issuance/lifecycle
 - `vendor/ixaya/manager/system/package/models/Rest_user_group.php` —
   `validate_group()` / `get_highest_level()`'s real implementation
+- `vendor/ixaya/manager/system/libraries/MGR_Permission_lib.php` — how a
+  `permission` slug resolves
 - `vendor/ixaya/manager/system/core/MGR/Exceptions.php` — content-negotiated
   error rendering
 - `application/core/APP_Rest_Controller.php`,
@@ -238,11 +240,30 @@ If both `level` and `group` are set, passing **either** grants access.
 Constants (`LEVEL_ADMIN` = 10, `GROUP_ADMIN` = 'admin', `GROUP_ADMIN_ID`,
 `GROUP_MEMBER_ID`, …) live in `application/config/constants.php`.
 
-A per-method key falls back to `'*'` independently — overriding `level` alone
-still inherits `'*'`'s `group`. `level = 0` and `group = 'none'` are the only
-values that opt a method out of `'*'` entirely (`null` still falls back, same
-as an absent key); pair with `auth_override` (Rule 1) to also drop the key
-requirement.
+**`permission` — a slug `permission_lib` decides.** An entry may declare a
+string `permission`, per method or under `'*'`. The route then asks
+`permission_lib` (see mgr-helpers-libraries) instead of running the plain
+gate, and the same entry's `level` / `group` apply, with the either-axis
+rule, only when no provider decides:
+
+```php
+$this->group_methods['*']['permission'] = 'reports.view';
+$this->group_methods['*']['level'] = LEVEL_ADMIN; // only when no provider decides
+```
+
+Two entries answer 401 and log `error`: a `permission` no provider decides
+on an entry with neither `level` nor `group` (logged for an identified
+caller only), and a `permission` that is not a string (a list, an int).
+
+Each key falls back to `'*'` independently: overriding `level` alone still
+inherits `'*'`'s `group` and `permission`. A `null` falls back like an
+absent key, and for `permission` so do `''` and `[]`. Three values opt a
+method out of their own axis only — `level = 0`, `group = 'none'`,
+`permission = 'none'` — so `none` is never a usable slug. Under a `'*'`
+`permission`, a method declaring only `level = 0` and `group = 'none'`
+still goes through `permission_lib`, and is denied unless a provider allows
+it; add `permission = 'none'` for the plain gate. Pair the off-values with
+`auth_override` (Rule 1) to also drop the key requirement.
 
 Manual checks inside a method: `$this->validate_level($level)`,
 `$this->validate_group($group)`, `$this->validate_access($level, $group)`.

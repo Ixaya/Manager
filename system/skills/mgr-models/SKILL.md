@@ -136,7 +136,10 @@ substituted default — for a column outside that list, so the caller must
 check for `null` before using the result).
 
 `['col' => null]` renders `IS NULL` and `['col !=' => null]` `IS NOT NULL`, in
-`get_all`, `update_where` and the dynamic `EQUAL` clause.
+`get_all`, `update_where` and the dynamic `EQUAL` clause. PostgreSQL sorts
+NULLs first under `DESC` (MySQL and MariaDB last), so `order_by: 'col DESC'`
+with `limit: 1` on a nullable column can return NULL as the highest row; add
+`'col !=' => null` to `$where` rather than rely on engine order.
 
 **Expressions are not quoted.** A string containing `(` is left as written,
 so `COUNT(user.id)` fails on PostgreSQL with `syntax error at or near "."` —
